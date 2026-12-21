@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARENA</title>
+<meta name="description" content="ARENA : pompes, tractions et corde en équipe.">
+<meta name="theme-color" content="#0d0d0e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARENA">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0d0d0e;--s1:#17171a;--s2:#212125;--ln:#2f2f34;--ink:#f3eee6;--mu:#a8a299;--red:#ff3b1f;--hd:'Anton',Impact,'Arial Narrow',sans-serif;--cd:'Barlow Condensed','Arial Narrow',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
+button,a,[data-act]{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.05;margin:0;text-transform:uppercase}
+h2{font-size:28px;margin:34px 0 12px}
+p{margin:0}
+.mu{color:var(--mu)}
+.scroll{overflow-x:auto}
+
+/* barre du haut */
+.top{position:sticky;top:0;z-index:30;background:rgba(13,13,14,.94);border-bottom:1px solid var(--ln);padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top))}
+.top>div{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.logo{font-family:var(--hd);font-size:26px;background:var(--red);color:#0d0d0e;padding:0 12px;transform:skewX(-10deg);line-height:1.3}
+.logo span{display:inline-block;transform:skewX(10deg)}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--s2);border-radius:99px;padding:4px 14px 4px 4px;min-height:44px;text-align:left;line-height:1.1}
+.who small{display:block;color:var(--mu);font-size:13px}
+.help{width:44px;height:44px;border-radius:50%;background:var(--s2);font-family:var(--hd);font-size:22px}
+
+#app{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+
+/* onglets */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#111113;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+.tabs>div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font:600 14px var(--cd);color:var(--mu);position:relative;min-height:60px}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs button[aria-current=page]::before{content:'';position:absolute;top:-1px;left:22%;right:22%;height:4px;background:var(--red)}
+.dot{position:absolute;top:6px;left:calc(50% + 8px);background:var(--red);color:#0d0d0e;font:700 12px var(--cd);min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+
+/* éléments communs */
+.bdg{--c:#888;display:inline-grid;place-items:center;width:34px;height:34px;flex:none;background:var(--c);clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}
+.bdg svg{width:62%;height:62%;fill:#0d0d0e}
+.bdg.l{width:56px;height:56px}
+.av{--c:#888;width:36px;height:36px;flex:none;border-radius:50%;background:var(--c);color:#0d0d0e;display:grid;place-items:center;font:700 18px var(--cd)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;background:var(--red);color:#0d0d0e;font:700 20px/1 var(--cd)}
+.btn.g{background:var(--s2);color:var(--ink)}
+.btn.o{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ln)}
+.btn.w{width:100%}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lnk{color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:44px}
+.card{background:var(--s1);border-radius:16px;padding:16px;border:1px solid var(--ln)}
+.stack>*+*{margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:99px;background:var(--s2);font:600 17px var(--cd);display:inline-flex;align-items:center;gap:8px;border:2px solid transparent}
+.chip[aria-pressed=true]{border-color:var(--ink);background:#2c2c31}
+.chip .bdg{width:24px;height:24px}
+input[type=text],input[type=number],select{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--ln);background:var(--bg);padding:0 14px;font-size:16px}
+input:focus{border-color:var(--ink);outline:none}
+label.f{display:block;font:600 15px var(--cd);color:var(--mu);margin:16px 0 6px}
+.empty{text-align:center;padding:34px 16px}
+.empty h1{font-size:40px;margin:10px 0}
+.empty p{max-width:34ch;margin:0 auto 20px;color:var(--mu)}
+
+/* affiche du combat */
+.poster{background:var(--s1);border-radius:18px;overflow:hidden;border:1px solid var(--ln)}
+.ph{padding:18px 18px 14px;background:repeating-linear-gradient(-55deg,#1d1d21 0 14px,#18181b 14px 28px)}
+.tag{display:inline-block;background:var(--ink);color:#0d0d0e;font:700 15px var(--cd);padding:2px 10px;transform:skewX(-10deg)}
+.ph h1{font-size:clamp(38px,9vw,56px);margin:10px 0 6px}
+.cd{font:600 18px var(--cd);color:var(--mu)}
+.cd b{color:var(--ink);font-size:22px;font-variant-numeric:tabular-nums}
+.rank{list-style:none;margin:0;padding:4px 0}
+.rank li{position:relative;display:grid;grid-template-columns:44px 38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 18px 18px}
+.rank li+li{border-top:1px solid var(--ln)}
+.rank .pos{font:400 38px/1 var(--hd);color:var(--mu);text-align:center}
+.rank li:first-child .pos{color:var(--ink);font-size:46px}
+.rank .nm{font:700 22px/1.1 var(--cd);overflow:hidden;text-overflow:ellipsis}
+.rank .nm small{display:block;font:500 14px -apple-system,system-ui,sans-serif;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .sc{font:400 30px/1 var(--hd);text-align:right;font-variant-numeric:tabular-nums}
+.rank .sc small{display:block;font:600 14px var(--cd);color:var(--mu);text-align:right}
+.rank .bar{position:absolute;left:18px;bottom:7px;height:6px;border-radius:3px;background:var(--c);transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
+.rank .trk{position:absolute;left:18px;right:18px;bottom:7px;height:6px;border-radius:3px;background:#26262a}
+.rank li.me{background:#1f1f23}
+.you{margin-left:8px;font:700 13px var(--cd);font-style:normal;background:var(--ink);color:#0d0d0e;padding:1px 7px;border-radius:4px;vertical-align:3px}
+.gap{margin:0 18px 16px;padding:12px 14px;border-radius:12px;background:var(--bg);font-weight:500}
+.gap b{color:var(--red)}
+.gap.up b{color:#19c37d}
+.pf{display:flex;gap:10px;padding:0 18px 18px;flex-wrap:wrap}
+.pf .btn{flex:1 1 160px}
+.race-x{background:var(--s1);border:1px solid var(--ln);border-radius:18px;overflow:hidden}
+.rh{padding:18px 18px 12px;background:repeating-linear-gradient(-55deg,#1d1d21 0 14px,#18181b 14px 28px)}
+.rh h1{font-size:clamp(34px,8.5vw,52px);margin:10px 0 4px}
+.stand{list-style:none;margin:0;padding:0}
+.stand li{display:grid;grid-template-columns:24px 34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--ln)}
+.stand li.me{background:#1f1f24}
+.lp{font:400 28px/1 var(--hd);color:var(--mu);text-align:center}
+.stand li.me .lp{color:var(--ink)}
+.ln2{font:700 19px/1.1 var(--cd);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ln2 small{display:block;font:500 13px -apple-system,system-ui,sans-serif;color:var(--mu);overflow:hidden;text-overflow:ellipsis}
+.stand .sc{font:400 26px/1 var(--hd);text-align:right;font-variant-numeric:tabular-nums}
+.stand .sc small{display:block;font:600 13px var(--cd);color:var(--mu)}
+.pop{position:absolute;z-index:40;display:flex;flex-direction:column;align-items:center;pointer-events:none;transform:translateX(-50%);animation:pop 1.15s ease-out forwards}
+.pop svg{width:36px;height:36px}
+.pop b{font:400 20px var(--hd);text-transform:uppercase;color:var(--ink);text-shadow:0 2px 0 #000;white-space:nowrap}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,14px) scale(.5)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
+.race .gap{margin-top:14px}
+.rl{justify-content:space-between;padding:0 18px 10px}
+.evo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.evo div{background:var(--bg);border-radius:12px;padding:8px 4px 10px;text-align:center}
+.evo svg{width:100%;height:84px}
+.evo span{display:block;font:700 15px/1.1 var(--cd)}
+.evo small{font:400 13px var(--hd)}
+.flash h1.stn{font-size:clamp(44px,12vw,110px)}
+.show{background:var(--s1);border:1px solid var(--ln);border-radius:18px;overflow:hidden}
+.terr{display:flex;height:58px;gap:2px;background:#0d0d0e;padding:0 0 2px}
+.seg{flex:none;min-width:0;background:var(--c);color:#0d0d0e;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;transition:width .8s cubic-bezier(.3,1.2,.5,1);line-height:1}
+.seg b{font:400 24px var(--hd)}
+.seg span{font:700 12px var(--cd);text-transform:uppercase;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.seg.me{box-shadow:inset 0 -4px 0 #fff}
+.seg.pump{animation:segp .6s}
+@keyframes segp{40%{filter:brightness(1.35)}}
+.podium{display:flex;align-items:flex-end;gap:6px;padding:26px 10px 0;background:linear-gradient(#141416,#1b1b1f)}
+.pc{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;cursor:pointer;text-align:center}
+.pc.r1{flex-grow:1.3}
+.podium.n1 .pc{flex:0 1 60%;margin:0 auto}
+.phd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 2px 8px;position:relative}
+.phd .bdg{width:34px;height:34px}
+.pc.r1 .phd .bdg{width:48px;height:48px}
+.phd .nm{font:700 16px/1.05 var(--cd);max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pc.r1 .phd .nm{font-size:19px}
+.phd .you{margin:0}
+.crown{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:26px;line-height:1;color:#ffd36b;text-shadow:0 2px 0 #000}
+.pb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:10px 4px 12px;border-radius:12px 12px 0 0;background:linear-gradient(var(--c) 0 5px,#2a2a30 5px,#1e1e22);min-height:118px}
+.pc.r1 .pb{min-height:178px;background:linear-gradient(var(--c) 0 6px,#34343b 6px,#222227);box-shadow:0 -8px 30px color-mix(in srgb,var(--c) 30%,transparent)}
+.pc.r2 .pb{min-height:146px}
+.pc.me .pb{outline:2px solid color-mix(in srgb,var(--c) 70%,#fff);outline-offset:-2px}
+.rk{font:400 26px/1 var(--hd);color:#8a8a92}
+.pc.r1 .rk{font-size:34px;color:#ffd36b}
+.pb .bn .sc{font:400 30px/1 var(--hd)}
+.pb .bn i{font:400 18px var(--hd);font-style:normal}
+.pc.r1 .pb .bn .sc{font-size:46px}
+.pb small{font:600 12px var(--cd);color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.kgp{margin-top:6px;font:400 17px/1 var(--hd);color:#0d0d0e;background:var(--c);border-radius:20px;padding:4px 9px;white-space:nowrap}
+.pc.r1 .kgp{font-size:21px;padding:5px 12px}
+.pc.pump .pb,.rest li.pump{animation:pcp .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pcp{35%{transform:scale(1.06);filter:brightness(1.3)}}
+.pop2{position:absolute;left:50%;top:-4px;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap;animation:pop 1.3s ease-out forwards}
+.pop2 b{font:400 24px var(--hd);color:var(--ink);text-shadow:0 2px 0 #000}
+.pop2 em{font:400 20px var(--hd);font-style:normal;color:#19c37d;text-shadow:0 2px 0 #000}
+.rest{list-style:none;margin:0;padding:0}
+.rest li{position:relative;display:grid;grid-template-columns:22px 32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--ln);background:var(--s1);cursor:pointer}
+.rest li.me{background:#1d1c20}
+.rest .bn{display:block;text-align:right;font-weight:400}
+.rest .bn .sc{font:400 26px/1 var(--hd)}
+.rest .bn small{display:block;font:600 12px var(--cd);color:var(--mu)}
+.bn{display:inline-flex;align-items:baseline;justify-content:flex-end}
+.bn i{font:400 20px var(--hd);font-style:normal;margin-left:1px}
+.tl{margin-top:10px}
+.tlt{display:flex;justify-content:space-between;gap:10px;margin:0 0 8px;font:600 14px var(--cd);color:var(--mu)}
+.tlt b{color:var(--ink);font-weight:700;white-space:nowrap}
+.tlb{position:relative;height:10px;border-radius:5px;background:#2a2a30}
+.tlf{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#5a1a10,var(--red))}
+.tick{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#141416;opacity:.8}
+.ldot{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--c);border:2px solid #141416}
+.tln{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.tld{position:relative;height:16px;margin-top:4px}
+.tld span{position:absolute;transform:translateX(-50%);font:600 12px var(--cd);color:#77777e;text-transform:uppercase}
+.tld span.on{color:var(--ink)}
+.tlx{display:flex;justify-content:space-between;margin:6px 0 0;font:500 13px -apple-system,system-ui,sans-serif;color:var(--mu)}
+.tlx b{color:var(--ink);font:700 15px var(--cd)}
+.lt{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.lt .bdg{width:52px;height:52px}
+.lt h1{margin:0}
+.lt p{margin:2px 0 0}
+.memb{list-style:none;margin:0;padding:0}
+.memb li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0 14px;border-bottom:1px solid var(--ln)}
+.memb .nm{font:700 18px/1.15 var(--cd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memb .nm small{display:block;font:500 13px -apple-system,system-ui,sans-serif;color:var(--mu)}
+.memb b{font:400 26px/1 var(--hd);text-align:right}
+.memb b small{display:block;font:600 13px var(--cd);color:var(--mu)}
+.mb{position:absolute;left:52px;bottom:5px;height:3px;border-radius:2px;background:var(--c);max-width:calc(100% - 52px)}
+.bigh{display:flex;flex-direction:column;align-items:center;gap:8px}
+.bigh svg{width:120px!important;height:120px}
+.bigh b{font:400 64px/1 var(--hd);color:#0d0d0e;background:var(--c);padding:10px 22px;border-radius:40px;margin:10px 0}
+.show .gap{margin-top:14px}
+.dock{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:29;background:#111113;border-top:1px solid var(--ln);padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));display:none}
+body.arena .dock{display:block}
+body.arena #app{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
+.dock>div{max-width:760px;margin:0 auto}
+.exs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 46px;gap:6px;margin-bottom:8px}
+.ex{min-height:48px;border-radius:12px;background:var(--s2);border:2px solid transparent;line-height:1.05;padding:4px}
+.ex b{display:block;font:700 17px var(--cd)}
+.ex small{font-size:12px;color:var(--mu)}
+.ex[aria-pressed=true]{border-color:var(--red);background:#2a1512}
+.ex.more b{font:400 22px var(--hd)}
+.slide{position:relative;height:64px;border-radius:32px;background:#1c1c1f;box-shadow:inset 0 0 0 2px var(--ln);overflow:hidden;touch-action:none}
+.sfill{position:absolute;left:0;top:0;bottom:0;width:70px;border-radius:32px;background:linear-gradient(90deg,#7a1a0d,var(--red))}
+.slabel{position:absolute;inset:0;display:grid;place-items:center;padding-left:56px;font:700 19px var(--cd);white-space:nowrap;background:linear-gradient(90deg,#8d877e 30%,#fff 50%,#8d877e 70%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.6s linear infinite;pointer-events:none}
+.slide.drag .slabel{opacity:calc(1 - var(--k,0)*1.4)}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+.thumb{position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:50%;background:var(--red);display:grid;place-items:center;touch-action:none;box-shadow:0 4px 12px rgba(0,0,0,.5);z-index:2}
+.thumb svg{width:26px;height:26px;fill:none;stroke:#0d0d0e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.slide.ok{box-shadow:inset 0 0 0 3px #19c37d}
+.slide.ok .sfill{background:#19c37d}
+.toast{top:calc(70px + env(safe-area-inset-top));bottom:auto!important}
+.evo svg{height:44px}
+.fsel{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x mandatory}
+.fsel .chip{flex:none;scroll-snap-align:start}
+
+/* alertes */
+.alert{display:flex;gap:12px;align-items:center;background:var(--red);color:#0d0d0e;border-radius:14px;padding:8px 8px 8px 12px;margin-bottom:12px;font-size:15px;line-height:1.25}
+.alert>div{flex:1}
+.alert b{display:block;font:400 19px/1.05 var(--hd);text-transform:uppercase}
+.alert .bdg{width:28px;height:28px}
+.alert .btn{background:#0d0d0e;color:var(--ink);margin-left:auto;flex:none;min-height:44px;font-size:17px;padding:0 16px}
+
+/* pavé d'ajout */
+.pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pk{position:relative;background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:16px 4px 14px;text-align:center;min-height:132px;transition:transform .08s,background .2s}
+.pk b{display:block;font:400 clamp(40px,10vw,54px)/1 var(--hd)}
+.pk span{display:block;font:700 19px var(--cd);margin-top:6px}
+.pk small{display:block;font-size:13px;color:var(--mu);margin-top:2px}
+.pk:active,.pk.down{transform:scale(.95)}
+.pk.hit{background:var(--red);color:#0d0d0e}
+.pk.hit small{color:#0d0d0e}
+.pts{font:600 15px var(--cd);color:var(--mu);margin:-6px 0 12px}
+.fly{position:fixed;z-index:60;pointer-events:none;font:400 44px var(--hd);color:var(--ink);text-shadow:0 2px 0 #0d0d0e;animation:fly .9s ease-out forwards}
+@keyframes fly{from{transform:translate(-50%,0) scale(.6);opacity:1}to{transform:translate(-50%,-110px) scale(1.25);opacity:0}}
+
+/* fil */
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);align-items:flex-start}
+.feed li p{flex:1}
+.feed time{font-size:13px;color:var(--mu);white-space:nowrap}
+.feed .tt p{background:var(--s2);border-radius:4px 14px 14px 14px;padding:8px 12px}
+.feed .tt q{display:block;font:700 19px/1.25 var(--cd);quotes:none}
+.feed .tt small{color:var(--mu);font-size:13px}
+
+/* combats */
+.fc{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer}
+.fc h3{font-size:26px;margin-bottom:8px}
+.vsr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:10px}
+.tm{display:inline-flex;align-items:center;gap:6px;font:700 17px var(--cd)}
+.tm .bdg{width:24px;height:24px}
+.vs{font:400 16px var(--hd);color:var(--red);font-style:normal}
+.fc .ln{color:var(--mu)}
+.fc .ln b{color:var(--ink)}
+.fc .hot{color:var(--red)}
+.fc .row{margin-top:12px}
+.res{display:inline-block;font:400 18px var(--hd);padding:0 10px;transform:skewX(-10deg);margin-right:6px;background:var(--s2)}
+.res.w{background:#19c37d;color:#0d0d0e}
+.res.l{background:var(--red);color:#0d0d0e}
+
+/* équipes */
+.myt{background:var(--s1);border-radius:18px;overflow:hidden;border:1px solid var(--ln)}
+.myt .hd{display:flex;gap:14px;align-items:center;padding:18px;background:var(--c)}
+.myt .hd h1{font-size:clamp(34px,8vw,48px);color:#0d0d0e}
+.myt .hd .bdg{background:#0d0d0e}
+.myt .hd .bdg svg{fill:var(--c)}
+.myt .hd .btn{margin-left:auto;background:#0d0d0e;color:var(--ink);min-height:44px;font-size:17px;flex:none}
+.mem{display:flex;flex-wrap:wrap;gap:8px;padding:16px 18px 0}
+.mem button{display:flex;align-items:center;gap:8px;background:var(--s2);border-radius:99px;padding:4px 14px 4px 4px;font:700 17px var(--cd);min-height:44px}
+.inv{margin:16px 18px 18px;border:2px dashed var(--ln);border-radius:14px;padding:16px}
+.code{font:400 clamp(34px,9vw,46px)/1 var(--hd);letter-spacing:.04em;margin:6px 0 4px;user-select:all}
+.steps{list-style:none;padding:0;margin:12px 0 14px;display:grid;gap:8px}
+.steps li{display:flex;gap:10px;align-items:baseline}
+.steps li span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#0d0d0e;font:700 16px/26px var(--cd);text-align:center}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.tc{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--c)}
+.tc h3{font-size:26px}
+.tc .ps{display:flex;flex-wrap:wrap;gap:6px}
+.tc .ps button{background:var(--s2);border-radius:99px;padding:6px 12px;font:600 15px var(--cd);min-height:36px}
+.tc .st{color:var(--mu);font-size:14px}
+.tc .row{margin-top:auto}
+.tc .btn{min-height:44px;font-size:17px;padding:0 14px;flex:1}
+.newt{border:2px dashed var(--ln);border-radius:16px;min-height:180px;display:grid;place-items:center;text-align:center;font:400 26px/1.1 var(--hd);text-transform:uppercase;color:var(--mu)}
+.newt b{display:block;font-size:56px;color:var(--ink)}
+.join{display:flex;gap:10px}
+.join input{flex:1;text-transform:uppercase}
+.join .btn{flex:none}
+
+/* carnet */
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi div{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.kpi b{display:block;font:400 clamp(26px,6vw,36px)/1.05 var(--hd)}
+.kpi span{font:600 14px var(--cd);color:var(--mu)}
+.kpi .big{grid-column:span 2;background:var(--red);color:#0d0d0e;border:0}
+.kpi .big b{font-size:clamp(40px,10vw,60px)}
+.kpi .big span{color:#0d0d0e}
+@media(max-width:520px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.day h3{font:700 18px var(--cd);text-transform:none;color:var(--mu);margin:20px 0 6px}
+.ent{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.ent b{font:400 24px var(--hd);min-width:56px}
+.ent p{flex:1}
+.ent small{color:var(--mu)}
+.ent button{min-height:44px;padding:0 12px;border-radius:10px;background:var(--s2);font:600 15px var(--cd)}
+.lb{list-style:none;padding:0;margin:0}
+.lb li{display:grid;grid-template-columns:28px 36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.lb .n{font:400 22px var(--hd);color:var(--mu);text-align:center}
+.lb .b{height:5px;border-radius:3px;background:var(--c);margin-top:4px}
+.lb strong{font:400 22px var(--hd)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}
+
+/* feuille */
+.sheet{position:fixed;inset:0;z-index:50;display:none}
+.sheet.on{display:block}
+.sheet .bk{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+.sheet .bk{touch-action:none}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:90%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;will-change:transform;background:var(--s1);border-radius:22px 22px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(40%);opacity:.4}}
+.sheet .gr{width:46px;height:5px;border-radius:3px;background:var(--ln);margin:0 auto 12px;box-shadow:0 0 0 14px transparent}
+.sheet h1{font-size:clamp(32px,8vw,42px);margin-bottom:6px;padding-right:48px}
+.x{position:absolute;right:14px;top:16px;width:44px;height:44px;border-radius:50%;background:var(--s2);font:400 22px var(--hd)}
+.btn.wa{display:flex;align-items:center;justify-content:center;gap:10px;flex:1;background:#25d366;color:#0d0d0e;text-decoration:none}
+.btn.wa svg{width:24px;height:24px;fill:#0d0d0e}
+.pn .sticky{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:var(--s1);padding:14px 0 4px;margin-top:18px}
+.opt{display:grid;gap:8px}
+.opt button{text-align:left;padding:14px 16px;border-radius:14px;background:var(--s2);border:2px solid transparent}
+.opt button[aria-pressed=true]{border-color:var(--ink)}
+.opt b{display:block;font:700 20px var(--cd)}
+.opt span{color:var(--mu);font-size:15px}
+.recap{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:18px;color:var(--mu)}
+.recap b{color:var(--ink)}
+.step3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stp{display:flex;align-items:center;gap:10px;justify-content:center;margin:20px 0}
+.stp button{width:64px;height:64px;border-radius:50%;background:var(--s2);font:400 34px var(--hd)}
+.stp output{font:400 64px/1 var(--hd);min-width:2.4em;text-align:center}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font:600 14px var(--cd);color:var(--mu)}
+.tbl td.w{color:#19c37d;font-weight:700}
+.rules{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
+.rules li{display:flex;gap:14px;align-items:center;background:var(--s2);border-radius:14px;padding:12px 14px}
+.rules li>b{flex:none;font:400 30px/1 var(--hd);width:34px;text-align:center;color:var(--red)}
+.bar3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.bar3 div{background:var(--bg);border-radius:12px;padding:12px;text-align:center}
+.bar3 b{display:block;font:400 34px/1 var(--hd)}
+.bar3 span{font:600 15px var(--cd);color:var(--mu)}
+.carry{margin-top:10px}
+.carry div{display:grid;grid-template-columns:90px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:15px;padding:3px 0}
+.carry i{display:block;height:10px;border-radius:5px;background:var(--c)}
+.carry span:last-child{text-align:right;color:var(--mu)}
+
+/* toast + flash */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:#0d0d0e;border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;gap:14px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.on{display:flex;animation:up .2s}
+.sally{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:#0d0d0e;transition:background .25s}
+.sally.on{display:flex}
+.sally.down{background:linear-gradient(180deg,#0a1a44 0%,#0f2f86 55%,#1d5cff 100%)}
+.sally.up{background:linear-gradient(180deg,#ff5a1f 0%,#5a1a0c 30%,#141416 70%)}
+.sally.sres{background:#0d0d0e;transition:none}
+.sy-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 26px var(--hd)}
+.sy-top b{font-size:40px}
+.sy-top button{background:rgba(255,255,255,.12);border-radius:12px;min-height:44px;padding:0 14px;font:700 16px var(--cd)}
+.sy-mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.sy-k{margin:0;font:700 18px var(--cd);text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+.sally h1{margin:6px 0;font-size:clamp(64px,19vw,128px);line-height:.9}
+.sally.down h1{animation:syd .35s cubic-bezier(.3,1.6,.5,1)}
+.sally.up h1{animation:syu .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes syd{from{transform:translateY(-30px) scale(1.15)}}
+@keyframes syu{from{transform:translateY(30px) scale(.9)}}
+.sy-s{margin:8px 0 0;max-width:320px;font:600 19px/1.3 var(--cd);opacity:.9;min-height:50px}
+.sy-stage{flex:1;display:flex;align-items:stretch;gap:14px;min-height:0}
+.sy-stage .sy-mid{flex:1}
+.sy-g{position:relative;width:44px;margin:18px 0;border-radius:22px;background:linear-gradient(#ff5a1f33,#1d5cff55);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:8px 0;font:700 11px var(--cd);text-transform:uppercase}
+.sy-puck{position:absolute;left:4px;width:36px;height:36px;border-radius:50%;background:#fff;top:28px;transition:top .45s cubic-bezier(.3,1.3,.5,1);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.sally.down .sy-puck{top:calc(100% - 64px);background:#8fb0ff}
+.sally.up .sy-puck{background:#ffb08a}
+.sy-hold{width:min(100%,300px);height:10px;border-radius:5px;background:rgba(255,255,255,.18);margin-top:18px;overflow:hidden}
+.sy-hold i{display:block;height:100%;width:100%;background:#fff;border-radius:5px}
+.sy-n{margin:12px 0 0;min-height:30px;font:400 28px/1 var(--hd);text-transform:uppercase;color:#ffd36b}
+.sy-w{margin:8px 0 0;min-height:24px;font:700 18px/1.2 var(--cd);color:#fff;background:rgba(0,0,0,.35);border-radius:10px;padding:0 10px}
+.sy-w:empty{background:none}
+.sy-pad{flex:none;height:42vh;border-radius:26px;background:#1d5cff;color:#fff;font:400 34px var(--hd);text-transform:uppercase;touch-action:none;user-select:none;-webkit-user-select:none}
+.sally.cal.down .sy-pad{background:#0f2f86;box-shadow:inset 0 0 0 4px #8fb0ff}
+.chc{background:var(--bg);border:2px solid var(--ln);border-radius:16px;padding:14px;margin-top:12px;cursor:pointer}
+.chc.on{border-color:var(--red)}
+.chc h3{margin:0;font:400 24px var(--hd);text-transform:uppercase}
+.chp{font:400 22px var(--hd);color:#ffd36b}
+.chs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chs span{font:600 13px var(--cd);padding:4px 10px;border-radius:20px;background:var(--s2);color:var(--mu)}
+.chs span.ok{background:#14361f;color:#5ee08f}
+.btn.sm{min-height:40px;padding:0 14px;font-size:16px;cursor:pointer}
+.sy-tm{margin:4px 0 0;font:400 clamp(110px,36vw,200px)/.9 var(--hd);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.sy-of{margin:4px 0 0;font:700 18px var(--cd);opacity:.7}
+.sy-pb{width:100%;max-width:520px;height:26px;margin-top:28px;border-radius:13px;background:rgba(255,255,255,.18);overflow:hidden}
+.sy-pb i{display:block;height:100%;width:0;background:#fff;border-radius:13px}
+.sally.down .sy-pb i{background:#8fb0ff}
+.sy-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+.sy-bar i{display:block;height:100%;width:0;background:#fff}
+.sy-big{margin:4px 0 0;font:400 96px/1 var(--hd)}
+.sy-big small{font-size:36px;opacity:.6}
+.sy-act{display:flex;flex-direction:column;gap:10px;width:min(100%,340px);margin-top:22px}
+.ex.sy b{color:#ffd36b}
+.cv{position:relative;margin:0 0 16px;padding:14px 14px 12px;border-radius:18px;background:linear-gradient(140deg,#1d5cff 0%,#0f2f86 48%,#141416 100%);border:2px solid #4a74ff;cursor:pointer;overflow:hidden}
+.cv.run{background:linear-gradient(140deg,#ff5a1f 0%,#5a1a0c 55%,#141416 100%);border-color:#ff7a45}
+.cv.res{background:var(--s1);border-color:var(--ln)}
+.cv .k{margin:0;font:700 13px var(--cd);text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.cvh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.cv h3{margin:2px 0 0;font:400 30px/1 var(--hd);text-transform:uppercase}
+.cv .cd{font:400 46px/1 var(--hd);color:#ffd36b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cv .cd small{display:block;font:700 12px var(--cd);text-transform:uppercase;letter-spacing:.06em;color:var(--ink);opacity:.75;text-align:right}
+.cv.hot .cd{animation:cvp 1s infinite}
+@keyframes cvp{50%{transform:scale(1.08)}}
+.cv .cvq{margin:8px 0 0;font:600 17px/1.25 var(--cd)}
+.cvp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cvp span{font:600 14px/1 var(--cd);padding:6px 10px;border-radius:20px;background:rgba(0,0,0,.35);color:var(--mu)}
+.cvp span.in{background:#14361f;color:#5ee08f}
+.cvp span.out{text-decoration:line-through;opacity:.55}
+.cvp span.dn{background:#3a1410;color:#ff8a70}
+.cv .row{margin-top:12px;gap:8px}
+.cv .row .btn{flex:1;min-height:46px;font-size:18px}
+.cv .btn.g{background:rgba(0,0,0,.4)}
+.cv .mu2{margin:10px 0 0;font:600 15px/1.3 var(--cd);opacity:.85}
+.cvn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:50px;border-radius:14px;border:2px dashed #4a74ff;color:#a9bfff;font:700 18px var(--cd)}
+.cvl{list-style:none;margin:12px 0 0;padding:0}
+.cvl li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.cvl li p{margin:0;flex:1;min-width:0}
+.cvl li small{display:block;color:var(--mu);font-size:14px}
+.cvl li b.r{font:400 20px var(--hd);white-space:nowrap}
+.cvl li.in b.r{color:#5ee08f}.cvl li.out b.r,.cvl li.no b.r{color:var(--mu)}.cvl li.dn b.r{color:#ff8a70}
+.ntp{margin-top:14px;display:flex;gap:12px;padding:12px 14px;border-radius:20px;background:rgba(38,38,42,.94)}
+.ntp h4{margin:2px 0 1px;font:700 15px/1.25 -apple-system,system-ui,sans-serif}
+.ntp p{margin:0;font:400 15px/1.3 -apple-system,system-ui,sans-serif;color:#ececef}
+.cvtx{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:2px solid var(--ln);background:var(--bg);color:var(--ink);font:600 18px/1.3 var(--cd);resize:none}
+.cvtx:focus{border-color:var(--red);outline:none}
+.sy-l{margin:10px 0 0;min-height:22px;font:700 16px/1.2 var(--cd);color:#ffd36b}
+.sy-lc{font:700 14px var(--cd);text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+.nt{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:80;max-width:480px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:22px;background:rgba(38,38,42,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.55);transform:translateY(-130%);transition:transform .45s cubic-bezier(.3,1.3,.5,1);cursor:pointer}
+.nt.on{transform:none}
+.ntic{flex:none;width:38px;height:38px;border-radius:10px;background:var(--red);color:#0d0d0e;display:grid;place-items:center;font:400 22px var(--hd);font-style:normal}
+.nt div{min-width:0}
+.nth{display:flex;justify-content:space-between;margin:0;font:600 12px -apple-system,system-ui,sans-serif;color:#a9a9ae;letter-spacing:.02em}
+.nt h4{margin:2px 0 1px;font:700 15px/1.25 -apple-system,system-ui,sans-serif;color:#fff}
+.nt p:last-child{margin:0;font:400 15px/1.3 -apple-system,system-ui,sans-serif;color:#ececef}
+.nt.flip .ntic,.nt.close .ntic{background:#ffd36b}
+.toast span{flex:1}.toast button{flex:none;background:#0d0d0e;color:var(--ink);border-radius:10px;min-height:40px;padding:0 14px;font:700 16px var(--cd)}
+.flash{position:fixed;inset:0;z-index:80;display:none;place-items:center;text-align:center;padding:24px;background:var(--red);color:#0d0d0e;overflow:hidden}
+.flash.on{display:grid}
+.flash.win{background:#19c37d}
+.flash.dark{background:#0d0d0e;color:var(--ink)}
+.flash h1{font-size:clamp(52px,14vw,140px);transform:skewX(-10deg);animation:slam .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slam{from{transform:skewX(-10deg) scale(2.6);opacity:0}}
+.flash .k{font:700 22px var(--cd);margin-bottom:6px}
+.flash .s{font:600 20px var(--cd);max-width:30ch;margin:12px auto 0}
+.flash ol{list-style:none;padding:0;margin:20px auto 0;max-width:340px;text-align:left}
+.flash ol li{display:flex;gap:10px;align-items:center;font:700 20px var(--cd);padding:6px 0;border-top:2px solid rgba(0,0,0,.2)}
+.flash ol .bdg{background:#0d0d0e}.flash ol .bdg svg{fill:var(--c)}
+.flash ol li b{font:400 26px var(--hd);width:30px}
+.flash ol li span:last-child{margin-left:auto}
+.flash .row{justify-content:center;margin-top:22px}
+.flash .btn{background:#0d0d0e;color:var(--ink)}
+.flash.dark .btn{background:var(--red);color:#0d0d0e}
+.gate{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:420px;margin:0 auto;padding:30px 4px}
+.gate h1{font-size:46px;margin:0}
+.gate .logo.big span{font-size:56px}
+.gk{margin:0;font:700 15px var(--cd);text-transform:uppercase;letter-spacing:.06em;color:#ffd36b}
+.btn.gg{background:#fff;color:#1f1f1f;gap:12px;font:600 19px -apple-system,system-ui,sans-serif}
+.btn.gg svg{width:22px;height:22px}
+.gerr{margin:0;color:#ff8a70;font-weight:600}
+.gm summary{color:var(--mu);font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.gm form{margin-top:8px}
+.nfc{background:var(--s1);border:2px solid #ffd36b;border-radius:16px;padding:14px;margin:0 0 16px}
+.nfc>b{font:400 22px var(--hd);text-transform:uppercase;display:block}
+.nfc p b{font:400 20px var(--hd);letter-spacing:.03em}
+body.gating .top,body.gating .tabs,body.gating .dock{display:none}
+body.gating main{padding-top:calc(20px + env(safe-area-inset-top))}
+.nfc p{margin:6px 0 10px;font:600 16px/1.35 var(--cd)}
+.nfc .btn{width:100%}
+body.offline .top::after{content:'Hors ligne : tes séries partent dès que le réseau revient';position:fixed;left:0;right:0;top:0;z-index:60;background:#ff8a70;color:#0d0d0e;text-align:center;font:700 13px/22px var(--cd)}
+.demo{font-size:13px;color:var(--mu);text-align:center;margin-top:30px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <div class="logo"><span>ARENA</span></div>
+  <button class="who" data-act="who" id="who" aria-label="Changer de joueur"></button>
+  <button class="help" data-act="rules" aria-label="Comment ça marche">?</button>
+</div></header>
+<main id="app"><p class="mu">Chargement de l’arène…</p></main>
+<div class="dock" id="dock"><div>
+  <div class="exs" id="exs"></div>
+  <div class="slide" id="slide"><i class="sfill" id="sfill"></i><span class="slabel" id="slabel">Glisse pour envoyer</span><button class="thumb" id="thumb" type="button" aria-label="Glisser pour envoyer"><svg viewBox="0 0 24 24"><path d="M6 5l7 7-7 7M12 5l7 7-7 7"/></svg></button></div>
+</div></div>
+<nav class="tabs" aria-label="Navigation"><div id="tabs"></div></nav>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="bk" data-act="close"></div><div class="pn" id="pn"></div></div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Annuler</button></div>
+<div class="flash" id="flash" data-act="unflash"></div>
+<div class="nt" id="nt" role="status" aria-live="polite"></div>
+<div class="sally" id="sally" role="dialog" aria-modal="true" aria-label="Défi Sally"></div>
+
+<script src="config.js"></script>
+<script src="supabase.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NF=new Intl.NumberFormat('fr-FR'),TF=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const fmt=n=>NF.format(Math.round(n));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const H=36e5,D=864e5,KEY='arena-proto-v2';
+const PTS={p:1,t:3,c:5,s:150,v:100};
+const EX={p:{n:'Pompes',s:50,one:'pompe',many:'pompes'},t:{n:'Tractions',s:10,one:'traction',many:'tractions'},c:{n:'Corde',s:1,one:'montée de corde',many:'montées de corde'},s:{n:'Sally',s:1,one:'Bring Sally Up complet',many:'Bring Sally Up complets'},v:{n:'Quarantaine',s:1,one:'Quarantaine de pompes complète',many:'Quarantaines de pompes complètes'}};
+const MODES={
+  race:{n:'Course',d:'Une ligne d’arrivée en points. La première équipe qui la franchit gagne, et les bonhommes gonflent à chaque bloc.'},
+  pts:{n:'Points',d:'À la fin du chrono, la plus grosse somme de points gagne.'},
+  goal:{n:'Premier à l’objectif',d:'La première équipe qui atteint les trois objectifs gagne. Le combat s’arrête net.'},
+  exo:{n:'Par exercice',d:'Pompes, tractions, corde : trois manches. L’équipe qui en gagne le plus remporte le combat.'}};
+const DURS=[[D,'24 h'],[3*D,'3 jours'],[7*D,'1 semaine'],[14*D,'2 semaines']];
+const GOALS=[1000,2000,5000,10000];
+const STAGES=[
+  {n:'Crevette',at:0,l:'Des bras de spaghetti. Tout le monde commence quelque part.'},
+  {n:'Shaker de whey',at:.12,l:'Premier shaker. Il le secoue plus fort que ses haltères.'},
+  {n:'Créatine',at:.3,l:'Matin, midi et soir. Les veines commencent à parler.'},
+  {n:'Gonflette',at:.5,l:'Les t-shirts craquent. Le miroir de la salle est conquis.'},
+  {n:'Piquouze',at:.7,l:'Une petite piqûre à chaque série de 50. C’est pour rire, hein.'},
+  {n:'Monstre',at:.9,l:'Il ne passe plus les portes. Il fume des oreilles. L’arrivée est là.'}];
+const PROP={
+  shaker:'<svg viewBox="0 0 24 24"><path d="M8 7h8l-1.2 15H9.2z" fill="#eaeaea" stroke="#111" stroke-width="1.5"/><rect x="7" y="2.5" width="10" height="4.5" rx="1.2" fill="#2f7bff" stroke="#111" stroke-width="1.5"/><path d="M9.4 13h5.2" stroke="#b9b9b9" stroke-width="3"/></svg>',
+  pot:'<svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="14" rx="2" fill="#fff" stroke="#111" stroke-width="1.5"/><rect x="4" y="3.5" width="16" height="5" rx="1.5" fill="#ff3b1f" stroke="#111" stroke-width="1.5"/><rect x="5.8" y="12" width="12.4" height="5" fill="#111"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="#111" stroke-width="3"/><rect x="2" y="6.5" width="4.5" height="11" rx="1" fill="#666" stroke="#111" stroke-width="1.5"/><rect x="17.5" y="6.5" width="4.5" height="11" rx="1" fill="#666" stroke="#111" stroke-width="1.5"/></svg>',
+  syr:'<svg viewBox="0 0 24 24"><g stroke="#111" stroke-width="1.5"><rect x="5" y="9" width="12" height="6" rx="1" fill="#dff4ff"/><rect x="6.2" y="10.2" width="7" height="3.6" fill="#19c37d" stroke="none"/><path d="M17 12h5.5M2 8.5v7M2 12h3" fill="none"/></g></svg>',
+  bolt:'<svg viewBox="0 0 32 32"><path d="M18 2 L6 18 H14 L12 30 L26 12 H17 Z" fill="#ffc21a" stroke="#111" stroke-width="2"/></svg>',
+  drop:'<svg viewBox="0 0 24 24"><path d="M12 3C9 8 7 11 7 14a5 5 0 0 0 10 0c0-3-2-6-5-11z" fill="#7fc8ff" stroke="#111" stroke-width="1.5"/></svg>'};
+const SYR_G='<g stroke="#111" stroke-width="1.5"><rect x="5" y="9" width="12" height="6" rx="1" fill="#dff4ff"/><rect x="6.2" y="10.2" width="7" height="3.6" fill="#19c37d" stroke="none"/><path d="M17 12h5.5M2 8.5v7M2 12h3" fill="none"/></g>';
+const COLORS=['#ff3b1f','#2f7bff','#ffc21a','#19c37d','#a46bff','#f3eee6','#ff8a1a','#00c2d1'];
+const EMB={
+  enclume:'M3 9 H27 C27 13 23 15 19 15.5 V20 H23 V25 H7 V20 H11 V15.5 C7 15 3 13 3 9 Z',
+  eclair:'M18 2 L6 18 H14 L12 30 L26 12 H17 Z',
+  flamme:'M16 2 C20 9 26 12 26 20 A10 10 0 0 1 6 20 C6 14 10 12 11 7 C13 11 14 12 16 13 C16 9 16 6 16 2 Z',
+  couronne:'M3 25 L5 9 L11 16 L16 5 L21 16 L27 9 L29 25 Z',
+  sommet:'M1 28 L11 9 L16 17 L21 6 L31 28 Z',
+  etoile:'M16 2 L19.5 12 L30 12 L21.5 18.5 L25 29 L16 22.5 L7 29 L10.5 18.5 L2 12 L12.5 12 Z',
+  bouclier:'M16 2 L28 6 V15 C28 23 22 28 16 30 C10 28 4 23 4 15 V6 Z'};
+const TAUNTS=['Tu dors ? On a fini l’échauffement depuis une heure.','Vos pompes, c’est du yoga.','On a vu vos tractions. On a ri.','La corde vous attend. Elle a peur pour vous.','Ce soir, on vous passe devant.','Profitez du podium, ça ne va pas durer.','Prévenez vos bras, ça va piquer.','Ma grand-mère monte plus vite à la corde.','Vous êtes en tête ? Mignon.','Rendez-vous au sommet. Enfin, nous.'];
+const HYPE=['Machine.','Ça sent le fauve.','Les bras ont parlé.','Bloc encaissé.','La tour monte.','Respect.','Ils vont le sentir passer.'];
+const FNAMES=['La Grande Mêlée','Guerre des Bras','La Nuit des Pompes','Règlement de comptes','Opération Gros Bras','La Tour Infernale','Le Bal des Costauds','Sueur et Gloire','Le Choc des Biceps','Tempête de Fonte'];
+
+let S=null;
+const ui={tab:'arena',fight:null,nf:null,add:null,rot:null,sheet:null};
+
+/* ---------- données de démo ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function seed(){
+  const now=Date.now(),r=rng(42);
+  const teams=[
+    {id:'t1',name:'Les Forges',color:COLORS[0],emb:'enclume',code:'FRG-4821'},
+    {id:'t2',name:'Les Titans',color:COLORS[1],emb:'eclair',code:'TTN-1907'},
+    {id:'t3',name:'Béton Armé',color:COLORS[2],emb:'bouclier',code:'BTN-5530'},
+    {id:'t4',name:'Les Grizzlis',color:COLORS[3],emb:'sommet',code:'GRZ-2264'}];
+  const players=[['p1','Max','t1'],['p2','Léo','t1'],['p3','Hugo','t2'],['p4','Sam','t2'],['p5','Nico','t3'],['p6','Tom','t3'],['p7','Jules','t4'],['p8','Bastien','t4']].map(([id,name,teamId])=>({id,name,teamId}));
+  const act={t1:1,t2:1,t3:.45,t4:.75},entries=[];
+  const put=(pid,team,ex,qty,at)=>{entries.push({id:uid(),pid,team,ex,qty,at});CACHE.clear()};
+  for(let d=13;d>=0;d--){
+    for(const p of players){
+      const a=act[p.teamId],base=now-d*D-r()*10*H;
+      if(base>now-20*60e3) continue;
+      if(r()<.8) put(p.id,p.teamId,'p',50*(1+Math.floor(r()*3*a)),base);
+      if(r()<.6) put(p.id,p.teamId,'t',10*(1+Math.floor(r()*2*a)),base+6e5);
+      if(r()<.35*a) put(p.id,p.teamId,'c',1+Math.floor(r()*3),base+12e5);
+    }
+  }
+  const fights=[
+    {id:'f1',name:'La Grande Mêlée',teams:['t1','t2','t3','t4'],mode:'race',goal:2400,goals:null,dur:7*D,start:now-3.4*D,created:now-3.5*D,by:'t1',acc:['t1','t2','t3','t4'],announced:false},
+    {id:'f2',name:'Le Choc du Béton',teams:['t1','t3'],mode:'pts',goals:null,dur:3*D,start:now-12*D,created:now-12.2*D,by:'t3',acc:['t1','t3'],announced:true},
+    {id:'f3',name:'La Nuit des Grizzlis',teams:['t1','t4'],mode:'pts',goals:null,dur:2*D,start:now-8*D,created:now-8.1*D,by:'t4',acc:['t1','t4'],announced:true},
+    {id:'f4',name:'Règlement de comptes',teams:['t2','t1'],mode:'goal',goals:{p:1500,t:200,c:25},dur:3*D,start:null,created:now-2*H,by:'t2',acc:['t2'],announced:false},
+    {id:'f5',name:'Opération Gros Bras',teams:['t1','t4'],mode:'exo',goals:null,dur:D,start:null,created:now-5*H,by:'t1',acc:['t1'],announced:false}];
+  S={v:1,me:'p1',snd:true,seen:false,teams,players,entries,fights,feed:[
+    {id:uid(),at:now-26*H,from:'p7',to:'t2',text:'On a vu vos tractions. On a ri.'},
+    {id:uid(),at:now-5*H,from:'p3',to:'t1',text:'Tu dors ? On a fini l’échauffement depuis une heure.'},
+    {id:uid(),at:now-3*H,from:'p2',to:'t2',text:'Ce soir, on vous passe devant.'}]};
+  // mise en scène : Titans juste devant les Forges, Forges vainqueurs du Béton, Grizzlis vainqueurs des Forges
+  const tune=(f,win,lose,min,max)=>{const at=Math.min(f.start+f.dur*.5,now-2*H);for(let i=0;i<60;i++){const r2=calc(f),w=r2.rows.find(x=>x.id===win).pts,l=r2.rows.find(x=>x.id===lose).pts,dd=w-l;
+      if(dd<min) put(players.find(p=>p.teamId===win).id,win,'p',50,at);
+      else if(max&&dd>max) put(players.find(p=>p.teamId===lose).id,lose,'t',10,at);
+      else break}};
+  tune(fights[0],'t1','t3',380,0);tune(fights[0],'t1','t4',140,0);tune(fights[0],'t2','t1',10,49);
+  tune(fights[1],'t1','t3',120,0);tune(fights[2],'t4','t1',60,0);
+  return S;
+}
+
+/* ---------- accès ---------- */
+const team=id=>S.teams.find(t=>t.id===id);
+const player=id=>S.players.find(p=>p.id===id);
+const meP=()=>player(S.me)||S.players[0];
+const myTeam=()=>team(meP()?.teamId);
+const members=tid=>S.players.filter(p=>p.teamId===tid);
+const tname=id=>team(id)?.name||'Équipe disparue';
+let ver=0,wt=null;
+function write(){clearTimeout(wt);wt=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){ver++;CACHE.clear();if(REAL){clearTimeout(syncT);syncT=setTimeout(flush,250);return}clearTimeout(wt);wt=setTimeout(write,400)}
+addEventListener('pagehide',()=>{if(REAL){if(syncT)flush()}else if(wt)write()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(REAL){if(syncT)flush()}else if(wt)write()});
+
+/* ---------- calcul des combats ---------- */
+const fEnd=f=>f.dur?f.start+f.dur:Infinity;
+function cmp(f,winner){
+  if(f.mode==='goal'||f.mode==='race') return (a,b)=>(b.id===winner)-(a.id===winner)||b.prog-a.prog||b.pts-a.pts;
+  if(f.mode==='exo') return (a,b)=>b.wins-a.wins||b.pts-a.pts;
+  return (a,b)=>b.pts-a.pts;
+}
+const CACHE=new Map();
+function calc(f){
+  const k=f.id+'|'+f.start+'|'+f.teams.length+'|'+ver+'|'+(Date.now()>=fEnd(f));
+  let r=CACHE.get(k);if(!r){r=calc0(f);CACHE.set(k,r)}return r;
+}
+function calc0(f){
+  const now=Date.now(),end=fEnd(f),lim=Math.min(end,now),st={};
+  f.teams.forEach(id=>st[id]={id,p:0,t:0,c:0,s:0,v:0,pts:0,prog:0,wins:0,by:{}});
+  let winner=null,doneAt=null,ld=null;const lc=[];
+  const es=S.entries.filter(e=>e.at>=f.start&&e.at<=lim&&st[e.team]).sort((a,b)=>a.at-b.at);
+  for(const e of es){
+    const s=st[e.team];s[e.ex]+=e.qty;s.pts+=e.qty*PTS[e.ex];s.by[e.pid]=(s.by[e.pid]||0)+e.qty*PTS[e.ex];s.last=e.at;
+    if(ld!==s.id&&(!ld||s.pts>st[ld].pts)){ld=s.id;lc.push({at:e.at,id:s.id})}
+    if(f.mode==='goal'&&['p','t','c'].every(k=>s[k]>=f.goals[k])){winner=s.id;doneAt=e.at;break}
+    if(f.mode==='race'&&s.pts>=f.goal){winner=s.id;doneAt=e.at;break}
+  }
+  const rows=Object.values(st);
+  if(f.mode==='race') rows.forEach(s=>s.prog=Math.min(1,s.pts/f.goal));
+  if(f.mode==='goal') rows.forEach(s=>s.prog=['p','t','c'].reduce((a,k)=>a+Math.min(1,s[k]/f.goals[k]),0)/3);
+  if(f.mode==='exo') ['p','t','c'].forEach(k=>{const m=Math.max(...rows.map(s=>s[k]));const top=rows.filter(s=>s[k]===m);if(m>0&&top.length===1)top[0].wins++});
+  const c=cmp(f,winner);rows.sort(c);
+  const done=!!winner||now>=end;
+  if(done&&!winner&&rows.length>1&&c(rows[0],rows[1])<0) winner=rows[0].id;
+  if(done&&rows.length===1) winner=rows[0].id;
+  return {rows,done,winner,end:doneAt||end,cmp:c,lc};
+}
+function status(f){
+  if(f.cancel) return 'cancel';
+  if(f.declined) return 'declined';
+  if(!f.start) return 'pending';
+  return calc(f).done?'done':'live';
+}
+function score(f,r){
+  if(f.mode==='race') return [fmt(r.pts),'/ '+fmt(f.goal)];
+  if(f.mode==='goal') return [Math.round(r.prog*100)+' %',fmt(r.pts)+' pts'];
+  if(f.mode==='exo') return [r.wins+(r.wins>1?' exos':' exo'),fmt(r.pts)+' pts'];
+  return [fmt(r.pts),'pts'];
+}
+function barW(f,res,r){
+  if(f.mode==='goal'||f.mode==='race') return r.prog*100;
+  const m=Math.max(1,...res.rows.map(x=>x.pts));return r.pts/m*100;
+}
+function trackP(f,res,r){
+  if(!r) return 0;
+  if(f.mode==='goal'||f.mode==='race') return r.prog;
+  const m=Math.max(1,...res.rows.map(x=>x.pts));return r.pts/m*.9;
+}
+function stageOf(p){let i=0;STAGES.forEach((s,j)=>{if(p>=s.at)i=j});return i}
+function stageFor(f,tid){const res=calc(f);return stageOf(trackP(f,res,res.rows.find(r=>r.id===tid)))}
+function mainFight(){const live=liveFights();if(!live.length)return null;return live.find(f=>f.id===S.main)||live.sort((a,b)=>b.start-a.start)[0]}
+function mvp(res){let best=null;res.rows.forEach(r=>Object.entries(r.by).forEach(([pid,v])=>{if(!best||v>best.v)best={pid,v}}));return best}
+function teamWins(tid){return S.fights.filter(f=>f.start&&!f.cancel&&f.teams.includes(tid)&&calc(f).done&&calc(f).winner===tid).length}
+
+/* ---------- formats ---------- */
+function left(ms){
+  if(ms<=0) return 'terminé';
+  const d=Math.floor(ms/D),h=Math.floor(ms%D/H),m=Math.floor(ms%H/6e4),s=Math.floor(ms%6e4/1e3),p=n=>String(n).padStart(2,'0');
+  return d>0?`${d} j ${h} h ${p(m)}`:`${p(h)}:${p(m)}:${p(s)}`;
+}
+function ago(t){
+  const s=(Date.now()-t)/1e3;
+  if(s<60) return 'à l’instant';
+  if(s<3600) return `il y a ${Math.floor(s/60)} min`;
+  if(s<86400) return `il y a ${Math.floor(s/3600)} h`;
+  if(s<172800) return 'hier';
+  return `il y a ${Math.floor(s/86400)} j`;
+}
+const dayStart=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+function dayLabel(t){
+  const today=dayStart(Date.now()),d=dayStart(t);
+  if(d===today) return 'Aujourd’hui';
+  if(today-d<D*1.5) return 'Hier';
+  return new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+}
+const qtyTxt=(ex,q)=>`${fmt(q)} ${q>1?EX[ex].many:EX[ex].one}`;
+
+/* ---------- briques ---------- */
+const badge=(t,c='')=>t?`<span class="bdg ${c}" style="--c:${esc(t.color)}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${esc(EMB[t.emb]||EMB.etoile)}"/></svg></span>`:'';
+const av=p=>`<span class="av" style="--c:${esc(team(p?.teamId)?.color||'#666')}">${esc((p?.name||'?')[0].toUpperCase())}</span>`;
+const icon={
+  arena:'<svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 1-4.5 4.3 1 6.2L12 16.6 6.5 19.5l1-6.2L3 9l6-1z"/></svg>',
+  fights:'<svg viewBox="0 0 24 24"><path d="M4 4l9 9M4 4v4M4 4h4M20 4l-9 9M20 4v4M20 4h-4M7 17l-3 3M17 17l3 3M9 15l-2 2 0 0M15 15l2 2"/></svg>',
+  teams:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.6.3 4.5 2.4 4.5 5.5"/></svg>',
+  log:'<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'};
+
+function drawTop(){
+  const p=meP(),t=myTeam();
+  $('#who').innerHTML=`${av(p)}<span>${esc(p?.name||'Joueur')}<small>${esc(t?t.name:'Sans équipe')}</small></span>`;
+  const inbox=inboxFights().length;
+  $('#tabs').innerHTML=[['arena','Arène'],['fights','Combats'],['teams','Équipes'],['log','Carnet']].map(([k,n])=>
+    `<button data-act="tab" data-k="${k}" ${ui.tab===k?'aria-current="page"':''}>${icon[k]}${n}${k==='fights'&&inbox?`<span class="dot">${inbox}</span>`:''}</button>`).join('');
+}
+function inboxFights(){const t=myTeam();return t?S.fights.filter(f=>status(f)==='pending'&&f.teams.includes(t.id)&&!f.acc.includes(t.id)):[]}
+function liveFights(){const t=myTeam();return t?S.fights.filter(f=>f.teams.includes(t.id)&&status(f)==='live'):[]}
+
+/* ---------- le bodybuilder ---------- */
+const ST_IC=['drop','shaker','pot','bell','syr','bolt'];
+const kg=p=>58+Math.max(0,Math.min(1,p))*82;
+const kgTxt=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg';
+function popFor(st,ex){return [['drop','Pfff…'],['shaker','Whey !'],['pot','Créa !'],['bell','Gonflette !'],ex==='p'?['syr','Piquouze !']:['bolt','Boost !'],['bolt','Monstre !']][st]}
+
+/* ---------- vue Arène ---------- */
+function gapMsg(f,res,tid){
+  const i=res.rows.findIndex(r=>r.id===tid);if(i<0)return '';
+  const me=res.rows[i];
+  if(f.mode==='goal'){
+    const rest=['p','t','c'].map(k=>[k,Math.max(0,f.goals[k]-me[k])]).filter(x=>x[1]>0).map(([k,v])=>qtyTxt(k,v));
+    return `<p class="gap ${i===0?'up':''}">${i===0?'Vous êtes les plus avancés. ':''}Encore <b>${rest.join(', ')||'rien'}</b> pour finir.</p>`;
+  }
+  if(f.mode==='race'){
+    const rest=Math.max(0,f.goal-me.pts),st=stageOf(me.prog),nx=STAGES[st+1];
+    const next=nx?`<br><span class="mu">Prochain stade, ${nx.n}, dans ${fmt(Math.max(1,Math.ceil(nx.at*f.goal-me.pts)))} pts.</span>`:'';
+    if(i===0) return `<p class="gap up">En tête${res.rows[1]?` avec <b>${fmt(me.pts-res.rows[1].pts)} pts</b> d’avance`:''}. Encore <b>${fmt(rest)} pts</b> avant la ligne.${next}</p>`;
+    const ld=res.rows[i-1],d=ld.pts-me.pts+1;
+    return `<p class="gap"><b>${fmt(d)} pts</b> pour doubler ${esc(tname(ld.id))}, soit ${fmt(Math.ceil(d/50)*50)} pompes.${next}</p>`;
+  }
+  if(f.mode==='exo'){
+    const lost=['p','t','c'].filter(k=>res.rows.some(r=>r.id!==tid&&r[k]>=me[k]));
+    return `<p class="gap ${i===0?'up':''}">${i===0?'Vous menez.':'Vous êtes derrière.'} Manches à reprendre : <b>${lost.map(k=>EX[k].n).join(', ')||'aucune'}</b>.</p>`;
+  }
+  if(res.rows.length<2) return '';
+  if(i===0){const d=me.pts-res.rows[1].pts;return `<p class="gap up">Vous menez de <b>${fmt(d)} pts</b> sur ${esc(tname(res.rows[1].id))}. Ne laissez pas refroidir la tour.</p>`}
+  const ld=res.rows[i-1],d=ld.pts-me.pts+1,need=Math.ceil(d/50)*50;
+  return `<p class="gap">Il vous manque <b>${fmt(d)} pts</b> pour passer devant ${esc(tname(ld.id))}. Soit ${fmt(need)} pompes.</p>`;
+}
+function rankRows(f,res,tid){
+  return `<ol class="rank">${res.rows.map((r,i)=>{const t=team(r.id),[a,b]=score(f,r);
+    return `<li class="${r.id===tid?'me':''}" style="--c:${esc(t?.color||'#666')}"><span class="pos">${i+1}</span>${badge(t)}<span class="nm">${esc(tname(r.id))}${r.id===tid?'<em class="you">Toi</em>':''}<small>${members(r.id).map(p=>esc(p.name)).join(', ')||'Personne'}</small></span><b class="sc" data-k="${f.id+r.id}" data-n="${f.mode==='pts'||f.mode==='race'?r.pts:''}">${a}<small>${b}</small></b><i class="trk"></i><i class="bar" data-mv="width" data-k="${f.id+r.id}" style="width:calc((100% - 36px) * ${(barW(f,res,r)/100).toFixed(3)})"></i></li>`}).join('')}</ol>`;
+}
+function poster(f){
+  const res=calc(f),tid=myTeam()?.id;
+  return `<section class="poster"><div class="ph"><span class="tag">${f.teams.length} équipes · ${MODES[f.mode].n}</span><h1>${esc(f.name)}</h1>
+    <p class="cd">Fin dans <b data-end="${res.end}">${left(res.end-Date.now())}</b></p></div>
+    ${rankRows(f,res,tid)}${gapMsg(f,res,tid)}
+    <div class="pf"><button class="btn g" data-act="fight" data-id="${f.id}">Détails du combat</button><button class="btn o" data-act="taunt" data-id="${f.id}">Provoquer</button></div></section>`;
+}
+const DD=new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric',month:'short'}),DL=new Intl.DateTimeFormat('fr-FR',{weekday:'narrow'});
+function timeline(f,res){
+  const now=Date.now(),st=f.start,end=res.end,by=f.by&&team(f.by),my=myTeam()?.id;
+  const who=by?(by.id===my?'Vous avez lancé le défi':`Provoqués par ${esc(by.name)}`):'Combat lancé';
+  if(!isFinite(end)){const d=Math.max(1,Math.ceil((now-st)/D));
+    return `<div class="tl open"><p class="tlt"><span>${who} · ${DD.format(st)}</span><b>Jour ${d}</b></p><p class="cd">Pas de limite de temps : la première équipe à 140 kg gagne.</p></div>`}
+  const span=end-st,x=t=>Math.max(0,Math.min(100,(t-st)/span*100)),nd=Math.max(1,Math.round(span/D)),cur=Math.min(nd,Math.floor((now-st)/D)+1);
+  let ticks='';if(nd<=14)for(let i=1;i<nd;i++)ticks+=`<i class="tick" style="left:${(i/nd*100).toFixed(2)}%"></i>`;
+  let days='';if(nd>1&&nd<=10)for(let i=0;i<nd;i++)days+=`<span class="${i+1===cur?'on':''}" style="left:${((i+.5)/nd*100).toFixed(2)}%">${DL.format(st+i*D+D/2)}</span>`;
+  const dots=(f.mode==='race'||f.mode==='pts')?res.lc.slice(-14).map(c=>`<i class="ldot" style="left:${x(c.at).toFixed(2)}%;--c:${esc(team(c.id)?.color||'#666')}" title="${esc(tname(c.id))} prend la tête"></i>`).join(''):'';
+  return `<div class="tl"><p class="tlt"><span>${who} · ${DD.format(f.created||st)}</span><b>${nd>1?`Jour ${cur} sur ${nd}`:'Dernier jour'}</b></p>
+    <div class="tlb"><i class="tlf" style="width:${x(now).toFixed(2)}%"></i>${ticks}${dots}<span class="tln" style="left:${x(now).toFixed(2)}%"></span></div>
+    ${days?`<div class="tld">${days}</div>`:''}
+    <p class="tlx"><span>Début ${DD.format(st)}</span><span>Fin dans <b data-end="${end}">${left(end-now)}</b></span></p></div>`;
+}
+function show(f,others){
+  const res=calc(f),tid=myTeam()?.id,end=res.end,rows=res.rows,n=rows.length;
+  const tot=rows.reduce((a,r)=>a+r.pts,0),raw=rows.map(r=>tot?Math.max(r.pts/tot,.07):1/n),sum=raw.reduce((a,b)=>a+b,0);
+  const terr=`<div class="terr" aria-label="Part du terrain">${rows.map((r,i)=>{const t=team(r.id),w=raw[i]/sum*100,pc=tot?Math.round(r.pts/tot*100):0;
+    return `<div class="seg ${r.id===tid?'me':''}" data-t="${r.id}" data-mv="width" data-k="w${f.id+r.id}" style="width:calc(${w.toFixed(2)}% - ${((n-1)*2/n).toFixed(2)}px);--c:${esc(t?.color||'#666')}"><b>${pc}%</b>${w>17?`<span>${esc(tname(r.id))}</span>`:''}</div>`}).join('')}</div>`;
+  const big=r=>f.mode==='goal'?[Math.round(r.prog*100),'%']:f.mode==='exo'?[r.wins,'/3']:[r.pts,''];
+  const unit=f.mode==='goal'?'de l’objectif':f.mode==='exo'?'manches':'pts';
+  const kgOf=r=>kgTxt(kg(Math.max(0,Math.min(1,trackP(f,res,r)))));
+  const col=(r,i)=>{const t=team(r.id),[v,u]=big(r);
+    return `<div class="pc r${i+1} ${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" aria-label="${i+1}e : ${esc(tname(r.id))}, détail de l’équipe" style="--c:${esc(t?.color||'#666')}">
+      <div class="phd">${i===0&&r.pts>0?'<span class="crown">♛</span>':''}${badge(t)}<b class="nm">${esc(tname(r.id))}</b>${r.id===tid?'<em class="you">Toi</em>':''}</div>
+      <div class="pb"><span class="rk">${i+1}</span><span class="bn"><b class="sc" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}</span><small>${unit}</small><span class="kgp">${kgOf(r)}</span></div></div>`};
+  const top=n>=3?[1,0,2]:n===2?[1,0]:[0];
+  const pod=`<div class="podium n${Math.min(n,3)}">${top.map(k=>col(rows[k],k)).join('')}</div>`+(n>3?`<ol class="rest">${rows.slice(3).map((r,k)=>{const i=k+3,t=team(r.id),[v,u]=big(r);
+    return `<li class="${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" style="--c:${esc(t?.color||'#666')}"><span class="lp">${i+1}</span>${badge(t)}<span class="ln2">${esc(tname(r.id))}${r.id===tid?'<em class="you">Toi</em>':''}<small>${kgOf(r)}</small></span><b class="bn"><b class="sc" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}<small>${unit}</small></b></li>`}).join('')}</ol>`:'');
+  return `<section class="show"><div class="rh"><span class="tag">${f.mode==='race'?`Premier à 140 kg · ${fmt(f.goal)} pts`:MODES[f.mode].n} · ${n} équipes</span><h1>${esc(f.name)}</h1>
+    ${timeline(f,res)}</div>
+    ${terr}${pod}${gapMsg(f,res,tid)}
+    <div class="pf"><button class="btn g" data-act="joinrace" data-id="${f.id}">+ Ajouter dans la course</button><button class="btn o" data-act="taunt" data-id="${f.id}">Provoquer</button></div>
+    ${cvCur()?'':'<button class="cvn" data-act="cvnew">Convoquer tout le monde à un défi</button>'}
+    <div class="row rl"><button class="lnk" data-act="fight" data-id="${f.id}">Détails du combat</button>${others>0?`<button class="lnk" data-act="tab" data-k="fights">${others} autre${others>1?'s':''} combat${others>1?'s':''}</button>`:''}</div></section>`;
+}
+function vArena(){
+  const t=myTeam();
+  if(!t) return `<div class="empty"><h1>Pas encore d’équipe</h1><p>Ici, on se bat en équipe. Crée la tienne ou rejoins un pote avec son code.</p><div class="row" style="justify-content:center"><button class="btn" data-act="newteam">Créer une équipe</button><button class="btn g" data-act="tab" data-k="teams">J’ai un code</button></div></div>`;
+  let h='',al='';
+  for(const f of inboxFights()) al+=`<div class="alert">${badge(team(f.by))}<div><b>On vous défie !</b>${esc(tname(f.by))} · ${esc(f.name)}</div><button class="btn" data-act="fight" data-id="${f.id}">Voir</button></div>`;
+  const live=liveFights();
+  if(!live.length) h+=`<section class="poster"><div class="ph empty"><span class="tag">Aucun combat en cours</span><h1>L’arène est vide</h1><p>Lance un combat contre une ou plusieurs équipes. Le chrono démarre dès qu’elles acceptent.</p><button class="btn" data-act="newfight">Lancer un combat</button></div></section>`;
+  else h+=show(mainFight(),live.length-1);
+  if(!live.length&&!cvCur())h+='<button class="cvn" data-act="cvnew">Convoquer tout le monde à un défi</button>';
+  h=(REAL?notifCard():'')+cvCard()+h;
+  if(al) h+=`<div style="margin-top:14px">${al}</div>`;
+  h+=`<h2>Le vestiaire</h2>${feedList(12)}<button class="btn o w" style="margin-top:14px" data-act="taunt">Envoyer une provocation</button>`;
+  return h;
+}
+function feedList(n){
+  const grp=[];[...S.entries].sort((a,b)=>b.at-a.at).slice(0,80).forEach(e=>{const l=grp[grp.length-1];if(l&&l.pid===e.pid&&l.ex===e.ex&&l.team===e.team&&l.first-e.at<30*6e4){l.qty+=e.qty;l.first=e.at}else grp.push({...e,first:e.at,k:'e'})});
+  const items=[...S.feed.map(x=>({...x,k:'t'})),...grp].sort((a,b)=>b.at-a.at).slice(0,n);
+  if(!items.length) return '<p class="mu">Silence dans le vestiaire. Pour l’instant.</p>';
+  return `<ul class="feed">${items.map(x=>{const p=player(x.k==='t'?x.from:x.pid);
+    if(x.k==='t') return `<li class="tt">${av(p)}<p><q>« ${esc(x.text)} »</q><small>${esc(p?.name||'?')} → ${esc(tname(x.to))}</small></p><time>${ago(x.at)}</time></li>`;
+    return `<li>${av(p)}<p><b>${esc(p?.name||'?')}</b> envoie ${qtyTxt(x.ex,x.qty)} <span class="mu">+${fmt(x.qty*PTS[x.ex])} pts pour ${esc(tname(x.team))}</span></p><time>${ago(x.at)}</time></li>`}).join('')}</ul>`;
+}
+
+/* ---------- vue Combats ---------- */
+function fCard(f){
+  const st=status(f),my=myTeam()?.id;
+  const vs=f.teams.map(id=>`<span class="tm">${badge(team(id))}${esc(tname(id))}</span>`).join('<i class="vs">vs</i>');
+  let line='',btns='';
+  if(st==='pending'){
+    const wait=f.teams.filter(id=>!f.acc.includes(id));
+    if(my&&wait.includes(my)){line=`<b class="hot">On vous défie !</b> ${MODES[f.mode].n} · ${durTxt(f.dur)}. Le chrono démarre quand tout le monde accepte.`;btns=`<button class="btn" data-act="accept" data-id="${f.id}">Accepter le combat</button><button class="btn g" data-act="decline" data-id="${f.id}">Refuser</button>`}
+    else{line=`En attente de <b>${wait.map(id=>esc(tname(id))).join(', ')}</b>. ${MODES[f.mode].n} · ${durTxt(f.dur)}.`;if(f.by===my)btns=`<button class="btn g" data-act="cancel" data-id="${f.id}">Annuler le défi</button>`}
+  }else if(st==='live'){
+    const r=calc(f),pos=r.rows.findIndex(x=>x.id===my)+1;
+    line=`${isFinite(r.end)?`Fin dans <b data-end="${r.end}">${left(r.end-Date.now())}</b> · `:''}${esc(tname(r.rows[0].id))} en tête${pos?` · vous êtes ${pos}<sup>${pos===1?'er':'e'}</sup>`:''}`;
+    btns=mainFight()?.id===f.id?'<span class="res w">Dans l’arène</span>':`<button class="btn g" data-act="follow" data-id="${f.id}">Mettre dans l’arène</button>`;
+  }else if(st==='done'){
+    const r=calc(f),w=r.winner;
+    line=`${my&&f.teams.includes(my)?(w===my?'<span class="res w">Victoire</span>':w?'<span class="res l">Défaite</span>':'<span class="res">Égalité</span>'):''}${w?`${esc(tname(w))} l’emporte`:'Égalité parfaite'} · ${MODES[f.mode].n}`;
+    if(my&&f.teams.includes(my))btns=`<button class="btn g" data-act="rematch" data-id="${f.id}">Revanche</button>`;
+  }else line=st==='cancel'?'Défi annulé.':'Défi refusé.';
+  return `<article class="fc" data-act="fight" data-id="${f.id}" tabindex="0" role="button"><h3>${esc(f.name)}</h3><div class="vsr">${vs}</div><p class="ln">${line}</p>${btns?`<div class="row">${btns}</div>`:''}</article>`;
+}
+const durTxt=ms=>!ms?'sans limite':(DURS.find(d=>d[0]===ms)||[0,Math.round(ms/D)+' jours'])[1];
+function vFights(){
+  const my=myTeam()?.id,mine=S.fights.filter(f=>!my||f.teams.includes(my)).sort((a,b)=>(b.start||b.created)-(a.start||a.created));
+  const g={in:inboxFights(),live:mine.filter(f=>status(f)==='live'),wait:mine.filter(f=>status(f)==='pending'&&f.acc.includes(my)),done:mine.filter(f=>['done','cancel','declined'].includes(status(f)))};
+  let h=`<div class="row" style="justify-content:space-between"><h1 style="font-size:44px">Combats</h1><button class="btn" data-act="newfight">Nouveau combat</button></div>
+    <p class="mu" style="margin-top:6px">Une équipe contre une, ou une mêlée à 3, 4, 6 équipes. Tout le monde au même classement.</p>`;
+  const sec=(t,a,e)=>`<h2>${t}</h2>${a.length?a.map(fCard).join(''):`<p class="mu">${e}</p>`}`;
+  if(g.in.length) h+=sec('À accepter',g.in,'');
+  h+=sec('En cours',g.live,'Aucun combat en cours. Lance-en un.');
+  h+=sec('En attente de réponse',g.wait,'Aucun défi envoyé en attente.');
+  h+=sec('Terminés',g.done,'Rien encore. L’histoire commence ce soir.');
+  return h;
+}
+
+/* ---------- vue Équipes ---------- */
+const APP_URL=location.protocol.startsWith('http')?location.origin:'https://arena2v2.netlify.app';
+const WA_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A9.7 9.7 0 0 0 3.7 16.9L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2Zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>';
+function invText(){const t=myTeam(),f=mainFight();return `${meP().name} te recrute chez ${t.name} sur ARENA.${f?` On est en plein combat : ${f.name}.`:''} Pompes, tractions, corde : chaque série compte.\n\nTouche le lien, connecte-toi, t’es dans l’équipe :\n${APP_URL}/?equipe=${encodeURIComponent(t.code)}\n\nCode d’équipe : ${t.code}`}
+const waLink=()=>'https://wa.me/?text='+encodeURIComponent(invText());
+function vTeams(){
+  const t=myTeam();let h='';
+  if(t){
+    const ms=members(t.id);
+    h+=`<section class="myt" style="--c:${esc(t.color)}"><div class="hd">${badge(t,'l')}<h1>${esc(t.name)}</h1><button class="btn" data-act="editteam" data-id="${t.id}">Modifier</button></div>
+      <div class="mem">${ms.map(p=>`<button data-act="player" data-id="${p.id}">${av(p)}${esc(p.name)}${p.id===S.me?' (toi)':''}</button>`).join('')}</div>
+      <div class="inv"><p class="mu">Code d’invitation de l’équipe</p><p class="code">${esc(t.code)}</p>
+        <ol class="steps"><li><span>1</span>Envoie l’invitation sur WhatsApp, au groupe ou à un pote.</li><li><span>2</span>Il touche le lien : l’app s’ouvre avec le code déjà rempli.</li><li><span>3</span>Il se connecte et il est dans l’équipe, prêt à cogner.</li></ol>
+        <div class="row"><a class="btn wa" href="${waLink()}" target="_blank" rel="noopener">${WA_IC}Envoyer sur WhatsApp</a></div>
+        <div class="row" style="margin-top:8px"><button class="btn g" data-act="share">Autre appli</button><button class="btn g" data-act="copycode">Copier le code</button></div></div></section>`;
+  }
+  h+=`<h2>Rejoindre une équipe</h2><form class="join" data-form="join"><input type="text" id="joincode" placeholder="Code reçu, ex. TTN-1907" autocomplete="off" aria-label="Code d’invitation"><button class="btn" type="submit">Rejoindre</button></form>`;
+  h+=`<h2>Toutes les équipes</h2><div class="tg">${S.teams.map(x=>{const ms=members(x.id),w=teamWins(x.id);
+    return `<div class="tc" style="--c:${esc(x.color)}"><div class="row">${badge(x)}<h3>${esc(x.name)}</h3></div>
+      <div class="ps">${ms.length?ms.map(p=>`<button data-act="player" data-id="${p.id}">${esc(p.name)}</button>`).join(''):'<span class="mu">Personne. Équipe à prendre.</span>'}</div>
+      <p class="st">${ms.length} joueur${ms.length>1?'s':''} · ${w} victoire${w>1?'s':''} · code ${esc(x.code)}</p>
+      <div class="row">${t&&x.id!==t.id?`<button class="btn" data-act="newfight" data-opp="${x.id}">Défier</button>`:''}<button class="btn g" data-act="editteam" data-id="${x.id}">Gérer</button></div></div>`}).join('')}
+    <button class="newt" data-act="newteam"><span><b>+</b>Ajouter une équipe</span></button></div>`;
+  h+=`<h2>Faire tourner les équipes</h2><div class="card stack"><p>Mélange tous les joueurs pour former de nouvelles équipes. L’app évite de reformer les mêmes duos. Les points déjà marqués restent à l’équipe d’origine.</p><button class="btn w" data-act="rotate">Lancer la rotation</button></div>`;
+  return h;
+}
+
+/* ---------- vue Carnet ---------- */
+function vLog(){
+  const me=meP(),es=S.entries.filter(e=>e.pid===S.me).sort((a,b)=>b.at-a.at);
+  const sum=k=>es.filter(e=>e.ex===k).reduce((a,e)=>a+e.qty,0),pts=es.reduce((a,e)=>a+e.qty*PTS[e.ex],0);
+  const days={},dc={};es.forEach(e=>{const h=Math.floor(e.at/H);const k=dc[h]??(dc[h]=dayStart(e.at));(days[k]=days[k]||[]).push(e)});
+  const best=Math.max(0,...Object.values(days).map(a=>a.reduce((s,e)=>s+e.qty*PTS[e.ex],0)));
+  let streak=0,sd=dayStart(Date.now());if(!days[sd])sd=dayStart(sd-1);while(days[sd]){streak++;sd=dayStart(sd-1)}
+  let h=`<h1 style="font-size:44px">Carnet de ${esc(me?.name||'combat')}</h1><p class="mu" style="margin:6px 0 16px">Chaque bloc, chaque soir, gravé ici.</p>
+    <div class="kpi"><div class="big"><b>${fmt(pts)}</b><span>points depuis toujours</span></div><div><b>${streak} j</b><span>série en cours</span></div><div><b>${fmt(best)}</b><span>record sur un jour</span></div>
+    <div><b>${fmt(sum('p'))}</b><span>pompes</span></div><div><b>${fmt(sum('t'))}</b><span>tractions</span></div><div><b>${fmt(sum('c'))}</b><span>montées de corde</span></div><div><b>${teamWins(me?.teamId)}</b><span>victoires d’équipe</span></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn w" data-act="add">Ajouter une séance oubliée</button></div>`;
+  h+=`<h2>Classement des combattants</h2>${playersBoard()}`;
+  h+=`<h2>Historique</h2>`;
+  const keys=Object.keys(days).map(Number).sort((a,b)=>b-a).slice(0,10);
+  h+=keys.length?keys.map(k=>`<div class="day"><h3>${dayLabel(k)} · ${fmt(days[k].reduce((s,e)=>s+e.qty*PTS[e.ex],0))} pts</h3>${days[k].map(e=>`<div class="ent"><b>${fmt(e.qty)}</b><p>${e.qty>1?EX[e.ex].many:EX[e.ex].one}<br><small>${TF.format(e.at)} · ${esc(tname(e.team))}</small></p><button data-act="edit" data-id="${e.id}">Modifier</button></div>`).join('')}</div>`).join(''):'<p class="mu">Aucune répétition pour l’instant. À toi de jouer.</p>';
+  h+=`<h2>Réglages</h2><div class="sw"><span>Sons d’impact</span><button class="chip" data-act="snd" aria-pressed="${S.snd}">${S.snd?'Activés':'Coupés'}</button></div>
+    ${REAL?`<h2>Notifs</h2><p class="mu">À chaque série, convocation ou provocation, les potes concernés reçoivent une notif.</p>${notifState()==='on'?'<p>Activées sur ce téléphone.</p>':notifState()==='off'?'<button class="btn w" data-act="notifon">Activer les notifs</button>':notifCard()}
+    <div class="sw"><span>Revoir les règles</span><button class="chip" data-act="rules">Ouvrir</button></div>
+    <div class="sw"><span>Mon compte</span><button class="chip" data-act="who">Ouvrir</button></div>`:`    <h2>Notifs</h2><p class="mu">À chaque série, tout le monde dans le combat reçoit une notif avec une punchline. Dans la vraie app, elles arriveront sur l’écran verrouillé.</p>
+    <div class="sw"><span>Rivaux simulés (démo)<br><small class="mu">Ils envoient des séries toutes les minutes environ</small></span><button class="chip" data-act="bots" aria-pressed="\${S.bots!==false}">\${S.bots!==false?'Activés':'Coupés'}</button></div>
+    <div class="sw"><span>Voir une notif tout de suite</span><button class="chip" data-act="botnow">Tester</button></div>
+    <div class="sw"><span>Recevoir une convocation<br><small class="mu">Un pote propose un défi dans 2 min</small></span><button class="chip" data-act="botcv">Tester</button></div>
+    <div class="sw"><span>Revoir les règles</span><button class="chip" data-act="rules">Ouvrir</button></div>
+    <div class="sw"><span>Remettre la démo à zéro</span><button class="chip" data-act="reset">Réinitialiser</button></div>
+`}
+    ${REAL?'':'<p class="demo">Prototype : équipes, joueurs et scores sont des exemples, enregistrés seulement sur cet appareil.</p>'}`;
+  return h;
+}
+function playersBoard(){
+  const tot={};S.entries.forEach(e=>tot[e.pid]=(tot[e.pid]||0)+e.qty*PTS[e.ex]);
+  const rows=S.players.map(p=>({p,v:tot[p.id]||0})).sort((a,b)=>b.v-a.v),m=Math.max(1,rows[0]?.v||1);
+  return `<ol class="lb">${rows.map((r,i)=>`<li style="--c:${esc(team(r.p.teamId)?.color||'#666')}"><span class="n">${i+1}</span>${av(r.p)}<div><b>${esc(r.p.name)}</b>${r.p.id===S.me?' <span class="mu">(toi)</span>':''} <span class="mu">· ${esc(team(r.p.teamId)?.name||'sans équipe')}</span><div class="b" style="width:${r.v/m*100}%"></div></div><strong>${fmt(r.v)}</strong></li>`).join('')}</ol>`;
+}
+
+/* ---------- rendu ---------- */
+function render(){
+  const v={arena:vArena,fights:vFights,teams:vTeams,log:vLog}[ui.tab]||vArena,app=$('#app');
+  const ob={},on={};app.querySelectorAll('[data-mv]').forEach(e=>ob[e.dataset.k]=e.style[e.dataset.mv]);app.querySelectorAll('.sc[data-n]').forEach(e=>on[e.dataset.k]=+e.dataset.n);
+  const oy={};app.querySelectorAll('[data-pt]').forEach(e=>{const b=e.getBoundingClientRect();oy[e.dataset.pt]={x:b.left+b.width/2,y:b.bottom,w:b.width,rk:+e.dataset.rk}});
+  app.innerHTML=v();drawTop();drawDock();
+  const pump=ui.pump;ui.pump=null;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const mv=[...app.querySelectorAll('[data-mv]')].filter(e=>ob[e.dataset.k]&&ob[e.dataset.k]!==e.style[e.dataset.mv]);
+  mv.forEach(e=>{const pr=e.dataset.mv;e._v=e.style[pr];e.style.transition='none';e.style[pr]=ob[e.dataset.k]});
+  if(mv.length)requestAnimationFrame(()=>requestAnimationFrame(()=>mv.forEach(e=>{e.style.transition='';e.style[e.dataset.mv]=e._v})));
+  app.querySelectorAll('[data-pt]').forEach(e=>{const o=oy[e.dataset.pt];if(!o||o.rk===+e.dataset.rk)return;const b=e.getBoundingClientRect(),dx=o.x-(b.left+b.width/2),dy=o.y-b.bottom,sx=o.w/b.width;if(Math.abs(dx)+Math.abs(dy)<2&&Math.abs(sx-1)<.02)return;
+    const up=+e.dataset.rk<o.rk;e.style.zIndex=up?6:1;e.style.transformOrigin='50% 100%';
+    const a=e.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx})`},{transform:`translate(${dx/2}px,${dy/2+(up?-34:14)}px) scale(${((sx+1)/2*(up?1.12:.86)).toFixed(3)})`,opacity:up?1:.55,offset:.5},{transform:'none',opacity:1}],{duration:900,easing:'cubic-bezier(.4,0,.2,1)'});
+    a.onfinish=()=>{e.style.zIndex=''}});
+  if(pump){const li=app.querySelector(`[data-pt="${pump.t}"]`);if(li){li.classList.add('pump');const pp=document.createElement('span');pp.className='pop2';pp.innerHTML=`<b>+${fmt(pump.pts)} pts</b><em>+${kgTxt(pump.gain)}</em>`;(li.querySelector('.pb')||li).appendChild(pp);setTimeout(()=>pp.remove(),1300)}
+    const sg=app.querySelector(`.seg[data-t="${pump.t}"]`);if(sg)sg.classList.add('pump')}
+  drawDock();
+  app.querySelectorAll('.sc[data-n]').forEach(e=>{const k=e.dataset.k,to=+e.dataset.n,fr=on[k];if(!e.dataset.n||fr==null||fr===to)return;
+    const tn=e.firstChild,t0=performance.now();(function step(t){const q=Math.min(1,(t-t0)/450),v=fr+(to-fr)*(1-(1-q)**3);tn.nodeValue=fmt(v);if(q<1&&tn.isConnected)requestAnimationFrame(step)})(t0)});
+}
+function go(tab){ui.tab=tab;render();scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(e){}}
+
+/* ---------- glissière ---------- */
+ui.dex='p';
+function drawDock(){
+  const on=ui.tab==='arena'&&!!myTeam();document.body.classList.toggle('arena',on);if(!on)return;
+  const td=dayStart(Date.now()),mine=S.entries.filter(e=>e.pid===S.me&&e.at>=td),tot=k=>mine.filter(e=>e.ex===k).reduce((a,e)=>a+e.qty,0);
+  $('#exs').innerHTML=['p','t','c'].map(k=>`<button class="ex" data-act="dex" data-ex="${k}" aria-pressed="${ui.dex===k}"><b>${EX[k].n}</b><small>${fmt(tot(k))} auj.</small></button>`).join('')+`<button class="ex sy" data-act="dexd" aria-pressed="${ui.dex==='d'}"><b>Défis</b><small>${CH[ui.chal].short}</small></button>`+'<button class="ex more" data-act="add" aria-label="Autre quantité ou séance oubliée"><b>+</b><small>Autre</small></button>';
+  if(ui.dex==='d'){const c=CH[ui.chal];$('#slabel').textContent=`Glisse : lance ${c.short} · ${PTS[c.id]} pts si tu finis`;$('#thumb').setAttribute('aria-label',`Lancer ${c.n}`);return}
+  const k=ui.dex,mf=mainFight(),g=EX[k].s*PTS[k]/(mf&&mf.mode==='race'?mf.goal:2400)*82;
+  $('#slabel').textContent=`Glisse : ${qtyTxt(k,EX[k].s)}${mf?` · +${kgTxt(g)}`:''}`;
+  $('#thumb').setAttribute('aria-label',`Envoyer ${qtyTxt(k,EX[k].s)}`);
+}
+{
+  const th=$('#thumb'),tr=$('#slide'),fill=$('#sfill');let dg=null;
+  const set=x=>{th.style.transform=`translateX(${x}px)`;fill.style.width=(x+th.offsetWidth+6)+'px';tr.style.setProperty('--k',dg?Math.min(1,x/dg.max):0)};
+  const reset=()=>{th.style.transition=fill.style.transition='transform .3s cubic-bezier(.3,1.4,.5,1),width .3s cubic-bezier(.3,1.4,.5,1)';set(0);setTimeout(()=>{th.style.transition=fill.style.transition=''},320)};
+  const send=()=>{if(ui.dex==='d'){startChal(ui.chal);return}const k=ui.dex,q=EX[k].s,at=Date.now(),r=tr.getBoundingClientRect(),fl=document.createElement('div');tr.classList.add('ok');setTimeout(()=>tr.classList.remove('ok'),450);fl.className='fly';fl.textContent='+'+fmt(q*PTS[k]);fl.style.left=(r.right-40)+'px';fl.style.top=(r.top-10)+'px';document.body.appendChild(fl);setTimeout(()=>fl.remove(),950);requestAnimationFrame(()=>setTimeout(()=>addEntry(k,q,at),0))};
+  th.addEventListener('pointerdown',e=>{dg={x0:e.clientX,max:tr.clientWidth-th.offsetWidth-12,dx:0};th.setPointerCapture(e.pointerId);tr.classList.add('drag');th.style.transition=fill.style.transition=''});
+  th.addEventListener('pointermove',e=>{if(!dg)return;dg.dx=Math.max(0,Math.min(dg.max,e.clientX-dg.x0));set(dg.dx)});
+  const end=()=>{if(!dg)return;const ok=dg.dx>=dg.max*.82;const mx=dg.max;dg=null;tr.classList.remove('drag');if(ok&&ui.dex==='d'){tr.classList.add('ok');setTimeout(()=>tr.classList.remove('ok'),450);startChal(ui.chal);reset();return}if(ok){th.style.transition='transform .12s';th.style.transform=`translateX(${mx}px)`;setTimeout(()=>{send();reset()},130)}else reset()};
+  th.addEventListener('pointerup',end);th.addEventListener('pointercancel',end);
+  th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send()}});
+}
+
+/* ---------- feuilles ---------- */
+const sheetEl=$('#sheet'),pn=$('#pn');
+function openSheet(fn){ui.sheet=fn;drawSheet();sheetEl.classList.add('on');document.body.style.overflow='hidden'}
+function drawSheet(){if(!ui.sheet)return;const y=pn.scrollTop;pn.innerHTML=`<div class="gr"></div><button class="x" data-act="close" aria-label="Fermer">×</button>${ui.sheet()}`;pn.scrollTop=y}
+function closeSheet(){ui.sheet=null;sheetEl.classList.remove('on');document.body.style.overflow=''}
+{let sy=null,dy=0;
+  pn.addEventListener('touchstart',e=>{sy=pn.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
+  pn.addEventListener('touchmove',e=>{if(sy==null)return;dy=e.touches[0].clientY-sy;if(dy>0)pn.style.transform=`translateY(${dy}px)`;else{sy=null;pn.style.transform=''}},{passive:true});
+  pn.addEventListener('touchend',()=>{if(sy==null)return;sy=null;pn.style.transition='transform .2s ease-out';
+    if(dy>110){pn.style.transform='translateY(100%)';setTimeout(()=>{closeSheet();pn.style.transition='';pn.style.transform=''},200)}
+    else{pn.style.transform='';setTimeout(()=>pn.style.transition='',220)}});
+}
+
+function shRules(){
+  return `<h1>Comment ça marche</h1><p class="mu">Des équipes s’affrontent sur une période. Chaque soir, chacun envoie ses répétitions. Les points tombent dans le pot de son équipe.</p>
+  <ol class="rules"><li><b>1</b><span>Crée ton équipe ou rejoins celle d’un pote avec son code d’invitation.</span></li><li><b>2</b><span>Lance une course contre une ou plusieurs équipes. Un seul combat s’affiche dans l’arène, celui qui compte.</span></li><li><b>3</b><span>Le chrono démarre quand toutes les équipes ont accepté.</span></li><li><b>4</b><span>Glisse la barre en bas de l’arène pour envoyer un bloc, ou lance un défi en musique : Bring Sally Up (150 pts) ou la Quarantaine de pompes (100 pts), tout ou rien. Ton équipe prend des kilos et grimpe sur le podium sous tes yeux.</span></li></ol>
+  <h2 style="margin-top:22px">Le barème</h2><div class="bar3"><div><b>1 pt</b><span>par pompe, blocs de 50</span></div><div><b>3 pts</b><span>par traction, blocs de 10</span></div><div><b>5 pts</b><span>par montée de corde</span></div></div>
+  <h2 style="margin-top:22px">La pesée</h2><p class="mu">Chaque bloc ajoute des kilos de muscle à ton équipe : on part à 58 kg, la première équipe à 140 kg gagne. Le podium montre les points et les kilos de chaque équipe, et la barre du haut qui tient le plus de terrain.</p><div class="evo">${STAGES.map((st,i)=>`<div>${PROP[ST_IC[i]]}<span>${st.n}<br><small class="mu">${kgTxt(kg(st.at))}</small></span></div>`).join('')}</div>
+  <h2 style="margin-top:22px">Quatre façons de gagner</h2><div class="opt">${Object.values(MODES).map(m=>`<button type="button" tabindex="-1"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}</div>
+  <p class="mu" style="margin-top:14px">Une séance oubliée ? Ajoute-la jusqu’à deux jours en arrière depuis le Carnet. Elle compte si elle tombe pendant un combat.</p>
+  ${REAL?'':'<p class="mu" style="margin-top:8px">Un seul téléphone à la salle ? Touche ton nom en haut pour passer d’un joueur à l’autre.</p>'}
+  <div class="sticky"><button class="btn w" data-act="seen">Compris, on y va</button></div>`;
+}
+function shWho(){
+  return `<h1>Qui envoie ses reps ?</h1><p class="mu">Mode vestiaire : un seul téléphone pour toute la salle. Choisis le joueur, ses blocs iront à son équipe.</p>
+  ${[...S.teams,{id:null,name:'Sans équipe',color:'#666',emb:'etoile'}].map(t=>{const ms=S.players.filter(p=>p.teamId===t.id);if(!ms.length)return'';return `<label class="f">${esc(t.name)}</label><div class="chips">${ms.map(p=>`<button class="chip" data-act="beme" data-id="${p.id}" aria-pressed="${p.id===S.me}">${av(p)}${esc(p.name)}</button>`).join('')}</div>`}).join('')}
+  <form data-form="newplayer"><label class="f" for="npname">Nouveau combattant</label><div class="join"><input type="text" id="npname" maxlength="20" placeholder="Prénom ou surnom" autocomplete="off">
+  <select id="npteam" aria-label="Équipe" style="width:auto;max-width:45%">${S.teams.map(t=>`<option value="${t.id}" ${t.id===meP()?.teamId?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
+  <button class="btn g w" type="submit" style="margin-top:10px">Ajouter le joueur</button></form>`;
+}
+function shAdd(){
+  const a=ui.add,e=EX[a.ex];
+  return `<h1>${a.edit?'Modifier l’entrée':'Ajouter des reps'}</h1><p class="mu">Pour ${esc(player(a.pid)?.name||'')} · ${esc(tname(a.edit?S.entries.find(x=>x.id===a.edit)?.team:player(a.pid)?.teamId))}</p>
+  <label class="f">Exercice</label><div class="step3">${['p','t','c'].map(k=>`<button class="chip" style="justify-content:center" data-act="aex" data-ex="${k}" aria-pressed="${a.ex===k}">${EX[k].n}</button>`).join('')}</div>
+  <div class="stp"><button data-act="aq" data-d="-1" aria-label="Moins">−</button><output>${fmt(a.qty)}</output><button data-act="aq" data-d="1" aria-label="Plus">+</button></div>
+  <p class="mu" style="text-align:center">${e.many} par ${e.s>1?`blocs de ${e.s}`:'unité'} · <b style="color:var(--ink)">+${fmt(a.qty*PTS[a.ex])} pts</b></p>
+  ${a.edit?'':`<label class="f">Quand</label><div class="chips">${['Aujourd’hui','Hier','Avant-hier'].map((n,i)=>`<button class="chip" data-act="aday" data-d="${i}" aria-pressed="${a.day===i}">${n}</button>`).join('')}</div>`}
+  <div class="sticky row"><button class="btn" style="flex:1" data-act="asave">${a.edit?'Enregistrer':'Envoyer dans l’arène'}</button>${a.edit?'<button class="btn g" data-act="adel">Supprimer</button>':''}</div>`;
+}
+function shNewFight(){
+  const n=ui.nf,my=myTeam();
+  if(!my) return `<h1>Il te faut une équipe</h1><p class="mu">Crée ou rejoins une équipe pour lancer un combat.</p><div class="sticky"><button class="btn w" data-act="newteam">Créer une équipe</button></div>`;
+  const others=S.teams.filter(t=>t.id!==my.id),sel=others.filter(t=>n.opp.includes(t.id)),cnt=sel.length+1;
+  return `<h1>Nouveau combat</h1><p class="mu">${esc(my.name)} contre qui ? Choisis une ou plusieurs équipes.</p>
+  <label class="f">Adversaires</label><div class="chips">${others.map(t=>`<button class="chip" data-act="nfopp" data-id="${t.id}" aria-pressed="${n.opp.includes(t.id)}">${badge(t)}${esc(t.name)}</button>`).join('')}${others.length>1?`<button class="chip" data-act="nfall">${sel.length===others.length?'Aucune':'Toutes'}</button>`:''}</div>
+  ${others.length?'':'<p class="mu" style="margin-top:8px">Aucune autre équipe pour l’instant. Ajoute-en une dans l’onglet Équipes.</p>'}
+  <label class="f">Règle de victoire</label><div class="opt">${Object.entries(MODES).map(([k,m])=>`<button data-act="nfmode" data-k="${k}" aria-pressed="${n.mode===k}"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}</div>
+  ${n.mode==='goal'?`<label class="f">Objectif par équipe</label><div class="step3">${['p','t','c'].map(k=>`<div><input type="number" id="g${k}" inputmode="numeric" min="${EX[k].s}" step="${EX[k].s}" value="${n.goals[k]}" data-goal="${k}" aria-label="${EX[k].n}"><small class="mu">${EX[k].many}</small></div>`).join('')}</div>`:''}
+  ${n.mode==='race'?`<label class="f">Ligne d’arrivée</label><div class="chips">${GOALS.map(g=>`<button class="chip" data-act="nfgoal" data-g="${g}" aria-pressed="${n.goal===g}">${fmt(g)} pts</button>`).join('')}</div>`:''}
+  <label class="f">${n.mode==='race'?'Limite de temps':'Durée'}</label><div class="chips">${(n.mode==='race'?[[0,'Sans limite'],...DURS]:DURS).map(([ms,l])=>`<button class="chip" data-act="nfdur" data-ms="${ms}" aria-pressed="${n.dur===ms}">${l}</button>`).join('')}</div>
+  <label class="f" for="nfname">Nom du combat</label><div class="join"><input type="text" id="nfname" maxlength="40" value="${esc(n.name)}" autocomplete="off"><button class="btn g" data-act="nfdice" aria-label="Autre nom au hasard">Au hasard</button></div>
+  <p class="recap"><b>${cnt} équipes</b> · ${n.mode==='race'?`Course à ${fmt(n.goal)} pts`:MODES[n.mode].n} · ${durTxt(n.dur)}. ${sel.length?`Le défi part chez ${sel.map(t=>esc(t.name)).join(', ')}. Le chrono démarre quand ${sel.length>1?'toutes ont':'elle a'} accepté.`:'Choisis au moins un adversaire.'}</p>
+  <div class="sticky"><button class="btn w" data-act="nfsend" ${sel.length?'':'disabled'}>Envoyer le défi</button></div>`;
+}
+function shFight(id){
+  const f=S.fights.find(x=>x.id===id);if(!f)return '<h1>Combat introuvable</h1>';
+  const st=status(f),my=myTeam()?.id;
+  let h=`<span class="tag">${MODES[f.mode].n} · ${durTxt(f.dur)}</span><h1 style="margin-top:10px">${esc(f.name)}</h1><p class="mu">${MODES[f.mode].d}${f.mode==='race'?` Ligne d’arrivée : ${fmt(f.goal)} pts.`:''}${f.mode==='goal'?` Objectif : ${['p','t','c'].map(k=>qtyTxt(k,f.goals[k])).join(', ')}.`:''}</p>`;
+  if(st==='pending'){
+    h+=`<ul class="rules">${f.teams.map(tid=>`<li>${badge(team(tid))}<span style="flex:1"><b style="font:700 20px var(--cd);color:var(--ink);width:auto">${esc(tname(tid))}</b><br><span class="mu">${f.acc.includes(tid)?'Prête à se battre':'N’a pas encore répondu'}</span></span></li>`).join('')}</ul>`;
+    if(my&&f.teams.includes(my)&&!f.acc.includes(my)) h+=`<div class="sticky row"><button class="btn" style="flex:1" data-act="accept" data-id="${f.id}">Accepter le combat</button><button class="btn g" data-act="decline" data-id="${f.id}">Refuser</button></div>`;
+    else h+=`<p class="recap">Démo : pour accepter à leur place, touche ton nom en haut et choisis un joueur d’une équipe en attente.</p>${f.by===my?`<div class="sticky"><button class="btn g w" data-act="cancel" data-id="${f.id}">Annuler le défi</button></div>`:''}`;
+    return h;
+  }
+  if(st==='cancel'||st==='declined') return h+`<p class="recap">${st==='cancel'?'Ce défi a été annulé.':'Ce défi a été refusé.'}</p>`;
+  const r=calc(f);
+  h+=`<p class="cd" style="margin-top:10px">${st==='live'?(isFinite(r.end)?`Fin dans <b data-end="${r.end}">${left(r.end-Date.now())}</b>`:'En cours, sans limite de temps'):`Terminé · ${r.winner?esc(tname(r.winner))+' l’emporte':'Égalité'}`}</p>`;
+  h+=`<div class="poster" style="margin-top:12px">${rankRows(f,r,my)}</div>`;
+  h+=`<h2 style="margin-top:24px">Exercice par exercice</h2><div class="scroll"><table class="tbl"><thead><tr><th>Équipe</th><th>Pompes</th><th>Tractions</th><th>Corde</th><th>Points</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td>${esc(tname(x.id))}</td>${['p','t','c'].map(k=>`<td class="${x[k]>0&&x[k]===Math.max(...r.rows.map(y=>y[k]))?'w':''}">${fmt(x[k])}</td>`).join('')}<td>${fmt(x.pts)}</td></tr>`).join('')}</tbody></table></div>`;
+  h+=`<h2 style="margin-top:24px">Qui porte l’équipe</h2>${r.rows.map(x=>{const t=team(x.id),ps=Object.entries(x.by).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...ps.map(p=>p[1]));
+    return `<div class="carry" style="--c:${esc(t?.color||'#666')}"><p><b>${esc(tname(x.id))}</b></p>${ps.length?ps.map(([pid,v])=>`<div><span>${esc(player(pid)?.name||'?')}</span><i style="width:${v/m*100}%"></i><span>${fmt(v)}</span></div>`).join(''):'<p class="mu">Rien envoyé.</p>'}</div>`}).join('')}`;
+  const mv=mvp(r);if(mv)h+=`<p class="recap" style="margin-top:18px">Héros du combat : <b>${esc(player(mv.pid)?.name)}</b>, ${fmt(mv.v)} pts.</p>`;
+  h+=`<div class="sticky row">${st==='live'&&mainFight()?.id!==f.id&&f.teams.includes(my)?`<button class="btn" style="flex:1" data-act="follow" data-id="${f.id}">Mettre dans l’arène</button>`:''}${st==='live'?`<button class="btn${mainFight()?.id!==f.id?' g':''}" style="flex:1" data-act="taunt" data-id="${f.id}">Provoquer</button>`:''}${st==='done'&&f.teams.includes(my)?`<button class="btn" style="flex:1" data-act="rematch" data-id="${f.id}">Revanche</button>`:''}${st==='live'&&f.by===my?`<button class="btn g" data-act="cancel" data-id="${f.id}">Annuler</button>`:''}</div>`;
+  return h;
+}
+function shJoin(fid){
+  const f=S.fights.find(x=>x.id===fid);if(!f)return '';
+  const out=S.teams.filter(t=>!f.teams.includes(t.id)),my=myTeam();
+  return `<h1>Ajouter dans la course</h1><p class="mu">Une équipe qui arrive en cours de route part de zéro. Un pote qui rejoint ton équipe pousse ton bonhomme dès son premier bloc.</p>
+  <label class="f">Faire entrer une équipe</label>${out.length?`<div class="opt">${out.map(t=>`<button data-act="enter" data-f="${f.id}" data-id="${t.id}"><b class="row">${badge(t)}${esc(t.name)}</b><span>${members(t.id).map(p=>esc(p.name)).join(', ')||'Personne encore'}</span></button>`).join('')}</div>`:'<p class="mu">Toutes les équipes sont déjà sur la piste.</p>'}
+  <button class="btn g w" style="margin-top:10px" data-act="newteam" data-race="${f.id}">Créer une équipe et l’inscrire</button>
+  ${my?`<label class="f">Recruter chez ${esc(my.name)}</label><div class="card"><p class="code">${esc(my.code)}</p><p class="mu">Envoie-lui le lien sur WhatsApp : le code est déjà dedans.</p><div class="row" style="margin-top:12px"><a class="btn wa" href="${waLink()}" target="_blank" rel="noopener">${WA_IC}WhatsApp</a><button class="btn g" data-act="who">Ajouter sur ce téléphone</button></div></div>`:''}`;
+}
+function shTaunt(fid){
+  const my=myTeam(),f=S.fights.find(x=>x.id===fid);
+  const targets=(f?f.teams:S.teams.map(t=>t.id)).filter(id=>id!==my?.id&&team(id));
+  if(!ui.tt||!targets.includes(ui.tt.to)) ui.tt={to:targets[0],text:TAUNTS[0]};
+  return `<h1>Provoquer</h1><p class="mu">Ça part dans le vestiaire, tout le monde le voit.</p>
+  <label class="f">Cible</label><div class="chips">${targets.map(id=>`<button class="chip" data-act="ttto" data-id="${id}" aria-pressed="${ui.tt.to===id}">${badge(team(id))}${esc(tname(id))}</button>`).join('')}</div>
+  <label class="f">Punchline</label><div class="opt">${TAUNTS.map((x,i)=>`<button data-act="ttpick" data-i="${i}" aria-pressed="${ui.tt.text===x}"><b>${esc(x)}</b></button>`).join('')}</div>
+  <form data-form="taunt"><label class="f" for="ttcustom">Ou la tienne</label><input type="text" id="ttcustom" maxlength="120" placeholder="Écris ta provocation" autocomplete="off">
+  <div class="sticky"><button class="btn w" type="submit" ${targets.length?'':'disabled'}>Envoyer à ${esc(tname(ui.tt.to))}</button></div></form>`;
+}
+function shLane(fid,tid){
+  const f=S.fights.find(x=>x.id===fid),t=team(tid);if(!f||!t)return '';
+  const res=calc(f),i=res.rows.findIndex(r=>r.id===tid),r=res.rows[i],my=myTeam()?.id,p=Math.max(0,Math.min(1,trackP(f,res,r))),st=stageOf(p);
+  const ids=[...new Set([...members(tid).map(x=>x.id),...Object.keys(r.by)])];
+  const last={};S.entries.forEach(e=>{if(e.team===tid&&e.at>=f.start&&ids.includes(e.pid)&&(!last[e.pid]||e.at>last[e.pid]))last[e.pid]=e.at});
+  const rowsP=ids.map(id=>({p:player(id),v:r.by[id]||0,id})).filter(x=>x.p).sort((a,b)=>b.v-a.v);
+  return `<div class="lt" style="--c:${esc(t.color)}">${badge(t)}<div><h1>${esc(t.name)}</h1><p class="mu">${i+1}${i?'e':'er'} sur ${res.rows.length} · ${STAGES[st].n} · ${kgTxt(kg(p))}</p></div></div>
+  <div class="kpi"><div><b>${fmt(r.pts)}</b><span>points</span></div><div><b>${fmt(r.p)}</b><span>pompes</span></div><div><b>${fmt(r.t)}</b><span>tractions</span></div><div><b>${fmt(r.c)}</b><span>cordes</span></div></div>
+  <h2>Dans l’équipe</h2><ol class="memb">${rowsP.map(x=>`<li style="--c:${esc(t.color)}">${av(x.p)}<span class="nm">${esc(x.p.name)}${x.id===S.me?'<em class="you">Toi</em>':''}${x.p.teamId!==tid?'<em class="you" style="background:var(--s2);color:var(--mu)">Parti</em>':''}<small>${last[x.id]?'Dernière série '+ago(last[x.id]):'Rien envoyé dans ce combat'}</small></span><b>${fmt(x.v)}<small>${r.pts?Math.round(x.v/r.pts*100):0} %</small></b><i class="mb" style="width:${r.pts?(x.v/r.pts*100).toFixed(1):0}%"></i></li>`).join('')||'<li class="mu">Personne pour l’instant.</li>'}</ol>
+  <div class="sticky row">${tid===my?`<button class="btn" style="flex:1" data-act="tab" data-k="teams">Inviter un pote</button>`:`<button class="btn" style="flex:1" data-act="lanetaunt" data-f="${f.id}" data-id="${tid}">Provoquer ${esc(t.name)}</button>`}</div>`;
+}
+function shTeam(id){
+  const t=id?team(id):null,c=ui.te;
+  const busy=t&&S.fights.some(f=>f.teams.includes(t.id)&&['live','pending'].includes(status(f)));
+  return `<h1>${t?'Gérer l’équipe':'Nouvelle équipe'}</h1>
+  <form data-form="team" data-id="${t?.id||''}"><label class="f" for="tmname">Nom de l’équipe</label><input type="text" id="tmname" maxlength="24" value="${esc(c.name)}" placeholder="Les Marteaux" autocomplete="off">
+  <label class="f">Couleur</label><div class="chips">${COLORS.map(x=>`<button type="button" class="chip" data-act="tecol" data-c="${x}" aria-pressed="${c.color===x}" aria-label="Couleur ${x}"><span class="bdg" style="--c:${x}"></span></button>`).join('')}</div>
+  <label class="f">Emblème</label><div class="chips">${Object.keys(EMB).map(k=>`<button type="button" class="chip" data-act="teemb" data-k="${k}" aria-pressed="${c.emb===k}">${badge({color:c.color,emb:k})}${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+  ${t?'':`<div class="sw" style="margin-top:8px"><span>Je rejoins cette équipe</span><button type="button" class="chip" data-act="tejoin" aria-pressed="${c.join}">${c.join?'Oui':'Non'}</button></div>`}
+  <div class="sticky row"><button class="btn" style="flex:1" type="submit">${t?'Enregistrer':'Créer l’équipe'}</button>${t?`<button type="button" class="btn g" data-act="newcode" data-id="${t.id}">Nouveau code</button>`:''}</div></form>
+  ${t?`<div class="sw" style="margin-top:18px"><span>${busy?'Supprimable une fois ses combats finis':'Supprimer l’équipe (les joueurs restent, sans équipe)'}</span><button class="chip" data-act="delteam" data-id="${t.id}" ${busy?'disabled':''}>Supprimer</button></div>`:''}`;
+}
+function shPlayer(id){
+  const p=player(id);if(!p)return '';
+  return `<h1>${esc(p.name)}</h1><p class="mu">${esc(team(p.teamId)?.name||'Sans équipe')}. Ses points déjà marqués restent à l’équipe pour laquelle il les a faits.</p>
+  <label class="f">Changer d’équipe</label><div class="chips">${S.teams.map(t=>`<button class="chip" data-act="move" data-id="${p.id}" data-t="${t.id}" aria-pressed="${p.teamId===t.id}">${badge(t)}${esc(t.name)}</button>`).join('')}<button class="chip" data-act="move" data-id="${p.id}" data-t="" aria-pressed="${!p.teamId}">Sans équipe</button></div>
+  <form data-form="rename" data-id="${p.id}"><label class="f" for="rnname">Renommer</label><div class="join"><input type="text" id="rnname" maxlength="20" value="${esc(p.name)}" autocomplete="off"><button class="btn g" type="submit">OK</button></div></form>
+  ${REAL?'':`<div class="sticky row"><button class="btn" style="flex:1" data-act="beme" data-id="${p.id}">Jouer en tant que ${esc(p.name)}</button></div>`}`;
+}
+function shRotate(){
+  const r=ui.rot;
+  return `<h1>Rotation</h1><p class="mu">Nouvelles équipes, nouveaux duos. Les points déjà marqués ne bougent pas.</p>
+  <label class="f">Joueurs par équipe</label><div class="chips">${[2,3,4].map(n=>`<button class="chip" data-act="rosz" data-n="${n}" aria-pressed="${r.size===n}">${n} joueurs</button>`).join('')}</div>
+  <div class="tg" style="margin-top:16px">${r.groups.map((g,i)=>{const t=S.teams[i]||{name:'Nouvelle équipe '+(i+1),color:COLORS[i%COLORS.length],emb:'etoile'};return `<div class="tc" style="--c:${esc(t.color)}"><div class="row">${badge(t)}<h3>${esc(t.name)}</h3></div><div class="ps">${g.map(pid=>`<button type="button" tabindex="-1">${esc(player(pid)?.name)}</button>`).join('')}</div></div>`}).join('')}</div>
+  <p class="recap">${r.rep===0?'<b>Que des nouveaux duos.</b> Personne ne retrouve son ancien coéquipier.':`<b>${r.rep} duo${r.rep>1?'s':''} reformé${r.rep>1?'s':''}</b>, impossible de faire mieux avec ces joueurs.`} Les combats en cours comptent les prochains blocs pour les nouvelles équipes.</p>
+  <div class="sticky row"><button class="btn g" data-act="roagain">Remélanger</button><button class="btn" style="flex:1" data-act="rook">Valider la rotation</button></div>`;
+}
+
+/* ---------- notifs et punchlines ---------- */
+const PL={
+ rival:[
+  '{n} vient de claquer {q}. Pendant ce temps, ton canapé a pris ta forme définitive.',
+  '{n} : {q}. Toi : un scroll. On prévient ta famille ou tu t’en charges ?',
+  '{n} transpire pendant que tu lis ça. Lâche ton téléphone, c’est la seule chose que tu soulèves.',
+  '{n} a fait {q}. Ta moitié a demandé son numéro. Pour des conseils, évidemment.',
+  '{t} prend du muscle. Toi, tu prends du ventre. Chacun sa carrière.',
+  'Encore {q} pour {n}. À ce rythme, on gravera « il était fatigué » sur ta tombe.',
+  'Les biceps de {n} ont un fan-club. Les tiens ont une cellule de soutien psychologique.',
+  '{n} : {q}. Ta dernière pompe date de ton dernier rencard. Autant dire de la préhistoire.',
+  'Minute de silence pour ta fierté. {n} vient de mettre {q}.',
+  '{n} a fini {q} sans transpirer. Toi, tu transpires en ouvrant le frigo.',
+  '{t} : +{p} pts. Eux sentent la sueur, toi tu sens le sapin.',
+  'Avis de décès : ta motivation nous a quittés. {n} a envoyé {q} pour les funérailles.',
+  '{n} a envoyé {q}. On dit que la taille ne compte pas. Le nombre, si.',
+  '{n} vient de faire {q}. Il a les bras qui gonflent, et pas que l’ego.',
+  'Ton médecin a appelé : {n} vivra plus longtemps que toi. Il vient de faire {q}.',
+  '{n} a fait {q}. Tes muscles ont demandé un enterrement discret.',
+  '{n} vient de poser {q}. Ton notaire demande si tu lègues ton canapé ou s’il part avec toi.',
+  '{q} pour {n}. Toi, ton seul exercice, c’est lever le petit doigt pour dire « demain ».',
+  '{n} : {q}. Le croque-mort a déjà pris tes mesures. Ça n’a pas été long, rien ne dépasse.',
+  '{n} envoie {q}. Même ton ombre a demandé à changer d’équipe.',
+  'Pendant que {n} enchaîne {q}, ta seule série, c’est sur Netflix.',
+  '{n} a fait {q}. La dernière chose que tu as fait monter, c’est ton cholestérol.',
+  '{n} : {q}. Tu vas encore accuser la génétique ? Sa génétique à lui, elle bosse.',
+  '{n} vient de faire {q}. Toi, tu fais des pompes uniquement quand la télécommande tombe.',
+  '{n} a envoyé {q}. Tes abdos sont portés disparus. Les recherches sont suspendues.',
+  '{n} : {q}. Ta salle de sport t’a envoyé une carte de condoléances.',
+  '{t} vient de prendre {p} pts. Ton coach a changé de numéro.',
+  '{n} pousse, souffle, gémit : {q}. Ses voisins pensaient à tout autre chose.',
+  '{n} a fait {q} et il en redemande. Toi, après deux, tu demandes un défibrillateur.',
+  '{n} vient d’envoyer {q}. Les pompiers sont en alerte pour ta première tentative.',
+  '{q} pour {n}. Si la flemme était olympique, tu aurais déjà ta statue en bronze. Couchée.',
+  '{n} : {q}. Toi, ton record, c’est un apéro de six heures sans te lever.',
+  '{n} a fait {q}. Tu es du genre à t’échauffer pour ouvrir un pot de Nutella.',
+  '{n} a envoyé {q}. Ton corps est un temple. Abandonné. Avec des ronces et un matelas dedans.',
+  '{n} : {q}. Les vers de terre t’attendent, mais pas pour tout de suite si tu bouges.',
+  '{n} vient de faire {q}. Toi, tu sues rien qu’en lisant le mot « traction ».',
+  '{n} a fait {q}. On t’a vu courir une fois : c’était derrière le camion de glaces.',
+  '{n} : {q}. Tes bras ont la consistance d’une compote de cantine.',
+  '{n} a envoyé {q}. Ton cardio s’arrête au deuxième étage. Ton cœur aussi, bientôt.',
+  '{q} pour {n}. Ta courbe de progression ressemble à un électrocardiogramme plat.',
+  '{n} : {q}. Ton épitaphe est prête : « Ci-gît quelqu’un qui allait commencer lundi. »',
+  '{n} vient de faire {q}. Tu commences toujours lundi ? Lundi de quelle année ?',
+  '{n} a fait {q}. Tes muscles sont comme ta vie sentimentale : purement théoriques.',
+  '{n} : {q}. Il est dur comme du béton. Toi, tu es mou comme une promesse d’ex.',
+  '{n} vient de faire {q}. Il paraît que tu as des bras. On attend encore les preuves.',
+  '{n} a envoyé {q}. Ta seule prise de masse, elle se fait au kebab.',
+  '{n} : {q}. À ton enterrement, les porteurs vont souffrir. Et ce ne sera pas à cause du muscle.',
+  '{n} vient de mettre {q}. Ton ego vient de faire un malaise vagal.',
+  '{n} : {q}. Toi, tu soulèves surtout des questions.',
+  '{n} a fait {q}. Tes haltères servent de cale-porte depuis trois ans.',
+  '{n} vient d’envoyer {q}. Si l’excuse était un muscle, tu serais Monsieur Univers.',
+  '{n} : {q}. Toi, tu fais du sport comme tu fais l’amour : trois minutes, puis tu demandes de l’eau.',
+  '{n} a fait {q}. Il a mouillé le maillot. Toi, juste l’oreiller.',
+  '{n} : {q}. Il est chaud bouillant. Toi, tu es tiède comme une soupe d’hôpital.',
+  '{n} a envoyé {q}. Même ta grand-mère pousse plus fort. Et elle est au cimetière depuis 2009.',
+  '{n} : {q}. Son corps dit « machine de guerre ». Le tien dit « livré sans piles ».',
+  '{n} vient de faire {q}. Toi aussi, tu as un six-pack. De bière. Dans le frigo.',
+  '{n} a fait {q}. Le jour où tu feras une traction, on déclarera un jour férié.',
+  '{n} : {q}. Tu es tellement mou que les moustiques vérifient ton pouls avant de piquer.',
+  '{n} vient de poser {q}. Au marché, on te rangerait entre le poireau et la courgette.',
+  '{n} a envoyé {q}. Ton corps a posé un congé sabbatique. Depuis ta naissance.',
+  '{n} vient de faire {q}. Il est chaud comme une baraque à frites un 15 août.',
+  '{n} envoie {q}. Il est plus gonflé qu’un pneu de tracteur après la vidange.',
+  '{n} : {q}. Il a des bras comme des jambons de Bayonne. Toi, des bras comme des knackis.',
+  '{n} vient de faire {q}. Il pousse comme un tracteur qui a bu trois Ricard.',
+  '{n} a envoyé {q}. Il est sec comme un raisin oublié au Sahara.',
+  '{n} : {q}. Il cogne comme une enclume tombée du cinquième.',
+  '{n} vient de faire {q}. Il a le moteur d’un camion-benne et l’appétit d’un ogre.',
+  '{n} : {q}. Toi, tu es aussi utile qu’un parapluie dans un sous-marin.',
+  '{n} vient de faire {q}. Ton slip de bain réclame une raison de sortir cet été.',
+  '{n} a envoyé {q}. Il est tellement en forme que les miroirs lui font des avances.',
+  '{n} : {q}. Ton seul muscle entraîné, c’est le pouce. À force de scroller.',
+  '{n} a fait {q}. Les fourmis du jardin soulèvent plus que toi. Et elles ne se plaignent pas.',
+  '{n} vient d’envoyer {q}. Ta silhouette a été classée monument historique : ruine à visiter.',
+  '{n} : {q}. Ton dernier effort physique remonte à ta naissance, et c’est ta mère qui a tout fait.',
+  '{n} a fait {q}. Il sue la testostérone. Toi, tu sues la raclette.',
+  '{n} : {q}. Le jour où tu mourras, il soulèvera ton cercueil d’une main. Avec toi dedans. Facile.',
+  '{n} vient de faire {q}. Ton assurance vie vient de passer en tarif « risque élevé ».',
+  '{n} a envoyé {q}. Tu vas finir comme ton forfait de salle : payé, jamais utilisé.',
+  '{n} : {q}. Ton record personnel ? Trois épisodes d’affilée sans cligner des yeux.',
+  '{n} a fait {q}. Il a l’endurance d’un marathonien. Toi, celle d’un lundi matin.',
+  '{n} : {q}. Tes biceps ont le volume d’un murmure.',
+  '{n} vient de mettre {q}. On a retrouvé ta motivation. Elle était morte, rongée par les chips.',
+  '{n} : {q}. Tu es tellement à la ramasse qu’il te faut un GPS pour retrouver le classement.',
+  '{n} a envoyé {q}. Toi, la seule chose que tu tiens longtemps, c’est la télécommande.',
+  '{n} vient de faire {q}. Il bande ses muscles. Toi, tu bandes ta cheville après deux escaliers.',
+  '{n} : {q}. Il a une poigne de forgeron. Toi, une poignée de main de croque-mort.'],
+ mate:[
+  '{n} vient de porter {m} sur son dos : {q}. Toi, tu portes juste une gourde vide.',
+  '{n} a fait {q} pour l’équipe. Si tu ne suis pas, on t’échange contre un pot de créatine.',
+  '{n} : {q}. Il mouille le maillot. Toi, tu mouilles juste ta biscotte.',
+  'Ton coéquipier {n} vient d’envoyer {q}. Ses bras chauffent, à toi de chauffer le reste.',
+  '{n} sauve encore l’équipe. On commence à se demander à quoi tu sers, à part au barbecue.',
+  '{n} a envoyé {q}. Si tu meurs de honte, il portera le cercueil. Tout seul. D’une main.',
+  '{n} vient de faire {q} pour {m}. Et toi, tu fais quoi ? Les encouragements ?',
+  '{n} : {q}. L’équipe avance. Toi, tu es le frein à main.',
+  '{n} a envoyé {q}. Il fait le boulot de deux. Devine qui est le deuxième.',
+  'Grâce à {n}, {m} prend {p} pts. Toi, tu prends la poussière.',
+  '{n} vient de faire {q}. Il te tient la porte du podium, mais il ne va pas te porter.',
+  '{n} : {q}. Il est en feu. Toi, tu es en veille prolongée.',
+  '{n} a fait {q}. {m} vient de lancer un avis de recherche à ton nom.',
+  '{n} vient de mettre {q}. À ce stade, ce n’est plus un coéquipier, c’est ton père adoptif.',
+  '{n} : {q}. Il se tape tout le boulot. Comme au déménagement, d’ailleurs.',
+  '{n} a fait {q}. Si tu rends l’âme, il fera ta série en ta mémoire. Mais fais-la avant.',
+  '{n} vient d’envoyer {q}. {m} vote pour savoir si on te garde. Ça ne sent pas bon.',
+  '{n} : {q}. Il porte l’équipe comme un sherpa. Toi, tu es le sac à dos.',
+  '{n} vient de faire {q}. Ton absence se remarque. Ton ventre aussi.',
+  '{n} : {q}. Il assure. Toi, tu fais de la figuration avec option sieste.',
+  '{n} a envoyé {q}. Le vestiaire parle de toi. Au passé.'],
+ flip:[
+  '{t} vient de passer devant {m}. {n} a fait le sale boulot. Réveillez-vous, bande de mous.',
+  'RIP {m}, leader pendant quelques heures. {n} vient de vous enterrer.',
+  '{t} vous a doublés. Ça fait mal ? Normal, ça vient de derrière.',
+  '{n} met {t} devant. Vous vous êtes fait prendre de vitesse, et pas qu’un peu.',
+  '{m} n’est plus premier. {n} vient de vous passer dessus comme un rouleau compresseur.',
+  'Flash info : {m} perd la première place. Cause du décès : la flemme.',
+  '{t} prend la tête grâce à {n}. Vous allez dormir comment, ce soir ?',
+  '{n} vient de vous doubler sans mettre le clignotant. {t} est premier.',
+  'Changement de leader : {t}. {m}, sortez les mouchoirs et les excuses.',
+  '{n} a sorti {q} au bon moment. {t} passe devant et vous laisse en slip.',
+  '{m} vient de se faire dépasser. On a déjà vu des escargots morts aller plus vite.',
+  '{t} devant, {m} derrière. Position inconfortable. Demandez à {n} comment il a fait.',
+  'Vous étiez premiers. Étiez. {n} a conjugué votre avance au passé.',
+  'Nécrologie : la première place de {m}, partie trop tôt, emportée par {n}.'],
+ retake:[
+  '{n} vient de remettre {m} en tête ! Les autres pleurent, c’est mérité.',
+  '{m} reprend la tête grâce à {n}. Envoyez des fleurs à {t}, c’est pour leur enterrement.',
+  '{n} vient de repasser devant {t}. Ils ne l’ont pas vu arriver. Comme le contrôle fiscal.',
+  '{m} est de retour en tête. {n}, tu as le droit de te regarder dans le miroir pendant une heure.',
+  '{n} remet {m} premier. {t}, vous pouvez rendre les clés.',
+  'Premier à nouveau grâce à {n}. {t} est en deuil, le buffet est offert.',
+  '{n} reprend la tête pour {m}. Quelque part, {t} pleure dans sa whey.',
+  '{n} vient de détrôner {t}. Couronne récupérée, dignité aussi.'],
+ close:[
+  'Plus que {g} pts entre vous et {t}. Ils respirent dans votre nuque, et ça ne sent pas la menthe.',
+  '{t} revient à {g} pts. Il va falloir arrêter de faire semblant.',
+  '{t} est à {g} pts. Ils sont si près qu’ils peuvent vous faire les poches.',
+  'Alerte : {t} à {g} pts derrière vous. Serrez les fesses, ça va passer près.',
+  '{g} pts d’avance sur {t}. Une série de plus et vous êtes rhabillés pour l’hiver.',
+  '{n} vient de ramener {t} à {g} pts. Ça sent le sapin pour votre avance.',
+  '{t} est collé à vous : {g} pts. Plus proche que ça, c’est un mariage.',
+  '{t} à {g} pts. Votre avance a la durée de vie d’un yaourt ouvert.'],
+ stage:[
+  '{t} passe au stade {s}. Ils ne passent plus les portes, ni les contrôles antidopage.',
+  '{t} atteint le stade {s}. Leurs t-shirts ont porté plainte.',
+  '{t} passe {s}. On sent leur créatine à trois kilomètres.',
+  '{t} vient d’atteindre {s}. Leur médecin a arrêté de répondre au téléphone.',
+  '{t} : stade {s}. Ils ont maintenant des veines sur les veines.',
+  '{t} passe au stade {s}. Leurs chaises ont demandé une prime de risque.'],
+ night:[
+  '{n} fait des pompes à {h}. Soit il est insomniaque, soit sa soirée a mal fini.',
+  '{h}. Les autres font autre chose au lit, {n} envoie {q}.',
+  '{h} et {n} envoie {q}. Les vampires ont un nouveau collègue.',
+  '{n} vient de faire {q} à {h}. Sa voisine croit à un fantôme. Ou à autre chose.',
+  'Il est {h}. {n} pompe. Toi, tu dors. Les cimetières aussi sont calmes la nuit.',
+  '{h} : {n} envoie {q}. Il ne dort plus depuis qu’il a vu ton classement.',
+  '{h}, {n} vient de faire {q}. Il paraît que c’est ce qu’il fait quand il est seul le soir.'],
+ morning:[
+  '{n} a déjà fait {q} avant son café. Toi, tu cherches encore tes chaussettes.',
+  '{h}, et {n} a déjà {q} au compteur. Ton réveil sonne, ta honte aussi.',
+  '{n} commence sa journée par {q}. Toi, par trois snoozes et un soupir.',
+  '{h} : {n} a déjà sué. Toi, ton seul effort du matin, c’est d’ouvrir un œil.',
+  'Le soleil se lève, {n} aussi, et il envoie {q}. Toi, tu te lèves seulement pour aller aux toilettes.'],
+ sally:[
+  '{n} vient de dompter Sally : {q}. Toi, tu ne tiens même pas une conversation.',
+  '{n} a tenu Sally jusqu’au bout. Trois minutes et demie en bas. Toi, tu ne tiens pas trente secondes, nulle part.',
+  '{n} : {q}. Ses bras ont vu la mort et l’ont regardée dans les yeux.',
+  'Sally est montée, Sally est descendue, et {n} est toujours vivant. Toi, ça reste à voir.',
+  '{n} a fini le Sally. Il veut demander Sally en mariage.',
+  '{n} vient de faire un Sally. La seule Sally que tu connais t’a bloqué sur WhatsApp.',
+  '{n} a encaissé le Sally : {q}. Ses pecs ont écrit leur testament, puis l’ont déchiré.',
+  'Bring Sally Up : {n} a fait {q}. Toi, bring ton gros cul du canapé.',
+  '{n} : {q}. Il est descendu plus bas que ta réputation.',
+  '{n} a fait {q}. Sally pleure. Sa mère aussi. La tienne, elle, a honte.'],
+ viral:[
+  '{n} vient de boucler la Quarantaine de pompes. Toi, tu fais la quarantaine… sur ton canapé.',
+  '{n} : 40 pompes en musique. Toi, la seule chose que tu fais en rythme, c’est mâcher.',
+  '{n} a fini la Quarantaine. Ses bras sont placés à l’isolement : trop dangereux pour la population.',
+  '{n} a dansé avec le sol pendant deux minutes. Toi, le sol, tu le vois quand tu tombes.',
+  '{n} vient de finir la Quarantaine de pompes. Test effectué : positif à la testostérone.',
+  '{n} : Quarantaine terminée. Toi, à quarante ans, tu ne te relèveras même plus du canapé.',
+  '{n} a fait {q}. Le virus du muscle se propage. Toi, tu es immunisé, malheureusement.'],
+ trash:[
+  'Youhou ? Y a quelqu’un ?','T’es mort, man ?','Allô ? On a retrouvé ton équipe sans vie ?','Bah alors, on dort ?','Bah alors, t’as plus de bras ?','{q}. Tranquille. Et toi, ça va le canapé ?','Je suis en train de te mettre une raclée, et sans préliminaires.','Tu la sens, la branlée qui arrive ?','Je viens de faire {q}. Je t’attends, mon chou.','Coucou, c’est encore moi. {q}.','T’as vu le classement ou t’as trop honte ?','Réveille-toi, la belle au bois dormant.','Tu veux un tuto pour faire une pompe ?','{q} dans ta face.','Je t’ai mis la fessée. Tu peux dire merci.','Eh, tu respires encore ?','Toc toc. C’est la défaite qui frappe.','Je t’entends pleurer d’ici.','On parie que tu ne réponds pas ?','T’es où ? Sous la couette avec ta dignité ?','Hop, {q}. Au suivant.','Je suis chaud. Toi t’es froid. Comme un mort.','Dis-moi que t’as une excuse. Une bonne, cette fois.','Même ta mère pousse plus que toi.','Je te la mets bien profond au classement.','Tu pédales dans la semoule, champion.','Ding dong, ta raclée est livrée.','Lève-toi et marche. Ah non : pompe.','Pas trop mal aux bras ? Ah pardon, t’as pas commencé.','Je t’enterre et je danse sur la tombe.','Ci-gît ton équipe. Je ramène des fleurs ?','T’inquiète, je fais tes pompes à ta place. Comme d’hab.','Tu veux un mouchoir ou un brancard ?','Petite série de {q}, juste pour te faire chier.','Tu dors ou tu boudes ?','Fais pas le mort, je vois que t’as lu.','Je viens de t’en coller {q}. Tu peux pleurer.','Allez, montre-moi que t’en as.','Psst. T’as perdu quelque chose ? Ah oui : la course.','Je te prends, je te retourne et je te range au fond du classement.','Elle est où ta grande gueule, là ?','Bouge ton gros cul du canapé.','Ça te gratte pas, l’humiliation ?','Encore {q}. T’as pas un peu chaud aux fesses ?'],
+ gen:[
+  '{n} : {q}. Toi, tu as la carrure d’{x}.',
+  'Pendant que {n} envoie {q}, toi tu as l’énergie d’{x}.',
+  '{t} prend du muscle. {m} a le dynamisme d’{x}.',
+  'Tes biceps ? On dirait {x}. {n} vient de faire {q}.',
+  '{n} vient de faire {q}. Ta motivation, c’est {x}.',
+  '{n} a envoyé {q}. Toi, tu as la tonicité d’{x}.',
+  'Bulletin de santé : {n} est une bête. Toi, tu es {x}.',
+  '{n} vient de poser {q}. Sur la photo d’équipe, on te confond avec {x}.',
+  '{n} a fait {q}. Tes abdos ont la fermeté d’{x}.',
+  '{n} : {q}. Si tu étais un plat, tu serais {x}.',
+  '{n} vient de faire {q}. Ton physique a été noté : {x}.',
+  '{n} : {q}. Ton coach te décrit comme {x}.'],
+ genmate:[
+  '{n} vient de faire {q} pour {m}. Toi, à côté, tu as la vigueur d’{x}.',
+  '{n} : {q}. Il porte l’équipe. Toi, tu es {x}.',
+  '{n} a envoyé {q}. Dans {m}, on t’appelle {x}.']};
+const OBJ=['une endive','un flan','un spaghetti trop cuit','un Playmobil','une biscotte','un yaourt périmé','une limace','un sachet de thé','une méduse','une chips molle','un poulet de batterie','une tranche de jambon','un moineau','un cornichon','une serpillière','une crêpe','un Flamby','un ver de terre','une nouille','un hamster','une chaussette orpheline','un pigeon','une raclette froide','un coton-tige','une saucisse cocktail','un marshmallow','une huître','un bigoudi','une tong','un éclair au café','un pain de mie','un concombre','une méduse échouée','un pouf','une guimauve','un ours en peluche'];
+const ETAT=['sous Lexomil','en arrêt maladie','en deuil','en fin de garantie','sous perfusion','en préretraite','en burn-out','en PLS','après une gastro','sous anesthésie générale','en soins palliatifs','en liquidation judiciaire','en garde à vue','en mode avion','en EHPAD','après trois divorces','en promo chez Lidl','au fond d’une piscine','un lendemain de mariage','en fin de soldes','sous la pluie','dans un Tupperware','en pleine crise de la quarantaine','au bord de la syncope','le jour de son enterrement','pendant une coupure de courant','en convalescence','à la sortie du sauna','en salle d’attente','en cure thermale'];
+const insult=()=>OBJ[Math.floor(Math.random()*OBJ.length)]+' '+ETAT[Math.floor(Math.random()*ETAT.length)];
+const plSeen=[];
+function pickPL(k,v){if((k==='rival'||k==='mate')&&Math.random()<.35)k=k==='rival'?'gen':'genmate';
+  const L=PL[k],ok=L.filter(x=>!plSeen.includes(x)),x=(ok.length?ok:L)[Math.floor(Math.random()*(ok.length||L.length))];plSeen.push(x);if(plSeen.length>60)plSeen.shift();
+  v.x=insult();return x.replace(/\{(\w)\}/g,(_,c)=>v[c]??'')}
+function leaderOf(f){const r=calc(f);return r.rows.length&&r.rows[0].pts>0&&(r.rows.length<2||r.cmp(r.rows[0],r.rows[1])<0)?r.rows[0].id:null}
+// punchline reçue par moi quand quelqu'un d'autre envoie
+function punchFor(e,f,ctx,viewTid){
+  const my=viewTid?team(viewTid):myTeam(),pl=player(e.pid),hr=new Date(e.at).getHours();
+  const v={n:pl?.name||'Quelqu’un',t:tname(e.team),m:my?tname(my.id):'ton équipe',q:qtyTxt(e.ex,e.qty),p:fmt(e.qty*PTS[e.ex]),h:new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(e.at)};
+  if(e.ex==='s')v.q='30 pompes bloquées';if(e.ex==='v')v.q='la Quarantaine de pompes';
+  const mate=my&&e.team===my.id;let k=e.ex==='s'?'sally':e.ex==='v'?'viral':mate?'mate':'rival';
+  if(f&&my&&f.teams.includes(my.id)){
+    const r=calc(f),a=r.rows.find(x=>x.id===e.team),b=r.rows.find(x=>x.id===my.id);
+    if(!mate&&ctx.lead0===my.id&&ctx.lead1===e.team)k='flip';
+    else if(mate&&ctx.lead0&&ctx.lead0!==my.id&&ctx.lead1===my.id){k='retake';v.t=tname(ctx.lead0)}
+    else if(!mate&&ctx.st1>ctx.st0){k='stage';v.s=STAGES[ctx.st1].n}
+    else if(!mate&&a&&b&&b.pts>=a.pts&&b.pts-a.pts<120){k='close';v.g=fmt(b.pts-a.pts)}
+  }
+  if((k==='rival'||k==='mate')&&Math.random()<.5){if(hr>=22||hr<5)k='night';else if(hr>=5&&hr<9)k='morning'}
+  if(k==='rival'&&Math.random()<.45)k='trash';
+  if((k==='sally'||k==='viral')&&ctx.lead0===my?.id&&ctx.lead1===e.team)k='flip';
+  const title=k==='trash'?`${v.n} · ${v.t}`:k==='flip'?`Renversement : ${v.t} passe devant`:k==='retake'?`${v.m} reprend la tête`:`${v.t} · +${v.p} pts`;
+  return {title,body:pickPL(k,v),k};
+}
+let ntT=null,ntAct=null;
+function notify(n){ntAct=n.act||null;
+  const el=$('#nt');el.innerHTML=`<i class="ntic">A</i><div><p class="nth"><b>ARENA</b><span>maintenant</span></p><h4>${esc(n.title)}</h4><p>${esc(n.body)}</p></div>`;
+  el.className='nt on '+(n.k||'');clearTimeout(ntT);ntT=setTimeout(()=>el.classList.remove('on'),6000);
+  if(S.snd){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;[880,1320].forEach((fq,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fq;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.18,t+i*.09+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.25);o.connect(g).connect(ac.destination);o.start(t+i*.09);o.stop(t+i*.09+.3)})}catch(e){}
+    try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}}
+}
+$('#nt').addEventListener('click',()=>{$('#nt').classList.remove('on');if(ui.tab!=='arena')go('arena');if(ntAct){const f=ntAct;ntAct=null;f()}});
+// démo : les rivaux envoient des séries pendant que l'app est ouverte
+function botAdd(force){
+  const f=mainFight(),my=myTeam();if(!f||!my)return;
+  const pool=S.players.filter(p=>p.id!==S.me&&p.teamId&&f.teams.includes(p.teamId));if(!pool.length)return;
+  const pl=pool[Math.floor(Math.random()*pool.length)],rr=Math.random(),ex=rr<.05?'s':rr<.09?'v':rr<.75?'p':rr<.92?'t':'c',e={id:uid(),pid:pl.id,team:pl.teamId,ex,qty:EX[ex].s,at:Date.now()};
+  const ctx={lead0:leaderOf(f),st0:stageFor(f,pl.teamId)};
+  S.entries.push(e);save();
+  ctx.lead1=leaderOf(f);ctx.st1=stageFor(f,pl.teamId);
+  if(ui.tab==='arena'&&!$('#sheet').classList.contains('on')){ui.pump={t:pl.teamId,st:ctx.st1,ex,pts:e.qty*PTS[ex],gain:e.qty*PTS[ex]/(f.mode==='race'?f.goal:2400)*82};render()}
+  notify(punchFor(e,f,ctx));checkEnds();
+}
+let botT=null;
+function botLoop(first){clearTimeout(botT);if(REAL||S.bots===false)return;botT=setTimeout(()=>{if(document.visibilityState==='visible'&&!$('#flash').classList.contains('on')){if(!first&&Math.random()<.1&&!cvCur()&&!SY&&Date.now()-(S.cvLast||0)>8*6e4)botConv();else botAdd()}botLoop()},first?9000:40000+Math.random()*40000)}
+
+/* ---------- défis en musique ---------- */
+const unpack=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push({t:a[i],k:a[i+1]?'down':'up'});return r};
+const CH={
+  s:{id:'s',n:'Bring Sally Up',short:'Sally',d:'30 pompes bloquées sur 3 min 30, au rythme de la chanson.',cues:[{t:0,k:'up'},...unpack([8.6,0,10.2,1,14.6,0,16.1,1,20.5,0,22,1,26.4,0,28,1,32.4,0,34,1,38.3,0,39.9,1,44.3,0,45.9,1,50.2,0,51.8,1,62.2,0,63.8,1,68.1,0,69.7,1,74.2,0,75.7,1,80.1,0,81.7,1,86.1,0,87.6,1,98,0,99.5,1,104,0,105.5,1,109.9,0,111.5,1,115.8,0,117.5,1,121.8,0,123.4,1,133.8,0,135.4,1,139.8,0,141.3,1,145.7,0,147.3,1,151.6,0,153.2,1,157.7,0,159.2,1,163.5,0,165.1,1,169.5,0,171.1,1,175.5,0,177,1,181.5,0,183,1,187.3,0,188.9,1,193.3,0,194.9,1,199.4,0,200.9,1,211,0])],end:213.3},
+  v:{id:'v',n:'Quarantaine de pompes',short:'Quarantaine',d:'Le défi viral : 40 pompes en musique, sans t’arrêter.',cues:null}};
+ui.chal='s';
+const chCues=id=>(S.cues&&S.cues[id])?unpack(S.cues[id]):CH[id].cues;
+const chEnd=(id,cu)=>CH[id].end||(cu[cu.length-1].t+2);
+const AUD={};
+function idb(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('arena-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}})}
+async function audPut(id,b){AUD[id]=b;try{const d=await idb();d.transaction('f','readwrite').objectStore('f').put(b,id)}catch(e){}}
+async function audLoad(){try{const d=await idb();for(const id of Object.keys(CH))await new Promise(ok=>{const q=d.transaction('f').objectStore('f').get(id);q.onsuccess=()=>{if(q.result)AUD[id]=q.result;ok()};q.onerror=ok})}catch(e){}}
+document.addEventListener('change',e=>{const el=e.target.closest('input[data-audio]');if(!el||!el.files[0])return;const f=el.files[0];if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)){toast('Choisis un fichier audio');return}
+  audPut(el.dataset.audio,f).then(()=>{drawSheet();if(REAL)musicUp(el.dataset.audio,f);else toast('Musique enregistrée sur ce téléphone')})});
+function shChal(){
+  const best=S.best||{};
+  return `<h1>Défis en musique</h1><p class="mu">Tout ou rien : les points ne tombent que si tu vas au bout.</p>
+  ${Object.values(CH).map(c=>{const cu=chCues(c.id),n=cu?cu.filter(x=>x.k==='down').length:0,b=best[c.id+S.me];
+    return `<div class="chc ${ui.chal===c.id?'on':''}" data-act="chpick" data-id="${c.id}"><div class="row" style="justify-content:space-between;align-items:baseline"><h3>${c.n}</h3><b class="chp">${PTS[c.id]} pts</b></div>
+      <p class="mu">${c.d}${b?` Ton record : ${b}/${n}.`:''}</p>
+      <div class="chs"><span class="${AUD[c.id]?'ok':''}">${AUD[c.id]?'Musique chargée':'Pas de musique'}</span><span class="${cu?'ok':''}">${cu?`Signaux calés · ${n} pompes`:'Signaux à caler'}</span></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><label class="btn g sm">${AUD[c.id]?'Changer la musique':'Charger la musique'}<input type="file" accept="audio/*,.mp3,.m4a" data-audio="${c.id}" hidden></label>
+      ${AUD[c.id]?`<button class="btn g sm" data-act="chcal" data-id="${c.id}">${cu?'Recaler':'Caler les signaux'}</button>`:''}${S.cues&&S.cues[c.id]&&CH[c.id].cues?`<button class="lnk" data-act="chreset" data-id="${c.id}">Signaux d’origine</button>`:''}</div>
+      ${cu?`<button class="btn" style="width:100%;margin-top:10px" data-act="chgo" data-id="${c.id}">Lancer ${c.short} en solo</button><button class="btn g" style="width:100%;margin-top:8px" data-act="cvnew" data-ch="${c.id}">Convoquer tout le monde</button>`:`<p class="mu" style="margin-top:8px">Charge la musique, puis cale les signaux une fois : tu écoutes et tu restes appuyé tant qu’il faut être en bas.</p>`}</div>`}).join('')}
+  <p class="demo">${REAL?'La musique chargée par un pote arrive toute seule chez les autres. Elle est rangée dans un espace privé : seuls les membres de l’arène y ont accès.':'La musique reste sur ce téléphone, elle n’est envoyée nulle part.'} Sans musique, l’app donne le rythme avec un battement et une voix.</p>`;
+}
+let SY=null;
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function syTone(f0,f1,dur,vol){if(!S.snd||!SY?.ac)return;const a=SY.ac,t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur+.05);o.connect(g).connect(SY.out);o.start(t);o.stop(t+dur+.1)}
+function sySay(w){if(!S.snd||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='fr-FR';u.rate=1.15;u.pitch=.8;speechSynthesis.speak(u)}catch(e){}}
+const syNow=()=>SY.audio?(SY.started?SY.audio.currentTime:(Date.now()-SY.at)/1000):(performance.now()-SY.t0)/1000;
+function startChal(id,cal,sx){
+  if(!myTeam()){toast('Rejoins une équipe d’abord');return}
+  const c=CH[id],cu=chCues(id);
+  if(cal&&!AUD[id]){openSheet(shChal);toast('Charge d’abord la musique');return}
+  if(!cal&&!cu){openSheet(shChal);toast('Cale d’abord les signaux de cette musique');return}
+  stopChal(true);
+  if(sx&&Date.now()-sx.at>6000){toast('Trop tard, ça a commencé sans toi. Lance-le en solo.');return}
+  SY={id,cal,cues:cal?[{t:0,k:'up'}]:cu,run:true,i:-1,reps:0,tx:0,sid:sx?.id||null,at:sx?.at||0,ann:{}};
+  SY.total=cal?0:cu.filter(x=>x.k==='down').length;SY.end=cal?Infinity:chEnd(id,cu);
+  if(AUD[id]){const a=new Audio();a.src=URL.createObjectURL(AUD[id]);a.preload='auto';SY.audio=a;SY.url=a.src;
+    a.addEventListener('ended',()=>{if(SY&&SY.run)SY.cal?calDone():finishChal(true)});
+    if(SY.at&&SY.at-Date.now()>1500){a.muted=true;const pr=a.play();const un=()=>{if(SY&&SY.audio===a&&!SY.started){a.pause();a.currentTime=0}a.muted=false};pr&&pr.then?pr.then(un,un):un()}
+    else{SY.started=true;if(SY.at&&Date.now()>SY.at)a.currentTime=(Date.now()-SY.at)/1000;
+      const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}})}}
+  else{const dl=SY.at?(SY.at-Date.now())/1000:3;SY.t0=performance.now()+dl*1000;
+    try{SY.ac=ac=ac||new(window.AudioContext||window.webkitAudioContext)();SY.ac.resume?.();SY.out=SY.ac.createGain();SY.out.connect(SY.ac.destination);
+      if(S.snd){const t0=SY.ac.currentTime+dl;for(let b=Math.max(0,Math.ceil(-dl/.6));b<SY.end/.6;b++){const t=t0+b*.6,o=SY.ac.createOscillator(),g=SY.ac.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(b%2?.12:.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(SY.out);o.start(t);o.stop(t+.2)}}}catch(e){}}
+  try{navigator.wakeLock?.request('screen').then(l=>{if(SY)SY.lock=l;else l.release()}).catch(()=>{})}catch(e){}
+  const el=$('#sally');
+  el.innerHTML=cal?`<div class="sy-top"><span><b id="syr">0</b> pompes</span><span id="syt">0:00</span><button type="button" data-sy="caldone">Terminer</button></div>
+    <div class="sy-mid"><p class="sy-k">Caler ${esc(c.n)}</p><h1 id="syc">En haut</h1><p class="sy-s" id="sys">Écoute la musique. Reste appuyé sur la zone bleue tant qu’il faut être en bas, relâche quand il faut remonter.</p></div>
+    <button type="button" class="sy-pad" id="sypad">Maintiens = en bas</button>`
+  :`<div class="sy-top"><span><b id="syr">0</b>/${SY.total}</span><button type="button" data-sy="stop">J’abandonne</button></div>
+    <div class="sy-mid">${SY.sid?`<p class="sy-lc" id="sylc">${cvLiveTxt()}</p>`:''}<p class="sy-k" id="syk">${SY.sid&&SY.at>Date.now()?'Départ commun dans':esc(c.n)}</p>
+      <p class="sy-tm" id="sytm">${SY.sid?'…':SY.audio?'0:00':'3'}</p><p class="sy-of" id="syof">sur ${mmss(SY.end)}</p>
+      <div class="sy-pb"><i id="syb"></i></div><p class="sy-l" id="syl"></p></div>`;
+  el.className='sally on up';document.body.style.overflow='hidden';
+  if(cal){const pad=$('#sypad');
+    pad.addEventListener('pointerdown',e=>{e.preventDefault();if(!SY||!SY.audio)return;if(SY.blocked){SY.audio.play();SY.blocked=false}pad.setPointerCapture(e.pointerId);SY.cues.push({t:+SY.audio.currentTime.toFixed(2),k:'down'});SY.reps++;$('#syr').textContent=SY.reps;el.className='sally on down cal';$('#syc').textContent='En bas';try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}});
+    const upf=()=>{if(!SY||!SY.audio||SY.cues[SY.cues.length-1].k!=='down')return;SY.cues.push({t:+SY.audio.currentTime.toFixed(2),k:'up'});el.className='sally on up cal';$('#syc').textContent='En haut'};
+    pad.addEventListener('pointerup',upf);pad.addEventListener('pointercancel',upf)}
+  SY.raf=requestAnimationFrame(syTick);
+}
+function syTick(){
+  if(!SY||!SY.run)return;
+  const el=$('#sally'),t=syNow();
+  if(SY.cal){$('#syt').textContent=mmss(t);SY.raf=requestAnimationFrame(syTick);return}
+  if(t<0){const c=Math.ceil(-t);if(SY.cd!==c){SY.cd=c;$('#sytm').textContent=c>59?mmss(c):c;if(c<=5){syTone(500,500,.08,.3);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}if(SY.sid)$('#sylc').textContent=cvLiveTxt()}SY.raf=requestAnimationFrame(syTick);return}
+  if(SY.audio&&!SY.started){SY.started=true;const a=SY.audio;a.muted=false;try{a.currentTime=Math.max(0,t)}catch(e){}const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}});SY.raf=requestAnimationFrame(syTick);return}
+  if(t>=SY.end){finishChal(true);return}
+  if(!SY.go){SY.go=1;$('#syk').textContent=CH[SY.id].n}
+  const cu=SY.cues;let i=-1;while(i+1<cu.length&&cu[i+1].t<=t)i++;
+  if(i!==SY.i){
+    const ev=cu[i];SY.reps=cu.slice(0,i+1).filter(x=>x.k==='down').length-(ev&&ev.k==='down'?1:0);
+    if(ev){const dn=ev.k==='down';el.className='sally on '+ev.k;
+      if(i>0){if(!SY.audio){dn?(syTone(160,60,.35,.6),sySay('Descends')):(syTone(500,1100,.18,.35),sySay('Monte'))}try{navigator.vibrate&&navigator.vibrate(dn?60:25)}catch(e){}}}
+    SY.i=i;$('#syr').textContent=SY.reps;if(SY.sid)cvLive();
+  }
+  const sec=Math.floor(t);if(sec!==SY.sec){SY.sec=sec;$('#sytm').textContent=mmss(t)}
+  $('#syb').style.width=(Math.max(0,t)/SY.end*100).toFixed(2)+'%';
+  SY.raf=requestAnimationFrame(syTick);
+}
+function stopChal(silent){
+  if(!SY)return;SY.run=false;cancelAnimationFrame(SY.raf);try{SY.out&&SY.out.disconnect()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{SY.lock?.release()}catch(e){}
+  if(SY.audio){try{SY.audio.pause()}catch(e){}if(SY.url)setTimeout(()=>URL.revokeObjectURL(SY.url),1000)}
+  if(silent){SY=null;$('#sally').className='sally';document.body.style.overflow=''}
+}
+function calDone(){
+  const cu=SY.cues,n=cu.filter(x=>x.k==='down').length;if(cu[cu.length-1].k==='down')cu.push({t:+syNow().toFixed(2),k:'up'});
+  const id=SY.id;stopChal(false);SY.calc=cu;
+  $('#sally').className='sally on sres';
+  $('#sally').innerHTML=`<div class="sy-mid"><p class="sy-k">${esc(CH[id].n)}</p><h1>${n} pompes</h1><p class="sy-s">${n?'Signaux repérés. Enregistre-les et le défi est prêt pour tout le monde sur ce téléphone.':'Aucun signal enregistré. Reste appuyé pendant les passages en bas.'}</p>
+    <div class="sy-act">${n?`<button class="btn" data-sy="calsave">Enregistrer</button>`:''}<button class="btn g" data-sy="calagain">Refaire</button><button class="lnk" data-sy="close">Annuler</button></div></div>`;
+}
+function finishChal(full){
+  const id=SY.id,tot=SY.total,reps=full?tot:SY.reps;stopChal(false);SY.done=full;
+  const cs=SY.sid&&cvGet(SY.sid);if(cs){cs.res[S.me]={reps,full,tot};save()}
+  S.best=S.best||{};const bk=id+S.me,best=S.best[bk]||0,rec=reps>best;
+  if(reps>0&&rec){S.best[bk]=reps;save()}
+  const tt=full?(id==='s'?'Sally domptée':'Quarantaine finie'):reps>=tot*.66?'Pas loin':reps>=tot*.33?'La musique a gagné':reps?'Broyé':'Même pas descendu';
+  if(full&&!SY.audio){syTone(400,1200,.5,.4);sySay('Bravo')}
+  $('#sally').className='sally on sres';
+  $('#sally').innerHTML=`<div class="sy-mid"><p class="sy-k">${full?`${tot} sur ${tot}`:'Tu as lâché'}${rec&&reps?' · nouveau record':''}</p><h1>${tt}</h1>
+    <p class="sy-big">${reps}<small>/${tot}</small></p><p class="sy-s">${full?`${fmt(PTS[id])} pts à envoyer. Respect.`:`Tout ou rien : 0 pt. ${reps?`Tu as tenu ${reps} pompes sur ${tot}.`:'Même pas une pompe tenue.'}`}${best&&!rec?` Ton record : ${best}/${tot}.`:''}</p>
+    <div class="sy-act">${cs?`<button class="btn${full?'':' g'}" data-sy="cvres">${full?`Envoyer ${fmt(PTS[id])} pts et voir le classement`:'Voir le classement'}</button>`:`${full?`<button class="btn" data-sy="send">Envoyer ${fmt(PTS[id])} pts</button>`:''}<button class="btn g" data-sy="again">Recommencer</button>`}<button class="lnk" data-sy="close">${full?'Fermer sans envoyer':'Fermer'}</button></div></div>`;
+}
+$('#sally').addEventListener('click',e=>{if(SY&&SY.blocked&&SY.audio){SY.audio.play();SY.blocked=false}
+  const b=e.target.closest('[data-sy]');if(!b)return;const k=b.dataset.sy,id=SY?.id;
+  if(k==='stop'){if(SY&&SY.run)finishChal(false)}
+  else if(k==='again')startChal(id);
+  else if(k==='close')stopChal(true);
+  else if(k==='cvres'){const d=SY.done;if(d){const sid=SY.sid;stopChal(true);addEntry(id,1,Date.now());cvResolve(cvGet(sid));openSheet(shConv)}else{stopChal(true);openSheet(shConv)}}
+  else if(k==='caldone'){if(SY&&SY.run)calDone()}
+  else if(k==='calagain')startChal(id,true);
+  else if(k==='calsave'){const cu=SY.calc;S.cues=S.cues||{};S.cues[id]=cu.flatMap(x=>[x.t,x.k==='down'?1:0]);save();stopChal(true);ui.chal=id;ui.dex='d';drawDock();openSheet(shChal);toast('Signaux enregistrés. Le défi est prêt.')}
+  else if(k==='send'){if(!SY.done)return;stopChal(true);addEntry(id,1,Date.now())}});
+
+/* ---------- convocations : un défi, tout le monde, même heure ---------- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const CV_IN=['Chaud bouillant.','J’arrive, je pose mon kebab.','Je suis né prêt.','Je m’échauffe les pecs devant le miroir.','Présent. Préparez les cercueils.','Ok, mais si je meurs, c’est toi qui préviens ma mère.','J’enlève le t-shirt et j’arrive.','Go. J’ai rien mangé depuis midi, ça va être drôle.','Je suis là. Sally n’a qu’à bien se tenir.','Je vais vous humilier en musique.','Chaud. Plus chaud que ton ex.','J’en suis, et je finis devant toi.','J’arrive, je finis mon verre.','Je suis déjà au sol. Par habitude.'];
+const CV_OUT=['Pas dispo, je suis aux urgences de la flemme.','Ma mère m’appelle. Depuis 2019.','J’ai piscine.','Je suis au resto. Enfin, je suis le resto.','Je me suis froissé l’ego.','Je suis en réunion avec mon canapé.','Désolé, j’ai poney.','Je viens de manger une raclette, je ne peux plus bouger.','Mon kiné me l’interdit. Mon kiné, c’est moi.','J’ai mal au bras. Celui qui tient la télécommande.','Je garde mon chat. Il est très exigeant.','Trop tôt. Ou trop tard. Bref, non.','Je suis en deuil de ma motivation.','J’ai un rendez-vous chez le psy pour la dernière fois.'];
+const CV_SHAME=['« {x} » ? Personne ne te croit, Flamby.','« {x} ». C’est noté, on le gravera sur ta tombe.','Ah, « {x} ». Moi aussi j’avais des excuses quand j’avais peur.','« {x} »… Dis plutôt que t’as pas de bras.','On a reçu ton excuse : « {x} ». On l’a encadrée aux toilettes.'];
+const CV_CALL=['Qui a des couilles ?','Le dernier paie les croissants.','Ceux qui ne viennent pas sont des Flamby.','Pas d’excuse, pas de pitié.','On verra qui lâche en premier.','Rendez-vous au sol, mesdames.'];
+const CV_DROP=['{n} lâche à {r}. Faible.','{n} vient de s’effondrer à {r}.','{n} a posé le genou à {r}. On a tout vu.','{n} abandonne à {r}. Paix à ses pecs.','{n} : out à {r}. Il appelle sa mère.','{n} s’écrase à {r}. Tu tiens encore, toi.'];
+const CV_MIN=[1,2,5,15,30];
+const cvGet=id=>(S.sess||[]).find(s=>s.id===id);
+const cvCur=()=>(S.sess||[]).filter(s=>!s.cancel&&!s.seen).slice(-1)[0]||null;
+const cvLen=s=>chEnd(s.ch,chCues(s.ch)||[{t:0}])*1000;
+const cvTot=s=>(chCues(s.ch)||[]).filter(x=>x.k==='down').length||30;
+function cvPeople(){const mf=mainFight();return S.players.filter(p=>p.teamId&&(!mf||mf.teams.includes(p.teamId)))}
+function cvCreate(ch,min,msg,by){
+  const now=Date.now(),at=now+min*6e4,s={id:uid(),ch,by,at,created:now,msg,rsvp:{},q:[],plan:{},res:{},rem:{},done:false,seen:false};
+  s.rsvp[by]={v:'in',at:now,txt:msg};
+  const win=Math.min(min*6e4*.6,40000);
+  if(!REAL)cvPeople().forEach(p=>{if(p.id===by||p.id===S.me)return;const v=Math.random()<.68?'in':'out';
+    s.q.push({pid:p.id,at:now+1500+Math.random()*win,v,txt:pick(v==='in'?CV_IN:CV_OUT)})});
+  s.q.sort((a,b)=>a.at-b.at);
+  if(!REAL)cvPeople().forEach(p=>{if(p.id!==S.me)s.plan[p.id]=Math.random()<.45?null:+(0.15+Math.random()*.8).toFixed(2)});
+  S.sess=REAL?(S.sess||[]):(S.sess||[]).slice(-7);S.sess.push(s);S.cvLast=now;save();
+  if(REAL&&by===S.me)pushTo(cvPeople().map(p=>p.id),`${meP().name} vous convoque : ${CH[ch].n} dans ${min} min`,`${msg?`« ${msg} » `:''}Réponds avant le départ, tout le monde voit qui se défile.`,'convoc');
+  render();return s;
+}
+function botConv(){
+  const mf=mainFight(),pool=cvPeople().filter(p=>p.id!==S.me);if(!pool.length||!myTeam())return;
+  const by=pick(pool),ch=chCues('v')&&Math.random()<.35?'v':'s',s=cvCreate(ch,2,pick(CV_CALL),by.id);
+  notify({title:`${by.name} vous convoque : ${CH[ch].n} dans 2 min`,body:`${s.msg?`« ${s.msg} » `:''}Réponds avant le départ, tout le monde voit qui se défile.`,k:'cv',act:()=>openSheet(shConv)});
+}
+function cvRefresh(){if(ui.sheet===shConv||ui.sheet===shConvNew)drawSheet();else if(ui.tab==='arena'&&!ui.sheet)render()}
+function cvLiveTxt(){const s=SY&&cvGet(SY.sid);if(!s)return'';const ins=Object.keys(s.rsvp).filter(id=>s.rsvp[id].v==='in'&&id!==S.me),still=ins.filter(id=>!SY.ann[id]).length;
+  return `En lice : toi${still?` + ${still}`:', seul'}${Object.keys(SY.ann).length?` · ${Object.keys(SY.ann).length} à terre`:''}`}
+function cvLive(){const s=cvGet(SY.sid);if(!s)return;
+  if(REAL){Object.entries(s.res||{}).forEach(([id,x])=>{if(id===S.me||SY.ann[id]||x.full)return;SY.ann[id]=x.reps;const p=player(id);$('#syl').textContent=pick(CV_DROP).replace('{n}',p?.name||'?').replace('{r}',x.reps);$('#sylc').textContent=cvLiveTxt();try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}});return}
+  Object.keys(s.rsvp).forEach(id=>{if(id===S.me||s.rsvp[id].v!=='in'||SY.ann[id])return;const f=s.plan[id];if(f==null)return;const r=Math.max(1,Math.round(f*SY.total));
+    if(SY.reps>=r){SY.ann[id]=r;const p=player(id);$('#syl').textContent=pick(CV_DROP).replace('{n}',p?.name||'?').replace('{r}',r);$('#sylc').textContent=cvLiveTxt();try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}}})}
+function cvResolve(s){
+  if(!s||s.done)return;s.done=true;const tot=cvTot(s),end=s.at+cvLen(s);
+  Object.keys(s.rsvp).forEach(id=>{if(s.rsvp[id].v!=='in'||s.res[id])return;
+    if(id===S.me){s.res[id]={reps:0,full:false,tot,ghost:true};return}
+    if(REAL)return;
+    const f=s.plan[id],full=f==null,p=player(id);s.res[id]={reps:full?tot:Math.max(1,Math.round(f*tot)),full,tot};
+    if(full&&p&&p.teamId)S.entries.push({id:uid(),pid:id,team:p.teamId,ex:s.ch,qty:1,at:Math.min(Date.now(),end)})});
+  save();
+  if(REAL)Object.keys(s.rsvp).forEach(id=>{if(s.rsvp[id].v==='in'&&!s.res[id])s.res[id]={reps:0,full:false,tot,ghost:true,virt:true}});
+  const r=Object.entries(s.res),ok=r.filter(([,x])=>x.full),ko=r.filter(([,x])=>!x.full).sort((a,b)=>b[1].reps-a[1].reps);
+  const nm=id=>id===S.me?'Toi':player(id)?.name||'?';
+  notify({title:`${CH[s.ch].n} terminé : ${ok.length} sur ${r.length} au bout`,body:ok.length?`${ok.map(([id])=>nm(id)).join(', ')} : +${PTS[s.ch]} pts chacun.${ko.length?` ${nm(ko[ko.length-1][0])} a lâché à ${ko[ko.length-1][1].reps}, on en reparlera au mariage.`:''}`:'Personne au bout. Sally a gagné. Sally gagne toujours.',k:'cv',act:()=>openSheet(shConv)});
+  render();checkEnds();
+}
+function cvState(s){const now=Date.now();return s.done?'res':now<s.at?'wait':'run'}
+function cvTick(){
+  const s=cvCur();
+  document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=mmss(Math.max(0,(+el.dataset.cd-Date.now())/1000))});
+  if(!s)return;
+  const now=Date.now(),st0=s._st;let ch=false;
+  while(s.q.length&&s.q[0].at<=now){const r=s.q.shift(),p=player(r.pid);if(now>s.at+5000)continue;s.rsvp[r.pid]={v:r.v,at:r.at,txt:r.txt};ch=true;
+    if(p&&!SY)notify({title:r.v==='in'?`${p.name} est chaud pour ${CH[s.ch].short}`:`${p.name} se défile`,body:`« ${r.txt} »`,k:r.v==='in'?'mate':'trash',act:()=>openSheet(shConv)})}
+  const me=s.rsvp[S.me],left=s.at-now,mine=SY&&SY.sid===s.id;
+  if(!s.done&&me&&me.v==='in'&&!mine){
+    if(left<=62e3&&left>50e3&&s.at-s.created>90e3&&!s.rem.m){s.rem.m=1;ch=true;notify({title:`${CH[s.ch].n} dans 1 minute`,body:'Pose le téléphone devant toi, volume à fond. Touche ici pour te mettre en position.',k:'cv',act:()=>openSheet(shConv)})}
+    if(left<=16e3&&left>0&&!s.rem.s){s.rem.s=1;ch=true;notify({title:'15 secondes.',body:`Si t’es pas en position, t’es ${insult()}. Touche ici.`,k:'cv',act:()=>{const x=cvCur();if(x)startChal(x.ch,false,x)}})}}
+  if(!s.done&&!mine&&s.rsvp[S.me]?.v!=='in'&&!s.q.length&&left<=0&&!s.rem.go){s.rem.go=1;ch=true}
+  if(!s.done&&now>=s.at+cvLen(s)+2500&&!mine)cvResolve(s);
+  const st=cvState(s);if(st!==st0){s._st=st;ch=true}
+  if(ch){save();cvRefresh()}
+  const card=document.querySelector('section.cv');if(card)card.classList.toggle('hot',st==='wait'&&left<=15e3);
+}
+function cvChips(s){
+  return `<div class="cvp">${cvPeople().map(p=>{const r=s.rsvp[p.id],x=s.res[p.id],me=p.id===S.me,n=me?'Toi':esc(p.name);
+    if(s.done&&x)return `<span class="${x.full?'in':'dn'}">${x.full?'✓':'✗'} ${n}${x.full?'':` ${x.reps}`}</span>`;
+    return `<span class="${r?r.v:''}">${r?r.v==='in'?'✓ ':'':'… '}${n}</span>`}).join('')}</div>`;
+}
+function cvCard(){
+  const s=cvCur();if(!s)return'';const st=cvState(s),c=CH[s.ch],by=player(s.by),me=s.rsvp[S.me],ins=Object.values(s.rsvp).filter(r=>r.v==='in').length;
+  if(st==='res'){const r=Object.values(s.res),ok=r.filter(x=>x.full).length,mx=s.res[S.me];
+    return `<section class="cv res" data-act="cvopen"><p class="k">Résultats · convocation</p><div class="cvh"><h3>${esc(c.n)}</h3><span class="cd">${ok}<small>sur ${r.length} au bout</small></span></div>
+      ${cvChips(s)}<p class="mu2">${mx?mx.full?'Tu es allé au bout. Respect éternel (jusqu’à demain).':mx.ghost?'Tu avais dit chaud, et tu n’es jamais venu. Tout le monde l’a vu.':`Tu as lâché à ${mx.reps}. Tout ou rien : 0 pt.`:'Tu n’y étais pas. Ils ont parlé de toi.'}</p>
+      <div class="row"><button class="btn g" data-act="cvopen">Classement</button><button class="btn" data-act="cvok">OK</button></div></section>`}
+  const run=st==='run',lateOk=run&&Date.now()-s.at<=6000;
+  return `<section class="cv ${run?'run':''}" data-act="cvopen"><p class="k">${run?'En cours · départ commun':`Convocation · ${s.by===S.me?'lancée par toi':`${esc(by?.name||'?')} vous convoque`}`}</p>
+    <div class="cvh"><h3>${esc(c.n)}<br><span style="font-size:18px;font-family:var(--cd);font-weight:700;color:#ffd36b">${PTS[s.ch]} pts si tu finis</span></h3><span class="cd"><small>${run?'fin dans':'départ dans'}</small><b data-cd="${run?s.at+cvLen(s):s.at}">${mmss(Math.max(0,((run?s.at+cvLen(s):s.at)-Date.now())/1000))}</b></span></div>
+    ${s.msg?`<p class="cvq">« ${esc(s.msg)} »</p>`:''}${cvChips(s)}
+    ${run?`<p class="mu2">${ins} en lice.${lateOk?' Il est encore temps de sauter dedans.':me&&me.v==='in'?' Ça part sans toi.':''}</p>${lateOk?'<div class="row"><button class="btn" data-act="cvgo">Je saute dedans</button></div>':''}`
+    :!me?`<div class="row"><button class="btn" data-act="cvin">Je suis chaud</button><button class="btn g" data-act="cvout">Pas dispo</button></div>`
+    :me.v==='in'?`<div class="row"><button class="btn" data-act="cvgo">Me mettre en position</button></div><p class="mu2">Le défi s’ouvre et attend le top départ, en même temps pour tout le monde.</p>`
+    :`<p class="mu2">Ton excuse : « ${esc(me.txt)} »</p><div class="row"><button class="btn g" data-act="cvin">Finalement, je viens</button></div>`}</section>`;
+}
+function shConvNew(){
+  const c=ui.cv,ch=CH[c.ch],me=meP(),n=cvPeople().length-1;
+  return `<h1>Convoquer tout le monde</h1><p class="mu">Tout le monde reçoit une notif, a le temps de répondre, puis part en même temps. Tout ou rien, comme d’habitude.</p>
+  <label class="f">Le défi</label><div class="chips">${Object.values(CH).map(x=>`<button class="chip" data-act="cvch" data-id="${x.id}" aria-pressed="${c.ch===x.id}">${esc(x.n)} · ${PTS[x.id]} pts${chCues(x.id)?'':' · à caler'}</button>`).join('')}</div>
+  <label class="f">Départ</label><div class="chips">${CV_MIN.map(m=>`<button class="chip" data-act="cvmin" data-n="${m}" aria-pressed="${c.min===m}">Dans ${m} min</button>`).join('')}</div>
+  <label class="f" for="cvtxt">Le petit mot</label><textarea id="cvtxt" class="cvtx" maxlength="140" rows="2" placeholder="Écris ce que tu veux (ex. : Le dernier paie les croissants)">${esc(c.txt)}</textarea>
+  <p class="mu" style="margin:8px 0 0;font-size:14px">Des idées, touche pour remplacer :</p><div class="chips">${CV_CALL.map((m,i)=>`<button class="chip" data-act="cvmsg" data-i="${i}" aria-pressed="${c.txt===m}">${esc(m)}</button>`).join('')}</div>
+  <label class="f">Ce que ${n} potes reçoivent</label>
+  <div class="ntp"><i class="ntic">A</i><div><p class="nth"><b>ARENA</b><span>maintenant</span></p><h4>${esc(me.name)} vous convoque : ${esc(ch.n)} dans ${c.min} min</h4><p id="cvpv">${c.txt.trim()?`« ${esc(c.txt.trim())} » `:''}Réponds avant le départ, tout le monde voit qui se défile.</p></div></div>
+  <div class="sticky row"><button class="btn" style="flex:1" data-act="cvsend">Envoyer la convocation</button></div>
+  <p class="demo">Démo : les potes simulés répondent tout seuls en quelques secondes. Dans la vraie app, c’est une vraie notif sur leur téléphone.</p>`;
+}
+function shConv(){
+  const s=cvCur();if(!s)return '<h1>Pas de convocation</h1><p class="mu">Aucun défi collectif en cours.</p>';
+  const st=cvState(s),c=CH[s.ch],by=player(s.by),tot=cvTot(s),nm=p=>p.id===S.me?'Toi':esc(p.name);
+  const ppl=cvPeople().map(p=>({p,r:s.rsvp[p.id],x:s.res[p.id]}));
+  const rank=o=>o.x?(o.x.full?3000:1000+o.x.reps):o.r?o.r.v==='in'?500:100:0;
+  ppl.sort((a,b)=>rank(b)-rank(a));
+  const row=({p,r,x})=>{let cls,tag,sub;
+    if(s.done&&x){cls=x.full?'in':'dn';tag=x.full?`+${PTS[s.ch]} pts`:x.ghost?'Fantôme':`Lâché à ${x.reps}`;sub=x.full?`${tot}/${tot}, au bout`:x.ghost?'A dit chaud, jamais venu':`${x.reps}/${tot}. Tout ou rien : 0 pt`}
+    else if(r){cls=r.v;tag=r.v==='in'?'Chaud':'Se défile';sub=`« ${esc(r.txt)} »`}
+    else{cls='no';tag=st==='wait'?'…':'Absent';sub=st==='wait'?'N’a pas encore répondu':'N’a jamais répondu'}
+    return `<li class="${cls}">${av(p)}<p><b>${nm(p)}</b> <span class="mu">${esc(tname(p.teamId))}</span><small>${sub}</small></p><b class="r">${tag}</b></li>`};
+  const me=s.rsvp[S.me],run=st==='run';
+  return `<span class="tag">${st==='res'?'Résultats':run?'En cours':'Convocation'} · ${s.by===S.me?'lancée par toi':`par ${esc(by?.name||'?')}`}</span><h1>${esc(c.n)}</h1>
+  <p class="mu">${PTS[s.ch]} pts pour chaque joueur qui va au bout. Départ ${new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(s.at)}${st==='wait'?`, dans <b data-cd="${s.at}">${mmss(Math.max(0,(s.at-Date.now())/1000))}</b>`:''}.</p>
+  ${s.msg?`<p style="font:600 19px var(--cd)">« ${esc(s.msg)} »</p>`:''}
+  <ul class="cvl">${ppl.map(row).join('')}</ul>
+  <div class="sticky row">${st==='res'?'<button class="btn" style="flex:1" data-act="cvok">OK</button>'
+    :run?(Date.now()-s.at<=6000?'<button class="btn" style="flex:1" data-act="cvgo">Je saute dedans</button>':'<button class="btn g" style="flex:1" data-act="close">Ça part sans toi</button>')
+    :!me?'<button class="btn" style="flex:1" data-act="cvin">Je suis chaud</button><button class="btn g" data-act="cvout">Pas dispo</button>'
+    :me.v==='in'?'<button class="btn" style="flex:1" data-act="cvgo">Me mettre en position</button>':'<button class="btn g" style="flex:1" data-act="cvin">Finalement, je viens</button>'}</div>
+  ${s.by===S.me&&st==='wait'?'<div class="row" style="justify-content:center"><button class="lnk" data-act="cvcancel">Annuler la convocation</button></div>':''}`;
+}
+
+/* ---------- vraie app : serveur, connexion, synchro ---------- */
+const CFG=window.ARENA_CFG||{};
+let REAL=false;
+let DB=null,SYNC=new Map(),PEND=new Map(),syncT=null,BOOT=false;
+const dkey=(k,id)=>k+'/'+id;
+function supaDB(){
+  const sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+  let user=null;
+  const u=x=>x&&{id:x.id,email:x.email,name:(x.user_metadata?.given_name||x.user_metadata?.full_name||x.user_metadata?.name||(x.email||'').split('@')[0]||'Joueur').split(' ')[0]};
+  return {
+    async init(){const {data}=await sb.auth.getSession();user=u(data.session?.user);sb.auth.onAuthStateChange((ev,s)=>{const nu=u(s?.user);if(!!nu!==!!user){user=nu;location.reload()}});return user},
+    google(){return sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname+location.search}})},
+    async mail(email){const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname+location.search}});if(error)throw error},
+    async code(email,token){const {error}=await sb.auth.verifyOtp({email,token,type:'email'});if(error)throw error},
+    async out(){await sb.auth.signOut();location.reload()},
+    async member(){const {data,error}=await sb.rpc('bootstrap');if(error)throw error;return !!data},
+    async join(code){const {data,error}=await sb.rpc('join_with_code',{code});if(error)throw error;return data},
+    async load(){const all=[];for(let i=0;;i+=1000){const {data,error}=await sb.from('docs').select('kind,id,data').order('kind').order('id').range(i,i+999);if(error)throw error;all.push(...data);if(data.length<1000)break}return all},
+    async up(rows){for(let i=0;i<rows.length;i+=200){const {error}=await sb.from('docs').upsert(rows.slice(i,i+200).map(r=>({kind:r.kind,id:r.id,data:r.data,updated_at:new Date().toISOString()})));if(error)throw error}},
+    async del(keys){for(const k of keys){const {error}=await sb.from('docs').delete().eq('kind',k.kind).eq('id',k.id);if(error)throw error}},
+    listen(cb){sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{if(p.eventType==='DELETE')cb({t:'del',kind:p.old.kind,id:p.old.id});else cb({t:'up',kind:p.new.kind,id:p.new.id,data:p.new.data})}).subscribe(st=>{if(st==='SUBSCRIBED'&&BOOT)resync()})},
+    async musicUp(ch,blob){const {error}=await sb.storage.from('music').upload(ch,blob,{upsert:true,contentType:blob.type||'audio/mpeg'});if(error)throw error},
+    async musicGet(ch){const {data,error}=await sb.storage.from('music').download(ch);if(error)throw error;return data},
+    async sub(s){const j=s.toJSON();const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,sub:j});if(error)throw error},
+    async push(msgs){try{await sb.functions.invoke('push',{body:{msgs}})}catch(e){}},
+    me:()=>user};
+}
+// --- documents <-> état ---
+const LOCALSESS=['q','plan','rem','_st','seen'];
+function toDocs(){
+  const m=new Map(),put=(k,id,d)=>m.set(dkey(k,id),{kind:k,id:String(id),data:d});
+  ['teams','players','fights','entries','feed'].forEach(k=>(S[k]||[]).forEach(x=>put(k,x.id,x)));
+  (S.sess||[]).forEach(s=>{const o={};Object.keys(s).forEach(k=>{if(k!=='rsvp'&&k!=='res'&&!LOCALSESS.includes(k))o[k]=s[k]});put('sess',s.id,o);
+    Object.entries(s.rsvp||{}).forEach(([pid,r])=>put('rsvp',s.id+'~'+pid,{sid:s.id,pid,...r}));
+    Object.entries(s.res||{}).forEach(([pid,r])=>{if(!r.virt)put('res',s.id+'~'+pid,{sid:s.id,pid,...r})})});
+  Object.entries(S.cues||{}).forEach(([ch,a])=>put('cues',ch,{a}));
+  Object.entries(S.music||{}).forEach(([ch,x])=>put('music',ch,x));
+  return m;
+}
+function fromDocs(){
+  const old=S||{},by=k=>[...SYNC.values()].filter(r=>r.kind===k).map(r=>JSON.parse(JSON.stringify(r.data)));
+  const L=JSON.parse(localStorage.getItem(KEY+'-local')||'{}');
+  const n={v:1,me:DB.me().id,snd:L.snd!==false,seen:!!L.seen,bots:false,main:L.main||null,best:L.best||{},cvLast:0,
+    teams:by('teams'),players:by('players'),fights:by('fights'),entries:by('entries'),feed:by('feed'),cues:{},music:{}};
+  [...SYNC.values()].filter(r=>r.kind==='cues').forEach(r=>{if(Array.isArray(r.data.a))n.cues[r.id]=r.data.a});
+  [...SYNC.values()].filter(r=>r.kind==='music').forEach(r=>n.music[r.id]=r.data);
+  const ss=by('sess').sort((a,b)=>a.created-b.created);
+  ss.forEach(s=>{s.rsvp={};s.res={};const o=(old.sess||[]).find(x=>x.id===s.id);LOCALSESS.forEach(k=>{s[k]=o&&o[k]!=null?o[k]:k==='q'?[]:k==='plan'||k==='rem'?{}:undefined});
+    const sl=L.sess&&L.sess[s.id];if(sl){if(sl.seen)s.seen=true;if(sl.rem)s.rem={...sl.rem,...s.rem}}
+    if(!o&&!sl&&Date.now()>s.at+9e5)s.seen=true});
+  by('rsvp').forEach(r=>{const s=ss.find(x=>x.id===r.sid);if(s){const {sid,pid,...v}=r;s.rsvp[pid]=v}});
+  by('res').forEach(r=>{const s=ss.find(x=>x.id===r.sid);if(s){const {sid,pid,...v}=r;s.res[pid]=v}});
+  n.sess=ss;S=n;ver++;CACHE.clear();
+}
+function writeLocal(){
+  const sess={};(S.sess||[]).slice(-30).forEach(s=>{if(s.seen||(s.rem&&Object.keys(s.rem).length))sess[s.id]={seen:!!s.seen,rem:s.rem}});
+  try{localStorage.setItem(KEY+'-local',JSON.stringify({snd:S.snd,seen:S.seen,main:S.main,best:S.best,sess}))}catch(e){}
+}
+let pushQ=[];
+async function flush(){
+  clearTimeout(syncT);syncT=null;if(!BOOT)return;
+  writeLocal();
+  const cur=toDocs(),ups=[],dels=[];
+  cur.forEach((r,k)=>{const o=SYNC.get(k);if(!o||JSON.stringify(o.data)!==JSON.stringify(r.data))ups.push(r)});
+  const KN=['teams','fights','entries','feed','sess','rsvp','res','cues','music'];
+  SYNC.forEach((r,k)=>{if(!cur.has(k)&&KN.includes(r.kind))dels.push({kind:r.kind,id:r.id})});
+  ups.forEach(r=>{const k=dkey(r.kind,r.id),c=JSON.parse(JSON.stringify(r));SYNC.set(k,c);PEND.set(k,c)});dels.forEach(r=>{const k=dkey(r.kind,r.id);SYNC.delete(k);PEND.set(k,{kind:r.kind,id:r.id,del:true})});
+  const todo=[...PEND.values()];if(!todo.length)return;
+  try{const u=todo.filter(r=>!r.del),x=todo.filter(r=>r.del);if(u.length)await DB.up(u);if(x.length)await DB.del(x);todo.forEach(r=>{const k=dkey(r.kind,r.id);if(PEND.get(k)===r)PEND.delete(k)});netOk(true)}
+  catch(e){netOk(false);if(!syncT)syncT=setTimeout(flush,4000)}
+  if(pushQ.length){const q=pushQ;pushQ=[];DB.push(q)}
+}
+function netOk(ok){document.body.classList.toggle('offline',!ok)}
+function remote(ev){
+  if(syncT)flush();
+  const k=dkey(ev.kind,ev.id),old=SYNC.get(k);
+  if(PEND.has(k))return;
+  if(ev.t==='del'){if(!old)return;SYNC.delete(k)}
+  else{if(old&&JSON.stringify(old.data)===JSON.stringify(ev.data))return;SYNC.set(k,{kind:ev.kind,id:ev.id,data:ev.data})}
+  const f0=mainFight(),pumpE=ev.t==='up'&&ev.kind==='entries'&&!old&&ev.data.pid!==S.me?ev.data:null;
+  fromDocs();
+  if(ev.kind==='music')musicSync();
+  if(pumpE&&ui.tab==='arena'&&!ui.sheet){const f=mainFight()||f0;if(f&&f.teams.includes(pumpE.team))ui.pump={t:pumpE.team,st:stageFor(f,pumpE.team),ex:pumpE.ex,pts:pumpE.qty*PTS[pumpE.ex],gain:pumpE.qty*PTS[pumpE.ex]/(f.mode==='race'?f.goal:2400)*82}}
+  clearTimeout(remote.t);remote.t=setTimeout(()=>{if(SY&&SY.run){if(SY.sid)cvLive();return}if(ui.sheet)drawSheet();else render();checkEnds()},120);
+}
+async function resync(){try{const rows=await DB.load();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));PEND.forEach((r,k)=>{if(r.del)SYNC.delete(k);else SYNC.set(k,r)});fromDocs();render();netOk(true)}catch(e){netOk(false)}}
+// --- notifications envoyées aux potes ---
+function pushTo(to,title,body,tag){to=[...new Set(to)].filter(id=>id&&id!==S.me);if(!REAL||!to.length)return;pushQ.push({to,title,body,tag});if(!syncT)syncT=setTimeout(flush,300)}
+function pushEntry(e,f,ctx){
+  const tids=f?f.teams:S.teams.map(t=>t.id);
+  tids.forEach(tid=>{const to=members(tid).map(p=>p.id);if(!to.filter(x=>x!==S.me).length)return;const n=punchFor(e,f,ctx,tid);pushTo(to,n.title,n.body,'serie')});
+}
+// --- musique partagée ---
+async function musicUp(ch,blob){
+  if(!REAL)return;
+  try{toast('Envoi de la musique à la bande…');await DB.musicUp(ch,blob);S.music=S.music||{};S.music[ch]={at:Date.now(),by:S.me,size:blob.size};localStorage.setItem('arena-music-'+ch,String(S.music[ch].at));save();toast('Musique partagée : les potes l’ont automatiquement')}
+  catch(e){toast('La musique n’a pas pu partir. Réessaie avec une meilleure connexion.')}
+}
+async function musicSync(){
+  if(!REAL)return;
+  for(const [ch,x] of Object.entries(S.music||{})){
+    if(localStorage.getItem('arena-music-'+ch)===String(x.at)&&AUD[ch])continue;
+    try{const b=await DB.musicGet(ch);await audPut(ch,b);localStorage.setItem('arena-music-'+ch,String(x.at));if(ui.sheet===shChal)drawSheet()}catch(e){}
+  }
+}
+// --- abonnement aux notifs du téléphone ---
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+function notifState(){
+  if(!REAL)return 'demo';
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return isIOS&&!standalone()?'install':'none';
+  if(Notification.permission==='denied')return 'denied';
+  return Notification.permission==='granted'&&localStorage.getItem('arena-sub')?'on':'off';
+}
+async function notifOn(){
+  try{
+    const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifs refusées. Tu peux les rouvrir dans les réglages du téléphone.');render();return}
+    const reg=await navigator.serviceWorker.ready;
+    let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapid)});
+    await DB.sub(s);localStorage.setItem('arena-sub','1');toast('Notifs activées. Prépare-toi à souffrir.');render();
+  }catch(e){toast('Impossible d’activer les notifs sur ce téléphone.')}
+}
+function notifCard(){
+  const st=notifState();if(st==='demo'||st==='on'||st==='none')return '';
+  if(st==='install')return `<section class="nfc"><b>Pour recevoir les notifs</b><p>Ajoute ARENA à l’écran d’accueil : bouton Partager <span aria-hidden="true">⬆</span>, puis « Sur l’écran d’accueil ». Ensuite ouvre l’app depuis l’icône.</p></section>`;
+  if(st==='denied')return `<section class="nfc"><b>Notifs bloquées</b><p>Réglages du téléphone › Notifications › ARENA, et autorise-les. Sinon tu rates toutes les insultes.</p></section>`;
+  return `<section class="nfc"><b>Active les notifs</b><p>Chaque série, chaque convocation, chaque provocation : tu le sais tout de suite, même téléphone verrouillé.</p><button class="btn" data-act="notifon">Activer les notifs</button></section>`;
+}
+// --- écrans de connexion ---
+function gate(html){document.body.classList.add('gating');$('#app').innerHTML=`<section class="gate"><div class="logo big"><span>ARENA</span></div>${html}</section>`;document.body.classList.remove('arena');$('#tabs').innerHTML='';$('#who').innerHTML=''}
+function loginScreen(err){
+  const inv=new URLSearchParams(location.search).get('equipe');
+  const ios=isIOS&&!standalone();
+  gate(`${inv?`<p class="gk">Invitation reçue · code ${esc(inv)}</p>`:''}<h1>Entre dans l’arène</h1><p class="mu">Pompes, tractions, corde. Ton équipe contre les autres, et des notifs qui piquent.</p>
+    ${ios?`<div class="nfc"><b>D’abord, installe l’app</b><p>Dans Safari, bouton Partager <span aria-hidden="true">⬆</span>, puis « Sur l’écran d’accueil ». Ouvre ARENA depuis l’icône, et connecte-toi là. C’est obligatoire pour les notifs.</p>${inv?`<p>Ton code d’équipe : <b>${esc(inv)}</b>. Garde-le, l’app te le redemandera.</p>`:''}</div>`:''}
+    <button class="btn w gg" data-act="lgoogle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3a7.2 7.2 0 0 1-10.7-3.8h-4v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1A7.2 7.2 0 0 1 12 4.8Z"/></svg>Continuer avec Google</button>
+    ${err?`<p class="gerr">${esc(err)}</p>`:''}
+    <details class="gm"><summary>Pas de compte Google ? Recevoir un code par mail</summary>
+      <form data-form="lmail"><div class="join"><input type="email" id="lmail" placeholder="ton@mail.com" autocomplete="email" required><button class="btn g" type="submit">Envoyer</button></div></form>
+      <form data-form="lcode" id="lcodef" hidden><div class="join"><input type="text" id="lcode" inputmode="numeric" placeholder="Code à 6 chiffres" autocomplete="one-time-code"><button class="btn" type="submit">Entrer</button></div></form></details>`);
+}
+function joinScreen(err){
+  const inv=new URLSearchParams(location.search).get('equipe')||localStorage.getItem('arena-inv')||'';
+  gate(`<h1>Ton code d’équipe</h1><p class="mu">L’arène est privée. Entre le code reçu sur WhatsApp, par exemple TTN-1907.</p>
+    <form data-form="gjoin"><div class="join"><input type="text" id="gcode" value="${esc(inv)}" placeholder="Code d’équipe" autocomplete="off" autocapitalize="characters"><button class="btn" type="submit">Entrer</button></div></form>
+    ${err?`<p class="gerr">${esc(err)}</p>`:''}<button class="lnk" data-act="lout" style="margin-top:18px">Changer de compte (${esc(DB.me()?.email||'')})</button>`);
+}
+async function enter(teamId){
+  const rows=await DB.load();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));fromDocs();BOOT=true;document.body.classList.remove('gating');
+  const u=DB.me();let p=player(u.id);
+  if(!p){p={id:u.id,name:u.name.slice(0,20),teamId:teamId||null};S.players.push(p);save()}
+  else if(teamId&&!p.teamId){p.teamId=teamId;save()}
+  DB.listen(remote);
+  const h=location.hash.slice(1);if(['arena','fights','teams','log'].includes(h))ui.tab=h;
+  try{const q=new URLSearchParams(location.search);if(q.has('equipe')){q.delete('equipe');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
+  render();if(!S.seen)openSheet(shRules);
+  audLoad().then(musicSync);
+  if('serviceWorker' in navigator&&!window.ARENA_MOCK)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  setInterval(()=>{if(document.visibilityState==='visible'&&!syncT&&!(SY&&SY.run))resync()},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!(SY&&SY.run))resync()});
+}
+async function startReal(){
+  REAL=true;DB=window.ARENA_MOCK||supaDB();if(window.ARENA_MOCK)window.__arena={S:()=>S,SYNC:()=>[...SYNC.keys()],PEND:()=>[...PEND.keys()]};
+  const inv=new URLSearchParams(location.search).get('equipe');if(inv)localStorage.setItem('arena-inv',inv);
+  let u=null;try{u=await DB.init()}catch(e){}
+  if(!u){loginScreen();return}
+  let ok=false;try{ok=await DB.member()}catch(e){gate('<h1>Pas de réseau</h1><p class="mu">Impossible de joindre l’arène. Vérifie ta connexion et rouvre l’app.</p>');return}
+  if(ok){const c=localStorage.getItem('arena-inv');let tid=null;if(c){try{tid=await DB.join(c)}catch(e){}localStorage.removeItem('arena-inv')}await enter(tid);return}
+  const c=localStorage.getItem('arena-inv');
+  if(c){try{const tid=await DB.join(c);if(tid){localStorage.removeItem('arena-inv');await enter(tid);return}}catch(e){}joinScreen('Ce code ne marche pas. Demande le bon à ton pote.');return}
+  joinScreen();
+}
+let lmailV='';
+document.addEventListener('submit',async e=>{
+  const k=e.target.dataset.form;if(!['lmail','lcode','gjoin'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();
+  if(k==='lmail'){lmailV=$('#lmail').value.trim();try{await DB.mail(lmailV);$('#lcodef').hidden=false;toast('Code envoyé. Regarde tes mails.')}catch(x){toast('Envoi impossible. Vérifie l’adresse.')}}
+  if(k==='lcode'){try{await DB.code(lmailV,$('#lcode').value.trim());location.reload()}catch(x){toast('Code faux ou périmé')}}
+  if(k==='gjoin'){const c=$('#gcode').value.trim();if(!c)return;try{const tid=await DB.join(c);if(!tid){joinScreen('Ce code ne marche pas. Demande le bon à ton pote.');return}localStorage.removeItem('arena-inv');await enter(tid)}catch(x){joinScreen('Pas de réseau. Réessaie.')}}
+},true);
+function shMe(){
+  const p=meP(),t=myTeam(),st=notifState();
+  return `<h1>${esc(p.name)}</h1><p class="mu">${esc(t?t.name:'Sans équipe')} · connecté avec ${esc(DB.me()?.email||'')}</p>
+  <form data-form="rename" data-id="${p.id}"><label class="f" for="rnname">Ton nom dans l’arène</label><div class="join"><input type="text" id="rnname" maxlength="20" value="${esc(p.name)}" autocomplete="off"><button class="btn g" type="submit">OK</button></div></form>
+  <label class="f">Notifs</label>${st==='on'?'<p>Activées sur ce téléphone.</p>':st==='off'?'<button class="btn w" data-act="notifon">Activer les notifs</button>':`<div style="margin-top:-6px">${notifCard()||'<p class="mu">Ce navigateur ne gère pas les notifs.</p>'}</div>`}
+  <div class="sticky row"><button class="btn g" style="flex:1" data-act="lout">Se déconnecter</button></div>`;
+}
+
+/* ---------- actions ---------- */
+let undoFn=null,tt=null;
+function toast(msg,undo){
+  $('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').style.display=undo?'':'none';
+  const el=$('#toast');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+  clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),undo?5000:2600);
+}
+$('#tundo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')});
+let ac=null;
+function thump(){
+  if(!S.snd)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(42,t+.2);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+}
+function leads(){
+  const m={},t=myTeam();if(!t)return m;
+  liveFights().forEach(f=>{const r=calc(f);m[f.id]=r.rows[0].id===t.id&&(r.rows.length<2||r.cmp(r.rows[0],r.rows[1])<0)});return m;
+}
+function flash(html,cls,auto){
+  const el=$('#flash');el.className='flash on '+(cls||'');el.innerHTML=html;
+  clearTimeout(el._t);if(auto)el._t=setTimeout(()=>el.classList.remove('on'),auto);
+}
+function addEntry(ex,qty,at){
+  const p=meP();if(!p?.teamId){toast('Rejoins une équipe d’abord');return}
+  const mf=mainFight(),stB=mf&&mf.teams.includes(p.teamId)?stageFor(mf,p.teamId):null;
+  const lead0=mf?leaderOf(mf):null,before=leads(),e={id:uid(),pid:p.id,team:p.teamId,ex,qty,at};
+  S.entries.push(e);save();thump();
+  const after=leads(),flip=Object.keys(after).find(id=>after[id]&&!before[id]);
+  const stA=stB==null?null:stageFor(mf,p.teamId),now=Date.now();
+  if(REAL&&now-at<36e5)pushEntry(e,mf&&mf.teams.includes(p.teamId)?mf:null,{lead0,lead1:mf?leaderOf(mf):null,st0:stB,st1:stA});
+  ui.combo=ui.combo&&now-ui.combo.t<60e3?{n:ui.combo.n+1,t:now}:{n:1,t:now};
+  ui.pump={t:p.teamId,st:stA??0,ex,pts:qty*PTS[ex],gain:qty*PTS[ex]/(mf&&mf.mode==='race'?mf.goal:2400)*82};
+  render();
+  const nb=REAL?(mf&&mf.teams.includes(p.teamId)?S.players.filter(x=>x.id!==p.id&&x.teamId&&mf.teams.includes(x.teamId)).length:S.players.filter(x=>x.id!==p.id&&x.teamId).length):mf?S.players.filter(x=>x.id!==p.id&&x.teamId&&mf.teams.includes(x.teamId)).length:0;
+  toast(`${ui.combo.n>1?`Combo x${ui.combo.n} · `:''}${qtyTxt(ex,qty)} · +${fmt(qty*PTS[ex])} pts.${nb?` ${nb} potes reçoivent ta punchline.`:` ${HYPE[Math.floor(Math.random()*HYPE.length)]}`}`,()=>{S.entries=S.entries.filter(x=>x.id!==e.id);save();render();toast('Entrée retirée')});
+  if(checkEnds())return;
+  if(stA>stB){setTimeout(()=>{const t=myTeam(),r=calc(mf).rows.find(x=>x.id===t.id);flash(`<div><p class="k">${esc(t.name)} passe au stade ${stA+1}</p><div class="bigh" style="--c:${esc(t.color)}"><b>${kgTxt(kg(trackP(mf,calc(mf),r)))}</b></div><h1 class="stn">${STAGES[stA].n}</h1><p class="s">${STAGES[stA].l}${flip?'<br>Et au passage, vous passez en tête.':''}</p></div>`,'dark',3400)},950);return}
+  if(flip){setTimeout(()=>{const f=S.fights.find(x=>x.id===flip);flash(`<div><p class="k">${esc(f.name)}</p><h1>Renversement&nbsp;!</h1><p class="s">${esc(myTeam().name)} passe en tête. L’adversaire va le sentir passer.</p></div>`,'',2600)},950)}
+}
+function annGet(){try{return JSON.parse(localStorage.getItem(KEY+'-ann')||'null')}catch(e){return null}}
+function annHas(id){let a=annGet();if(!a){a=S.fights.filter(f=>f.start&&calc(f).done).map(f=>f.id);localStorage.setItem(KEY+'-ann',JSON.stringify(a))}return a.includes(id)}
+function annAdd(id){const a=annGet()||[];a.push(id);localStorage.setItem(KEY+'-ann',JSON.stringify(a.slice(-100)))}
+function checkEnds(){
+  let shown=false;
+  for(const f of S.fights){
+    if((REAL?annHas(f.id):f.announced)||!f.start||f.cancel)continue;
+    if(!calc(f).done)continue;
+    if(REAL)annAdd(f.id);else{f.announced=true;save()}
+    const my=myTeam()?.id;
+    if(!shown&&my&&f.teams.includes(my)){showResult(f);shown=true}
+  }
+  if(shown)render();
+  return shown;
+}
+function showResult(f){
+  const r=calc(f),my=myTeam()?.id,w=r.winner,mv=mvp(r);
+  const title=!w?'Égalité':w===my?'Victoire':f.teams.includes(my)?'Défaite':'Fin du combat';
+  flash(`<div><p class="k">${esc(f.name)} · terminé</p><h1>${title}</h1><ol>${r.rows.map((x,i)=>`<li><b>${i+1}</b>${badge(team(x.id))}<span>${esc(tname(x.id))}</span><span>${score(f,x)[0]}</span></li>`).join('')}</ol>
+    ${mv?`<p class="s">Héros du combat : ${esc(player(mv.pid)?.name)}, ${fmt(mv.v)} pts</p>`:''}<div class="row"><button class="btn" data-act="rematch" data-id="${f.id}">Revanche</button><button class="btn" data-act="unflash">Fermer</button></div></div>`,
+    !w?'dark':w===my?'win':'');
+}
+function newFightState(opp){
+  const my=myTeam(),others=S.teams.filter(t=>t.id!==my?.id).map(t=>t.id);
+  ui.nf={opp:opp?[opp]:others.slice(0,1),mode:'race',goal:2000,dur:7*D,goals:{p:1000,t:150,c:20},name:''};
+  ui.nf.name=autoName(ui.nf);ui.nf.auto=true;
+}
+function autoName(n){
+  const my=myTeam();
+  if(n.opp.length===1&&Math.random()<.6) return `${my?.name||'Nous'} contre ${tname(n.opp[0])}`.slice(0,40);
+  return FNAMES[Math.floor(Math.random()*FNAMES.length)];
+}
+function genCode(name){
+  const base=(name.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase().replace(/^(LES|LE|LA)/,'')+'XXX').slice(0,3);
+  let c;do c=base+'-'+String(1000+Math.floor(Math.random()*9000));while(S.teams.some(t=>t.code===c));return c;
+}
+function rotation(size){
+  const ps=S.players.map(p=>p.id),k=Math.max(1,Math.floor(ps.length/size)),prev=new Set();
+  S.players.forEach(a=>S.players.forEach(b=>{if(a.id<b.id&&a.teamId&&a.teamId===b.teamId)prev.add(a.id+'|'+b.id)}));
+  let best=null,bs=1e9;
+  for(let i=0;i<400&&bs>0;i++){
+    const s=ps.slice();for(let j=s.length-1;j>0;j--){const q=Math.floor(Math.random()*(j+1));[s[j],s[q]]=[s[q],s[j]]}
+    const g=Array.from({length:k},()=>[]);s.forEach((id,j)=>g[j%k].push(id));
+    let sc=0;g.forEach(a=>a.forEach(x=>a.forEach(y=>{if(x<y&&prev.has(x+'|'+y))sc++})));
+    if(sc<bs){bs=sc;best=g}
+  }
+  return {size,groups:best,rep:bs};
+}
+async function copy(txt,ok){
+  try{await navigator.clipboard.writeText(txt);toast(ok)}
+  catch(e){openSheet(()=>`<h1>Copie manuelle</h1><p class="mu">Le navigateur bloque la copie. Sélectionne le texte et copie-le.</p><textarea id="cpy" readonly style="width:100%;min-height:140px;margin-top:12px;border-radius:12px;background:var(--bg);border:2px solid var(--ln);padding:12px;font-size:16px">${esc(txt)}</textarea>`);setTimeout(()=>{const t=$('#cpy');t&&t.select()},50)}
+}
+
+const act={
+  tab:d=>go(d.k),
+  dex:d=>{ui.dex=d.ex;drawDock()},
+  dexd:()=>{ui.dex='d';drawDock();openSheet(shChal)},
+  chpick:d=>{ui.chal=d.id;ui.dex='d';drawSheet();drawDock()},
+  chgo:d=>{ui.chal=d.id;ui.dex='d';closeSheet();drawDock();startChal(d.id)},
+  chcal:d=>{closeSheet();startChal(d.id,true)},
+  chreset:d=>{if(S.cues)delete S.cues[d.id];save();drawSheet()},
+  close:()=>closeSheet(),
+  unflash:(d,el,e)=>{if(e.target.closest('.btn')&&!el.classList.contains('btn'))return;$('#flash').classList.remove('on')},
+  rules:()=>openSheet(shRules),
+  seen:()=>{S.seen=true;save();closeSheet()},
+  who:()=>openSheet(REAL?shMe:shWho),
+  notifon:()=>notifOn(),
+  lgoogle:async()=>{try{const r=await DB.google();if(r&&r.error)throw r.error}catch(e){loginScreen('Connexion Google impossible pour l’instant. Essaie le code par mail.')}},
+  lout:()=>{DB.out()},
+  beme:d=>{if(REAL)return;S.me=d.id;save();closeSheet();render();toast(`${player(d.id).name} prend la main`)},
+  pick:d=>{ui.fight=d.id;render()},
+  quick:(d,el)=>{
+    const q=EX[d.ex].s;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),180);
+    const r=el.getBoundingClientRect(),fl=document.createElement('div');fl.className='fly';fl.textContent='+'+fmt(q*PTS[d.ex]);fl.style.left=(r.left+r.width/2)+'px';fl.style.top=(r.top+10)+'px';document.body.appendChild(fl);setTimeout(()=>fl.remove(),950);
+    const at=Date.now();requestAnimationFrame(()=>setTimeout(()=>addEntry(d.ex,q,at),0));
+  },
+  add:()=>{ui.add={ex:'p',qty:50,day:0,pid:S.me,edit:null};openSheet(shAdd)},
+  edit:d=>{const e=S.entries.find(x=>x.id===d.id);if(!e)return;ui.add={ex:e.ex,qty:e.qty,day:0,pid:e.pid,edit:e.id};openSheet(shAdd)},
+  aex:d=>{ui.add.ex=d.ex;ui.add.qty=EX[d.ex].s;drawSheet()},
+  aq:d=>{const s=EX[ui.add.ex].s;ui.add.qty=Math.max(s,Math.min(s*40,ui.add.qty+s*d.d));drawSheet()},
+  aday:d=>{ui.add.day=+d.d;drawSheet()},
+  asave:()=>{
+    const a=ui.add;
+    if(a.edit){const e=S.entries.find(x=>x.id===a.edit);if(e){const old={...e};e.ex=a.ex;e.qty=a.qty;save();closeSheet();render();toast('Entrée modifiée',()=>{Object.assign(e,old);save();render()})}return}
+    let at=Date.now();if(a.day>0){const d=new Date(dayStart(Date.now())-a.day*D+D/2);d.setHours(19,30,0,0);at=d.getTime()}
+    closeSheet();addEntry(a.ex,a.qty,at);
+  },
+  adel:()=>{const i=S.entries.findIndex(x=>x.id===ui.add.edit);if(i<0)return;const [e]=S.entries.splice(i,1);save();closeSheet();render();toast('Entrée supprimée',()=>{S.entries.push(e);save();render()})},
+  newfight:d=>{newFightState(d.opp);openSheet(shNewFight)},
+  nfopp:d=>{const o=ui.nf.opp,i=o.indexOf(d.id);i<0?o.push(d.id):o.splice(i,1);if(ui.nf.auto)ui.nf.name=autoName(ui.nf);drawSheet()},
+  nfall:()=>{const others=S.teams.filter(t=>t.id!==myTeam()?.id).map(t=>t.id);ui.nf.opp=ui.nf.opp.length===others.length?[]:others;if(ui.nf.auto)ui.nf.name=autoName(ui.nf);drawSheet()},
+  nfmode:d=>{ui.nf.mode=d.k;if(d.k!=='race'&&!ui.nf.dur)ui.nf.dur=3*D;drawSheet()},
+  nfgoal:d=>{ui.nf.goal=+d.g;drawSheet()},
+  nfdur:d=>{ui.nf.dur=+d.ms;drawSheet()},
+  nfdice:()=>{ui.nf.name=autoName(ui.nf);drawSheet()},
+  nfsend:()=>{
+    const n=ui.nf,my=myTeam();if(!n.opp.length)return;
+    const f={id:uid(),name:(n.name||'').trim()||autoName(n),teams:[my.id,...n.opp],mode:n.mode,goal:n.goal,goals:n.mode==='goal'?{...n.goals}:null,dur:n.mode!=='race'&&!n.dur?3*D:n.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};
+    S.fights.push(f);save();pushTo(S.players.filter(x=>n.opp.includes(x.teamId)).map(x=>x.id),`${tname(my.id)} vous défie`,`${meP().name} lance « ${f.name} ». Accepte dans l’app, ou assume d’avoir peur.`,'combat');closeSheet();ui.tab='fights';render();toast(`Défi envoyé à ${n.opp.length} équipe${n.opp.length>1?'s':''}. Le chrono attend leur réponse.`);
+  },
+  accept:d=>{
+    const f=S.fights.find(x=>x.id===d.id),my=myTeam();if(!f||!my)return;
+    if(!f.acc.includes(my.id))f.acc.push(my.id);
+    const all=f.teams.every(id=>f.acc.includes(id));
+    if(all){const cur=mainFight();S.main=cur?cur.id:f.id;f.start=Date.now()}
+    save();pushTo(S.players.filter(x=>f.teams.includes(x.teamId)).map(x=>x.id),all?`Combat ! ${f.name}`:`${tname(my.id)} accepte « ${f.name} »`,all?'Toutes les équipes ont accepté. Le chrono tourne, chaque série compte.':'On attend encore les autres équipes. Ça sent la peur.','combat');closeSheet();render();
+    if(all)flash(`<div><p class="k">${esc(f.name)}</p><h1>Combat !</h1><p class="s">Toutes les équipes ont accepté. Le chrono tourne : ${durTxt(f.dur)}.</p></div>`,'',2400);
+    else toast('Défi accepté. On attend les autres équipes.');
+  },
+  decline:d=>{const f=S.fights.find(x=>x.id===d.id);if(!f)return;f.declined=true;save();closeSheet();render();toast('Défi refusé. Ils vont dire que vous avez eu peur.')},
+  cancel:d=>{const f=S.fights.find(x=>x.id===d.id);if(!f)return;f.cancel=true;save();closeSheet();render();toast('Défi annulé',()=>{f.cancel=false;save();render()})},
+  rematch:d=>{
+    const f=S.fights.find(x=>x.id===d.id),my=myTeam();if(!f||!my)return;
+    $('#flash').classList.remove('on');
+    const live=f.teams.filter(id=>team(id));
+    const n={id:uid(),name:('Revanche : '+f.name.replace(/^Revanche : /,'')).slice(0,40),teams:live,mode:f.mode,goal:f.goal,goals:f.goals?{...f.goals}:null,dur:f.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};
+    S.fights.push(n);save();closeSheet();ui.tab='fights';render();toast('Revanche envoyée !');
+  },
+  fight:d=>openSheet(()=>shFight(d.id)),
+  joinrace:d=>openSheet(()=>shJoin(d.id)),
+  enter:d=>{const f=S.fights.find(x=>x.id===d.f);if(!f||f.teams.includes(d.id))return;f.teams.push(d.id);f.acc.push(d.id);save();closeSheet();render();toast(`${tname(d.id)} entre dans la course. Départ de zéro.`,()=>{f.teams=f.teams.filter(x=>x!==d.id);f.acc=f.acc.filter(x=>x!==d.id);save();render()})},
+  follow:d=>{S.main=d.id;save();closeSheet();go('arena');toast('Ce combat est maintenant dans l’arène')},
+  taunt:d=>{ui.tt=null;const id=d.id;openSheet(()=>shTaunt(id))},
+  lane:d=>openSheet(()=>shLane(d.f,d.id)),
+  lanetaunt:d=>{ui.tt={to:d.id,text:TAUNTS[0]};const id=d.f;openSheet(()=>shTaunt(id))},
+  ttto:d=>{ui.tt.to=d.id;drawSheet()},
+  ttpick:d=>{ui.tt.text=TAUNTS[+d.i];drawSheet()},
+  copyinv:()=>{const t=myTeam();copy(`${meP().name} t’invite chez ${t.name} dans ARENA. Pompes, tractions, corde : on va écraser les autres équipes.\n\n1. Ouvre ARENA, onglet Équipes\n2. Tape le code : ${t.code}\n\nPas de code, pas de gloire.`,'Invitation copiée. Colle-la sur le groupe.')},
+  copycode:()=>copy(myTeam().code,'Code copié'),
+  share:async()=>{const tx=invText();if(navigator.share){try{await navigator.share({text:tx});return}catch(e){if(e.name==='AbortError')return}}copy(tx,'Invitation copiée, colle-la où tu veux')},
+  newteam:d=>{ui.te={name:'',color:COLORS.find(c=>!S.teams.some(t=>t.color===c))||COLORS[0],emb:'flamme',join:!myTeam(),race:d&&d.race||null};openSheet(()=>shTeam(null))},
+  editteam:d=>{const t=team(d.id);ui.te={name:t.name,color:t.color,emb:t.emb};openSheet(()=>shTeam(d.id))},
+  tecol:d=>{ui.te.name=$('#tmname').value;ui.te.color=d.c;drawSheet()},
+  teemb:d=>{ui.te.name=$('#tmname').value;ui.te.emb=d.k;drawSheet()},
+  tejoin:()=>{ui.te.name=$('#tmname').value;ui.te.join=!ui.te.join;drawSheet()},
+  newcode:d=>{const t=team(d.id);t.code=genCode(t.name);save();drawSheet();render();toast('Nouveau code créé. L’ancien ne marche plus.')},
+  delteam:d=>{const t=team(d.id);if(!t)return;const ms=members(t.id).map(p=>p.id);S.teams=S.teams.filter(x=>x.id!==t.id);S.players.forEach(p=>{if(p.teamId===t.id)p.teamId=null});save();closeSheet();render();
+    toast(`${t.name} supprimée`,()=>{S.teams.push(t);S.players.forEach(p=>{if(ms.includes(p.id))p.teamId=t.id});save();render()})},
+  player:d=>openSheet(()=>shPlayer(d.id)),
+  move:d=>{const p=player(d.id),old=p.teamId;p.teamId=d.t||null;save();drawSheet();render();toast(`${p.name} → ${d.t?tname(d.t):'sans équipe'}`,()=>{p.teamId=old;save();drawSheet();render()})},
+  rotate:()=>{if(S.players.length<2){toast('Il faut au moins deux joueurs');return}ui.rot=rotation(2);openSheet(shRotate)},
+  rosz:d=>{ui.rot=rotation(+d.n);drawSheet()},
+  roagain:()=>{ui.rot=rotation(ui.rot.size);drawSheet()},
+  rook:()=>{
+    const old=S.players.map(p=>[p.id,p.teamId]),oldTeams=S.teams.slice();
+    ui.rot.groups.forEach((g,i)=>{if(!S.teams[i])S.teams.push({id:uid(),name:'Nouvelle équipe '+(i+1),color:COLORS[i%COLORS.length],emb:'etoile',code:genCode('NEW')});const tid=S.teams[i].id;g.forEach(pid=>player(pid).teamId=tid)});
+    save();closeSheet();render();
+    flash(`<div><p class="k">Rotation</p><h1>Nouvelles équipes</h1><p class="s">${ui.rot.groups.map((g,i)=>esc(S.teams[i].name)+' : '+g.map(pid=>esc(player(pid).name)).join(' et ')).join('<br>')}</p></div>`,'',3200);
+    toast('Rotation faite',()=>{S.teams=oldTeams;old.forEach(([id,t])=>player(id).teamId=t);save();render()});
+  },
+  snd:()=>{S.snd=!S.snd;save();render()},
+  bots:()=>{S.bots=S.bots===false;save();render();botLoop(true)},
+  botnow:()=>botAdd(true),
+  botcv:()=>{if(cvCur()&&!cvCur().done){toast('Une convocation est déjà en cours');return}closeSheet();go('arena');setTimeout(botConv,600)},
+  cvnew:d=>{const cur=cvCur();if(cur&&!cur.done){openSheet(shConv);toast('Une convocation est déjà en cours');return}const ok=k=>!!chCues(k);ui.cv={ch:d.ch&&ok(d.ch)?d.ch:ok(ui.chal)?ui.chal:'s',min:1,txt:''};openSheet(shConvNew)},
+  cvch:d=>{if(!chCues(d.id)){toast('Cale d’abord les signaux de ce défi (onglet Défis)');return}ui.cv.ch=d.id;drawSheet()},
+  cvmin:d=>{ui.cv.min=+d.n;drawSheet()},
+  cvmsg:d=>{ui.cv.txt=CV_CALL[+d.i];drawSheet();const i=$('#cvtxt');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},
+  cvsend:()=>{const c=ui.cv;const s=cvCreate(c.ch,c.min,(c.txt||'').trim().slice(0,140),S.me);closeSheet();go('arena');toast(`Convocation envoyée à ${cvPeople().length-1} potes. Départ dans ${c.min} min.`)},
+  cvopen:()=>openSheet(shConv),
+  cvin:()=>{const s=cvCur();if(!s||s.done)return;s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud pour ${CH[s.ch].short}`,'« Chaud. » Il sera en position au départ.','convoc');cvRefresh();toast('Tu es chaud. Mets-toi en position avant le départ.')},
+  cvout:()=>{const s=cvCur();if(!s||s.done)return;const x=pick(CV_OUT);s.rsvp[S.me]={v:'out',at:Date.now(),txt:x};save();cvRefresh();toast(`Excuse envoyée : « ${x} »`);pushTo([s.by],`${meP().name} se défile`,`« ${x} »`,'convoc');
+    const by=player(s.by);if(!REAL&&by&&s.by!==S.me)setTimeout(()=>notify({title:`${by.name} · ${tname(by.teamId)}`,body:pick(CV_SHAME).replace('{x}',x.replace(/\.$/,'').toLowerCase()),k:'trash'}),3500)},
+  cvgo:()=>{const s=cvCur();if(!s)return;if(!s.rsvp[S.me]||s.rsvp[S.me].v!=='in'){s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save()}closeSheet();startChal(s.ch,false,s)},
+  cvok:()=>{const s=cvCur();if(s){s.seen=true;if(REAL)writeLocal();else save()}closeSheet();render()},
+  cvcancel:()=>{const s=cvCur();if(!s||s.by!==S.me||s.done)return;s.cancel=true;save();closeSheet();render();toast('Convocation annulée. Tout le monde va dire que tu as eu peur.')},
+  reset:()=>openSheet(()=>`<h1>Tout remettre à zéro ?</h1><p class="mu">Équipes, joueurs, combats et reps reviennent à la démo de départ.</p><div class="sticky row"><button class="btn" style="flex:1" data-act="resetok">Oui, tout effacer</button><button class="btn g" data-act="close">Non</button></div>`),
+  resetok:()=>{S=seed();save();write();closeSheet();ui.tab='arena';render();toast('Démo réinitialisée')},
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+  const f=act[el.dataset.act];if(!f)return;
+  if(el.tagName==='BUTTON'&&el.type!=='submit')e.preventDefault();
+  e.stopPropagation();f(el.dataset,el,e);
+});
+document.addEventListener('pointerdown',e=>{const k=e.target.closest('.pk');if(k){k.classList.add('down');const up=()=>{k.classList.remove('down');removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointerup',up);addEventListener('pointercancel',up)}},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#flash').classList.contains('on'))$('#flash').classList.remove('on');else if(ui.sheet)closeSheet()}
+  if(e.key==='Enter'&&e.target.matches('article[data-act]'))e.target.click();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='cvtxt'&&ui.cv){ui.cv.txt=e.target.value;const t=e.target.value.trim(),pv=$('#cvpv');if(pv)pv.textContent=(t?`« ${t} » `:'')+'Réponds avant le départ, tout le monde voit qui se défile.';document.querySelectorAll('[data-act=cvmsg]').forEach(b=>b.setAttribute('aria-pressed',CV_CALL[+b.dataset.i]===e.target.value))}
+  if(e.target.id==='nfname'){ui.nf.name=e.target.value;ui.nf.auto=false}
+  if(e.target.dataset.goal){const k=e.target.dataset.goal,v=parseInt(e.target.value,10);if(v>0)ui.nf.goals[k]=v}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const fm=e.target,k=fm.dataset.form;
+  if(k==='join'){
+    const code=$('#joincode').value.toUpperCase().replace(/[^A-Z0-9]/g,''),t=S.teams.find(x=>x.code.replace('-','')===code);
+    if(!t){toast('Code inconnu. Vérifie avec ton pote, ex. TTN-1907');return}
+    const p=meP(),old=p.teamId;if(old===t.id){toast(`Tu es déjà chez ${t.name}`);return}
+    p.teamId=t.id;save();render();toast(`Bienvenue chez ${t.name}`,()=>{p.teamId=old;save();render()});
+  }
+  if(k==='newplayer'){
+    const n=$('#npname').value.trim();if(n.length<2){toast('Deux lettres minimum');return}
+    const p={id:uid(),name:n,teamId:$('#npteam').value||null};S.players.push(p);save();drawSheet();render();toast(`${n} entre dans l’arène`);
+  }
+  if(k==='team'){
+    const n=$('#tmname').value.trim();if(n.length<2){toast('Nom d’équipe : deux lettres minimum');return}
+    const id=fm.dataset.id,c=ui.te;
+    if(id){Object.assign(team(id),{name:n,color:c.color,emb:c.emb});toast('Équipe modifiée')}
+    else{const t={id:uid(),name:n,color:c.color,emb:c.emb,code:genCode(n)};S.teams.push(t);if(c.join)meP().teamId=t.id;if(c.race){const f=S.fights.find(x=>x.id===c.race);if(f&&!f.teams.includes(t.id)){f.teams.push(t.id);f.acc.push(t.id)}}toast(`${n} est née. Code : ${t.code}`);if(c.join&&!c.race)ui.tab='teams'}
+    save();closeSheet();render();
+  }
+  if(k==='rename'){const n=$('#rnname').value.trim();if(n.length<2)return;player(fm.dataset.id).name=n;save();drawSheet();render();toast('Renommé')}
+  if(k==='taunt'){
+    const my=meP(),txt=($('#ttcustom').value.trim()||ui.tt.text).slice(0,120);if(!ui.tt.to)return;
+    S.feed.push({id:uid(),at:Date.now(),from:my.id,to:ui.tt.to,text:txt});save();pushTo(members(ui.tt.to).map(x=>x.id),`${my.name} · ${tname(my.teamId)}`,txt,'provoc');closeSheet();render();toast(`Provocation envoyée à ${tname(ui.tt.to)}`);
+  }
+});
+setInterval(()=>{
+  document.querySelectorAll('[data-end]').forEach(el=>{el.textContent=left(+el.dataset.end-Date.now())});
+  if(S){checkEnds();cvTick()}
+},1000);
+
+function start(d){
+  if(d&&d.v===1&&Array.isArray(d.teams))S=d;
+  else{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===1)S=x}catch(e){}}
+  if(!S){S=seed();write()}
+  const h=location.hash.slice(1);if(['arena','fights','teams','log'].includes(h))ui.tab=h;
+  let inv=null;try{inv=new URLSearchParams(location.search).get('equipe')}catch(e){}
+  if(inv)ui.tab='teams';
+  render();
+  if(inv){const el=$('#joincode');if(el){el.value=inv.slice(0,12);el.scrollIntoView({block:'center'})}}
+  if(!S.seen)openSheet(shRules);
+  botLoop(true);audLoad();
+}
+const boot=()=>{if((window.ARENA_MOCK||(CFG.url&&CFG.key&&window.supabase)))startReal();else start({})};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+}
+</script>
+</body>
+</html>
