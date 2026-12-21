@@ -1441,7 +1441,7 @@ async function clockSync(){if(!REAL)return;let best=1e9;for(let i=0;i<3;i++){try
 const syNow=()=>SY.sid?(sNow()-SY.at)/1000:SY.audio?(SY.started?SY.audio.currentTime:(Date.now()-SY.at)/1000):(performance.now()-SY.t0)/1000;
 // branche la musique ; appelée aussi si elle finit de se charger pendant l'attente
 function syAttach(){const id=SY.id;const a=new Audio();a.src=URL.createObjectURL(AUD[id]);a.preload='auto';SY.audio=a;SY.url=a.src;
-    a.addEventListener('ended',()=>{if(SY&&SY.run)SY.cal?calDone():finishChal(true)});
+    a.addEventListener('ended',()=>{if(!SY||!SY.run||SY.audio!==a)return;if(SY.cal)calDone();else if(!SY.sid||syNow()>=SY.end-2)finishChal(true)}); // à plusieurs, seule l'heure commune dit si c'est fini
     if(SY.at&&SY.at-sNow()>1500){a.muted=true;const pr=a.play();const un=()=>{if(SY&&SY.audio===a&&!SY.started){a.pause();a.currentTime=0}a.muted=false};pr&&pr.then?pr.then(un,un):un()}
     else{SY.started=true;if(SY.at&&sNow()>SY.at)a.currentTime=(sNow()-SY.at)/1000;
       const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}})}
@@ -1503,7 +1503,7 @@ function syTick(){
   // compte à rebours jusqu'à la première descente
   const fd=cu.find(x=>x.k==='down'),lf=fd?fd.t-t:0;
   syTaunt(lf>0);
-  if(lf>0){const bp=CH[SY.id].bip&&SY.audio?CH[SY.id].bip-t:0,n=bp>0?Math.min(5,Math.ceil(bp)):Math.ceil(lf/(SY.audio&&CH[SY.id].pas||1)),pk=(bp>0?'b':'d')+n;if(SY.pr!==pk&&!SY.blocked){SY.pr=pk;$('#sytm').textContent=n;$('#syk').textContent=bp>0?'Attention, la musique part dans':CH[SY.id].bip&&SY.audio?'Première descente dans':'Attention, ça commence dans';$('#syof').textContent=bp<=0&&n<=3?'Prépare-toi à descendre':'Mets-toi en position';if(n<=3)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
+  if(lf>0){const bp=CH[SY.id].bip&&SY.audio?CH[SY.id].bip-t:0,n=bp>0?Math.min(5,Math.ceil(bp)):Math.ceil(lf/(SY.audio&&CH[SY.id].pas||1)),pk=(bp>0?'b':'d')+n;if(SY.pr!==pk&&(!SY.blocked||SY.sid)){SY.pr=pk;$('#sytm').textContent=n;if(!SY.blocked)$('#syk').textContent=bp>0?'Attention, la musique part dans':CH[SY.id].bip&&SY.audio?'Première descente dans':'Attention, ça commence dans';$('#syof').textContent=bp<=0&&n<=3?'Prépare-toi à descendre':'Mets-toi en position';if(n<=3)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
   else{
     // pendant l'effort : BAS / HAUT en grand, chrono et temps à tenir en petit
     const ev=cu[i],nx=cu[i+1],dn=ev&&ev.k==='down',hold=nx&&nx.t-ev.t>3?Math.ceil(nx.t-t):0,tx=[i,hold,Math.floor(t)].join();
@@ -1615,10 +1615,17 @@ function cvNews(){
     bmQ.push({n:player(id)?.name||'?',s:`Lâché à ${x.reps} sur ${x.tot}. ${st.length===1&&st[0]===S.me?'Il ne reste que toi.':st.length?`Encore ${st.length} en lice.`:''}`});if(!bmT)boomNext()});
   syRank();
 }
+// une app restée ouverte se recharge toute seule quand une nouvelle version est en ligne (jamais pendant un défi ou une saisie)
+async function majAuto(){
+  const libre=()=>document.visibilityState==='visible'&&!SY&&!$('#sheet').classList.contains('on')&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')&&!(S?.sess||[]).some(x=>!x.done&&Math.abs(x.at-sNow())<15e3);
+  if(majAuto.on||!libre())return;majAuto.on=1;
+  try{const h=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),lm=Date.parse(h.headers.get('last-modified')||''),me=Date.parse(document.lastModified);
+    if(h.ok&&lm&&me&&lm-me>2000&&sessionStorage.getItem('maj')!==String(lm)&&libre()){sessionStorage.setItem('maj',lm);await fetch(location.pathname,{cache:'reload'});if(syncT)await flush();if(libre())location.reload()}
+  }catch(e){}majAuto.on=0}
 // convocation reçue : on entre directement dans le défi, départ à la même seconde pour tous
 function cvAuto(){
   if(!REAL||SY||document.visibilityState!=='visible'||!myTeam())return;
-  const ok=x=>{const l=x.at-sNow();return !x.cancel&&!x.done&&!x.seen&&l>1500&&l<=125e3&&x.rsvp[S.me]?.v!=='out'&&chCues(x.ch)};
+  const ok=x=>{const l=x.at-sNow();return !x.cancel&&!x.done&&!x.seen&&!x.res[S.me]&&l>-5500&&l<=125e3&&x.rsvp[S.me]?.v!=='out'&&chCues(x.ch)};
   let s=cvCur();if(!s||!ok(s)){const o=(S.sess||[]).find(x=>ok(x)&&(x.teams||[]).some(t=>inTeam(S.me,t)));if(!o)return;if(!o.teams.includes(S.cur))useTeam(o.teams.find(t=>inTeam(S.me,t)));s=cvGet(o.id);if(!s)return}
   if(!s.rsvp[S.me]){s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud pour ${CH[s.ch].short}`,'« Chaud. » En position, prêt à partir.','convoc')}
   closeSheet();startChal(s.ch,false,s,!navigator.userActivation?.isActive);
@@ -1919,6 +1926,7 @@ async function enter(){
   await afterTeam();
   audLoad().then(musicSync);
   if('serviceWorker' in navigator&&!window.ARENA_MOCK)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  setTimeout(majAuto,4000);setInterval(majAuto,6e4);document.addEventListener('visibilitychange',majAuto);
   setInterval(()=>{if(document.visibilityState==='visible'&&!syncT&&!(SY&&SY.run))resync()},60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!(SY&&SY.run))resync()});
 }
