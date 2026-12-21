@@ -602,10 +602,14 @@ function seed(){
 /* ---------- accès ---------- */
 const team=id=>S.teams.find(t=>t.id===id);
 const player=id=>S.players.find(p=>p.id===id);
-const meP=()=>player(S.me)||S.players[0];
+const meP=()=>player(S.me)||(REAL?{id:S.me,name:DB.me()?.name||'Joueur',teamId:S.cur}:S.players[0]);
 const myTeam=()=>team(meP()?.teamId);
-const members=tid=>S.players.filter(p=>p.teamId===tid);
-const tname=id=>team(id)?.name||'Équipe disparue';
+const inTeam=(pid,tid)=>REAL?S.mem.some(m=>m.tid===tid&&m.pid===pid):player(pid)?.teamId===tid;
+const members=tid=>S.players.filter(p=>inTeam(p.id,tid));
+const people=tids=>S.players.filter(p=>tids.some(t=>inTeam(p.id,t)));
+const myTeams=()=>REAL?S.teams.filter(t=>inTeam(S.me,t.id)):[myTeam()].filter(Boolean);
+const circle=()=>{const t=myTeam();return t?[...new Set([t.id,...S.fights.filter(f=>f.start&&!f.cancel&&f.teams.includes(t.id)).flatMap(f=>f.teams)])]:[]};
+const tname=id=>team(id)?.name||(REAL?'Ancienne équipe':'Équipe disparue');
 let ver=0,wt=null;
 function write(){clearTimeout(wt);wt=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){ver++;CACHE.clear();if(REAL){clearTimeout(syncT);syncT=setTimeout(flush,250);return}clearTimeout(wt);wt=setTimeout(write,400)}
@@ -807,8 +811,8 @@ function vArena(){
   return h;
 }
 function feedList(n){
-  const grp=[];[...S.entries].sort((a,b)=>b.at-a.at).slice(0,80).forEach(e=>{const l=grp[grp.length-1];if(l&&l.pid===e.pid&&l.ex===e.ex&&l.team===e.team&&l.first-e.at<30*6e4){l.qty+=e.qty;l.first=e.at}else grp.push({...e,first:e.at,k:'e'})});
-  const items=[...S.feed.map(x=>({...x,k:'t'})),...grp].sort((a,b)=>b.at-a.at).slice(0,n);
+  const cl=REAL?circle():null;const grp=[];S.entries.filter(e=>!cl||cl.includes(e.team)).sort((a,b)=>b.at-a.at).slice(0,80).forEach(e=>{const l=grp[grp.length-1];if(l&&l.pid===e.pid&&l.ex===e.ex&&l.team===e.team&&l.first-e.at<30*6e4){l.qty+=e.qty;l.first=e.at}else grp.push({...e,first:e.at,k:'e'})});
+  const my=myTeam()?.id,items=[...S.feed.filter(x=>!REAL||x.to===my||x.team===my).map(x=>({...x,k:'t'})),...grp].sort((a,b)=>b.at-a.at).slice(0,n);
   if(!items.length) return '<p class="mu">Silence dans le vestiaire. Pour l’instant.</p>';
   return `<ul class="feed">${items.map(x=>{const p=player(x.k==='t'?x.from:x.pid);
     if(x.k==='t') return `<li class="tt">${av(p)}<p><q>« ${esc(x.text)} »</q><small>${esc(p?.name||'?')} → ${esc(tname(x.to))}</small></p><time>${ago(x.at)}</time></li>`;
@@ -823,7 +827,7 @@ function fCard(f){
   if(st==='pending'){
     const wait=f.teams.filter(id=>!f.acc.includes(id));
     if(my&&wait.includes(my)){line=`<b class="hot">On vous défie !</b> ${MODES[f.mode].n} · ${durTxt(f.dur)}. Le chrono démarre quand tout le monde accepte.`;btns=`<button class="btn" data-act="accept" data-id="${f.id}">Accepter le combat</button><button class="btn g" data-act="decline" data-id="${f.id}">Refuser</button>`}
-    else{line=`En attente de <b>${wait.map(id=>esc(tname(id))).join(', ')}</b>. ${MODES[f.mode].n} · ${durTxt(f.dur)}.`;if(f.by===my)btns=`<button class="btn g" data-act="cancel" data-id="${f.id}">Annuler le défi</button>`}
+    else{line=`${wait.length?`En attente de <b>${wait.map(id=>esc(tname(id))).join(', ')}</b>`:'Envoie le lien du défi à l’autre équipe'}. ${MODES[f.mode].n} · ${durTxt(f.dur)}.`;if(f.by===my)btns=`<button class="btn g" data-act="cancel" data-id="${f.id}">Annuler le défi</button>`}
   }else if(st==='live'){
     const r=calc(f),pos=r.rows.findIndex(x=>x.id===my)+1;
     line=`${isFinite(r.end)?`Fin dans <b data-end="${r.end}">${left(r.end-Date.now())}</b> · `:''}${esc(tname(r.rows[0].id))} en tête${pos?` · vous êtes ${pos}<sup>${pos===1?'er':'e'}</sup>`:''}`;
@@ -843,6 +847,7 @@ function vFights(){
     <p class="mu" style="margin-top:6px">Une équipe contre une, ou une mêlée à 3, 4, 6 équipes. Tout le monde au même classement.</p>`;
   const sec=(t,a,e)=>`<h2>${t}</h2>${a.length?a.map(fCard).join(''):`<p class="mu">${e}</p>`}`;
   if(g.in.length) h+=sec('À accepter',g.in,'');
+  if(REAL) h+=`<h2>On t’a envoyé un défi ?</h2><form class="join" data-form="defi"><input type="text" id="dfcode" placeholder="Code du défi, ex. DEF-7KX2QP" autocomplete="off" autocapitalize="characters" aria-label="Code du défi"><button class="btn" type="submit">Voir</button></form>`;
   h+=sec('En cours',g.live,'Aucun combat en cours. Lance-en un.');
   h+=sec('En attente de réponse',g.wait,'Aucun défi envoyé en attente.');
   h+=sec('Terminés',g.done,'Rien encore. L’histoire commence ce soir.');
@@ -854,7 +859,23 @@ const APP_URL=location.protocol.startsWith('http')?location.origin:'https://aren
 const WA_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A9.7 9.7 0 0 0 3.7 16.9L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2Zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>';
 function invText(){const t=myTeam(),f=mainFight();return `${meP().name} te recrute chez ${t.name} sur ARENA.${f?` On est en plein combat : ${f.name}.`:''} Pompes, tractions, corde : chaque série compte.\n\nTouche le lien, connecte-toi, t’es dans l’équipe :\n${APP_URL}/?equipe=${encodeURIComponent(t.code)}\n\nCode d’équipe : ${t.code}`}
 const waLink=()=>'https://wa.me/?text='+encodeURIComponent(invText());
+// vraie app : on ne voit que ses équipes
+function vMyTeams(){
+  const t=myTeam(),ms=members(t.id),all=myTeams();
+  return `${all.length>1?`<label class="f" style="margin-top:0">Tu joues pour</label><div class="chips" style="margin-bottom:16px">${teamChips('usteam',t.id)}</div>`:''}
+    <section class="myt" style="--c:${esc(t.color)}"><div class="hd">${badge(t,'l')}<h1>${esc(t.name)}</h1><button class="btn" data-act="editteam" data-id="${t.id}">Modifier</button></div>
+      <div class="mem">${ms.map(p=>`<button data-act="player" data-id="${p.id}">${av(p)}${esc(p.name)}${p.id===S.me?' (toi)':''}</button>`).join('')}</div>
+      <div class="inv"><p class="mu">Code d’invitation de l’équipe</p><p class="code">${esc(t.code)}</p>
+        <ol class="steps"><li><span>1</span>Envoie l’invitation sur WhatsApp, au groupe ou à un pote.</li><li><span>2</span>Il touche le lien : l’app s’ouvre avec le code déjà rempli.</li><li><span>3</span>Il se connecte avec son adresse mail et il est dans l’équipe.</li></ol>
+        <div class="row"><a class="btn wa" href="${waLink()}" target="_blank" rel="noopener">${WA_IC}Envoyer sur WhatsApp</a></div>
+        <div class="row" style="margin-top:8px"><button class="btn g" data-act="share">Autre appli</button><button class="btn g" data-act="copycode">Copier le code</button></div></div></section>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="lnk" data-act="askleave" data-id="${t.id}">Quitter ${esc(t.name)}</button></div>
+    <h2>Rejoindre une autre équipe</h2><form class="join" data-form="join"><input type="text" id="joincode" placeholder="Code reçu, ex. TTN-1907" autocomplete="off" autocapitalize="characters" aria-label="Code d’invitation"><button class="btn" type="submit">Rejoindre</button></form>
+    <h2>Créer une autre équipe</h2><p class="mu" style="margin-bottom:12px">Tu peux être dans plusieurs équipes. Tes séries comptent pour celle que tu as choisie.</p><button class="btn w" data-act="newteam">Créer une équipe</button>`;
+}
+const teamChips=(a,cur)=>myTeams().map(x=>`<button class="chip" data-act="${a}" data-id="${x.id}" aria-pressed="${x.id===cur}">${badge(x)}${esc(x.name)}</button>`).join('');
 function vTeams(){
+  if(REAL)return vMyTeams();
   const t=myTeam();let h='';
   if(t){
     const ms=members(t.id);
@@ -905,13 +926,15 @@ function vLog(){
   return h;
 }
 function playersBoard(){
-  const tot={};S.entries.forEach(e=>tot[e.pid]=(tot[e.pid]||0)+e.qty*PTS[e.ex]);
-  const rows=S.players.map(p=>({p,v:tot[p.id]||0})).sort((a,b)=>b.v-a.v),m=Math.max(1,rows[0]?.v||1);
+  const cl=REAL?circle():null,tot={};S.entries.forEach(e=>{if(!cl||cl.includes(e.team))tot[e.pid]=(tot[e.pid]||0)+e.qty*PTS[e.ex]});
+  const rows=(cl?people(cl):S.players).map(p=>({p,v:tot[p.id]||0})).sort((a,b)=>b.v-a.v),m=Math.max(1,rows[0]?.v||1);
   return `<ol class="lb">${rows.map((r,i)=>`<li style="--c:${esc(team(r.p.teamId)?.color||'#666')}"><span class="n">${i+1}</span>${av(r.p)}<div><b>${esc(r.p.name)}</b>${r.p.id===S.me?' <span class="mu">(toi)</span>':''} <span class="mu">· ${esc(team(r.p.teamId)?.name||'sans équipe')}</span><div class="b" style="width:${r.v/m*100}%"></div></div><strong>${fmt(r.v)}</strong></li>`).join('')}</ol>`;
 }
 
 /* ---------- rendu ---------- */
 function render(){
+  if(REAL&&!myTeam()){hubScreen();return}
+  document.body.classList.remove('gating');
   const v={arena:vArena,fights:vFights,teams:vTeams,log:vLog}[ui.tab]||vArena,app=$('#app');
   const ob={},on={};app.querySelectorAll('[data-mv]').forEach(e=>ob[e.dataset.k]=e.style[e.dataset.mv]);app.querySelectorAll('.sc[data-n]').forEach(e=>on[e.dataset.k]=+e.dataset.n);
   const oy={};app.querySelectorAll('[data-pt]').forEach(e=>{const b=e.getBoundingClientRect();oy[e.dataset.pt]={x:b.left+b.width/2,y:b.bottom,w:b.width,rk:+e.dataset.rk}});
@@ -998,17 +1021,17 @@ function shAdd(){
 function shNewFight(){
   const n=ui.nf,my=myTeam();
   if(!my) return `<h1>Il te faut une équipe</h1><p class="mu">Crée ou rejoins une équipe pour lancer un combat.</p><div class="sticky"><button class="btn w" data-act="newteam">Créer une équipe</button></div>`;
-  const others=S.teams.filter(t=>t.id!==my.id),sel=others.filter(t=>n.opp.includes(t.id)),cnt=sel.length+1;
+  const others=S.teams.filter(t=>t.id!==my.id),sel=others.filter(t=>n.opp.includes(t.id)),cnt=sel.length+1+(n.link?1:0),go=sel.length||n.link;
   return `<h1>Nouveau combat</h1><p class="mu">${esc(my.name)} contre qui ? Choisis une ou plusieurs équipes.</p>
-  <label class="f">Adversaires</label><div class="chips">${others.map(t=>`<button class="chip" data-act="nfopp" data-id="${t.id}" aria-pressed="${n.opp.includes(t.id)}">${badge(t)}${esc(t.name)}</button>`).join('')}${others.length>1?`<button class="chip" data-act="nfall">${sel.length===others.length?'Aucune':'Toutes'}</button>`:''}</div>
-  ${others.length?'':'<p class="mu" style="margin-top:8px">Aucune autre équipe pour l’instant. Ajoute-en une dans l’onglet Équipes.</p>'}
+  <label class="f">Adversaires</label><div class="chips">${REAL?`<button class="chip" data-act="nflink" aria-pressed="${n.link}">Une équipe à inviter par lien</button>`:''}${others.map(t=>`<button class="chip" data-act="nfopp" data-id="${t.id}" aria-pressed="${n.opp.includes(t.id)}">${badge(t)}${esc(t.name)}</button>`).join('')}${others.length>1?`<button class="chip" data-act="nfall">${sel.length===others.length?'Aucune':'Toutes'}</button>`:''}</div>
+  ${REAL?'<p class="mu" style="margin-top:8px">Les équipes sont privées : pour en défier une nouvelle, tu lui envoies un lien. Celles que tu as déjà affrontées restent ici.</p>':others.length?'':'<p class="mu" style="margin-top:8px">Aucune autre équipe pour l’instant. Ajoute-en une dans l’onglet Équipes.</p>'}
   <label class="f">Règle de victoire</label><div class="opt">${Object.entries(MODES).map(([k,m])=>`<button data-act="nfmode" data-k="${k}" aria-pressed="${n.mode===k}"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}</div>
   ${n.mode==='goal'?`<label class="f">Objectif par équipe</label><div class="step3">${['p','t','c'].map(k=>`<div><input type="number" id="g${k}" inputmode="numeric" min="${EX[k].s}" step="${EX[k].s}" value="${n.goals[k]}" data-goal="${k}" aria-label="${EX[k].n}"><small class="mu">${EX[k].many}</small></div>`).join('')}</div>`:''}
   ${n.mode==='race'?`<label class="f">Ligne d’arrivée</label><div class="chips">${GOALS.map(g=>`<button class="chip" data-act="nfgoal" data-g="${g}" aria-pressed="${n.goal===g}">${fmt(g)} pts</button>`).join('')}</div>`:''}
   <label class="f">${n.mode==='race'?'Limite de temps':'Durée'}</label><div class="chips">${(n.mode==='race'?[[0,'Sans limite'],...DURS]:DURS).map(([ms,l])=>`<button class="chip" data-act="nfdur" data-ms="${ms}" aria-pressed="${n.dur===ms}">${l}</button>`).join('')}</div>
   <label class="f" for="nfname">Nom du combat</label><div class="join"><input type="text" id="nfname" maxlength="40" value="${esc(n.name)}" autocomplete="off"><button class="btn g" data-act="nfdice" aria-label="Autre nom au hasard">Au hasard</button></div>
-  <p class="recap"><b>${cnt} équipes</b> · ${n.mode==='race'?`Course à ${fmt(n.goal)} pts`:MODES[n.mode].n} · ${durTxt(n.dur)}. ${sel.length?`Le défi part chez ${sel.map(t=>esc(t.name)).join(', ')}. Le chrono démarre quand ${sel.length>1?'toutes ont':'elle a'} accepté.`:'Choisis au moins un adversaire.'}</p>
-  <div class="sticky"><button class="btn w" data-act="nfsend" ${sel.length?'':'disabled'}>Envoyer le défi</button></div>`;
+  <p class="recap"><b>${cnt} équipes</b> · ${n.mode==='race'?`Course à ${fmt(n.goal)} pts`:MODES[n.mode].n} · ${durTxt(n.dur)}. ${go?`${sel.length?`Le défi part chez ${sel.map(t=>esc(t.name)).join(', ')}.`:''}${n.link?' Tu auras un lien à envoyer aux adversaires.':''} Le chrono démarre quand ${cnt>2?'toutes ont':'elle a'} accepté.`:'Choisis au moins un adversaire.'}</p>
+  <div class="sticky"><button class="btn w" data-act="nfsend" ${go?'':'disabled'}>${n.link?'Créer le défi':'Envoyer le défi'}</button></div>`;
 }
 function shFight(id){
   const f=S.fights.find(x=>x.id===id);if(!f)return '<h1>Combat introuvable</h1>';
@@ -1017,7 +1040,7 @@ function shFight(id){
   if(st==='pending'){
     h+=`<ul class="rules">${f.teams.map(tid=>`<li>${badge(team(tid))}<span style="flex:1"><b style="font:700 20px var(--cd);color:var(--ink);width:auto">${esc(tname(tid))}</b><br><span class="mu">${f.acc.includes(tid)?'Prête à se battre':'N’a pas encore répondu'}</span></span></li>`).join('')}</ul>`;
     if(my&&f.teams.includes(my)&&!f.acc.includes(my)) h+=`<div class="sticky row"><button class="btn" style="flex:1" data-act="accept" data-id="${f.id}">Accepter le combat</button><button class="btn g" data-act="decline" data-id="${f.id}">Refuser</button></div>`;
-    else h+=`<p class="recap">Démo : pour accepter à leur place, touche ton nom en haut et choisis un joueur d’une équipe en attente.</p>${f.by===my?`<div class="sticky"><button class="btn g w" data-act="cancel" data-id="${f.id}">Annuler le défi</button></div>`:''}`;
+    else h+=`${REAL?dfInvite(f):'<p class="recap">Démo : pour accepter à leur place, touche ton nom en haut et choisis un joueur d’une équipe en attente.</p>'}${f.by===my?`<div class="sticky"><button class="btn g w" data-act="cancel" data-id="${f.id}">Annuler le défi</button></div>`:''}`;
     return h;
   }
   if(st==='cancel'||st==='declined') return h+`<p class="recap">${st==='cancel'?'Ce défi a été annulé.':'Ce défi a été refusé.'}</p>`;
@@ -1031,8 +1054,26 @@ function shFight(id){
   h+=`<div class="sticky row">${st==='live'&&mainFight()?.id!==f.id&&f.teams.includes(my)?`<button class="btn" style="flex:1" data-act="follow" data-id="${f.id}">Mettre dans l’arène</button>`:''}${st==='live'?`<button class="btn${mainFight()?.id!==f.id?' g':''}" style="flex:1" data-act="taunt" data-id="${f.id}">Provoquer</button>`:''}${st==='done'&&f.teams.includes(my)?`<button class="btn" style="flex:1" data-act="rematch" data-id="${f.id}">Revanche</button>`:''}${st==='live'&&f.by===my?`<button class="btn g" data-act="cancel" data-id="${f.id}">Annuler</button>`:''}</div>`;
   return h;
 }
+// défi par lien : l'autre équipe entre sans qu'on ait à lister qui que ce soit
+const dfText=f=>`${tname(myTeam()?.id)} défie ton équipe sur ARENA : ${f.name}. Pompes, tractions, corde.\n\nTouche le lien et choisis ton équipe :\n${APP_URL}/?defi=${encodeURIComponent(f.code)}\n\nCode du défi : ${f.code}`;
+function dfInvite(f){return f.code?`<label class="f">Inviter une équipe adverse</label><div class="card"><p class="code">${esc(f.code)}</p><p class="mu">Envoie ce lien à un joueur de l’autre équipe. Il ne fait entrer que son équipe dans le combat, pas dans la tienne.</p><div class="row" style="margin-top:12px"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(dfText(f))}" target="_blank" rel="noopener">${WA_IC}WhatsApp</a><button class="btn g" data-act="copydefi" data-id="${f.id}">Copier</button></div></div>`:''}
+function shDefi(){
+  const d=ui.df,t=myTeams();
+  return `<span class="tag">Défi reçu</span><h1 style="margin-top:10px">${esc(d.name||'Combat')}</h1><p class="mu">Lancé par <b>${esc(d.by||'?')}</b> · ${MODES[d.mode]?.n||''} · ${durTxt(d.dur)}.</p>
+  <label class="f">Avec quelle équipe ?</label><div class="chips">${teamChips('dfteam',d.tid)}</div>
+  <div class="sticky row"><button class="btn" style="flex:1" data-act="dfgo">Accepter le combat</button><button class="btn g" data-act="close">Plus tard</button></div>`;
+}
+function shLeave(id){
+  const t=team(id);if(!t)return '';const alone=members(id).length<2;
+  return `<h1>Quitter ${esc(t.name)} ?</h1><p class="mu">Tu ne verras plus cette équipe ni ses combats. Les points déjà marqués lui restent.${alone?` Tu es le dernier dedans : garde le code <b>${esc(t.code)}</b> si tu veux revenir un jour.`:' Pour revenir, il te faudra son code.'}</p>
+  <div class="sticky row"><button class="btn" style="flex:1" data-act="leave" data-id="${id}">Quitter l’équipe</button><button class="btn g" data-act="close">Rester</button></div>`;
+}
 function shJoin(fid){
   const f=S.fights.find(x=>x.id===fid);if(!f)return '';
+  if(REAL){const my=myTeam(),mine=myTeams().filter(t=>!f.teams.includes(t.id));
+    return `<h1>Ajouter dans la course</h1><p class="mu">Une équipe qui arrive en cours de route part de zéro. Un pote qui rejoint ton équipe pousse ton bonhomme dès son premier bloc.</p>${dfInvite(f)}
+    ${mine.length?`<label class="f">Faire entrer une autre de tes équipes</label><div class="opt">${mine.map(t=>`<button data-act="enter" data-f="${f.id}" data-id="${t.id}"><b class="row">${badge(t)}${esc(t.name)}</b><span>${members(t.id).map(p=>esc(p.name)).join(', ')}</span></button>`).join('')}</div>`:''}
+    <label class="f">Recruter chez ${esc(my.name)}</label><div class="card"><p class="code">${esc(my.code)}</p><p class="mu">Envoie-lui le lien sur WhatsApp : le code est déjà dedans.</p><div class="row" style="margin-top:12px"><a class="btn wa" href="${waLink()}" target="_blank" rel="noopener">${WA_IC}WhatsApp</a></div></div>`}
   const out=S.teams.filter(t=>!f.teams.includes(t.id)),my=myTeam();
   return `<h1>Ajouter dans la course</h1><p class="mu">Une équipe qui arrive en cours de route part de zéro. Un pote qui rejoint ton équipe pousse ton bonhomme dès son premier bloc.</p>
   <label class="f">Faire entrer une équipe</label>${out.length?`<div class="opt">${out.map(t=>`<button data-act="enter" data-f="${f.id}" data-id="${t.id}"><b class="row">${badge(t)}${esc(t.name)}</b><span>${members(t.id).map(p=>esc(p.name)).join(', ')||'Personne encore'}</span></button>`).join('')}</div>`:'<p class="mu">Toutes les équipes sont déjà sur la piste.</p>'}
@@ -1041,7 +1082,7 @@ function shJoin(fid){
 }
 function shTaunt(fid){
   const my=myTeam(),f=S.fights.find(x=>x.id===fid);
-  const targets=(f?f.teams:S.teams.map(t=>t.id)).filter(id=>id!==my?.id&&team(id));
+  let targets=(f?f.teams:REAL?circle():S.teams.map(t=>t.id)).filter(id=>id!==my?.id&&team(id));if(REAL&&!targets.length&&my)targets=[my.id];
   if(!ui.tt||!targets.includes(ui.tt.to)) ui.tt={to:targets[0],text:TAUNTS[0]};
   return `<h1>Provoquer</h1><p class="mu">Ça part dans le vestiaire, tout le monde le voit.</p>
   <label class="f">Cible</label><div class="chips">${targets.map(id=>`<button class="chip" data-act="ttto" data-id="${id}" aria-pressed="${ui.tt.to===id}">${badge(team(id))}${esc(tname(id))}</button>`).join('')}</div>
@@ -1057,7 +1098,7 @@ function shLane(fid,tid){
   const rowsP=ids.map(id=>({p:player(id),v:r.by[id]||0,id})).filter(x=>x.p).sort((a,b)=>b.v-a.v);
   return `<div class="lt" style="--c:${esc(t.color)}">${badge(t)}<div><h1>${esc(t.name)}</h1><p class="mu">${i+1}${i?'e':'er'} sur ${res.rows.length} · ${STAGES[st].n} · ${kgTxt(kg(p))}</p></div></div>
   <div class="kpi"><div><b>${fmt(r.pts)}</b><span>points</span></div><div><b>${fmt(r.p)}</b><span>pompes</span></div><div><b>${fmt(r.t)}</b><span>tractions</span></div><div><b>${fmt(r.c)}</b><span>cordes</span></div></div>
-  <h2>Dans l’équipe</h2><ol class="memb">${rowsP.map(x=>`<li style="--c:${esc(t.color)}">${av(x.p)}<span class="nm">${esc(x.p.name)}${x.id===S.me?'<em class="you">Toi</em>':''}${x.p.teamId!==tid?'<em class="you" style="background:var(--s2);color:var(--mu)">Parti</em>':''}<small>${last[x.id]?'Dernière série '+ago(last[x.id]):'Rien envoyé dans ce combat'}</small></span><b>${fmt(x.v)}<small>${r.pts?Math.round(x.v/r.pts*100):0} %</small></b><i class="mb" style="width:${r.pts?(x.v/r.pts*100).toFixed(1):0}%"></i></li>`).join('')||'<li class="mu">Personne pour l’instant.</li>'}</ol>
+  <h2>Dans l’équipe</h2><ol class="memb">${rowsP.map(x=>`<li style="--c:${esc(t.color)}">${av(x.p)}<span class="nm">${esc(x.p.name)}${x.id===S.me?'<em class="you">Toi</em>':''}${!inTeam(x.id,tid)?'<em class="you" style="background:var(--s2);color:var(--mu)">Parti</em>':''}<small>${last[x.id]?'Dernière série '+ago(last[x.id]):'Rien envoyé dans ce combat'}</small></span><b>${fmt(x.v)}<small>${r.pts?Math.round(x.v/r.pts*100):0} %</small></b><i class="mb" style="width:${r.pts?(x.v/r.pts*100).toFixed(1):0}%"></i></li>`).join('')||'<li class="mu">Personne pour l’instant.</li>'}</ol>
   <div class="sticky row">${tid===my?`<button class="btn" style="flex:1" data-act="tab" data-k="teams">Inviter un pote</button>`:`<button class="btn" style="flex:1" data-act="lanetaunt" data-f="${f.id}" data-id="${tid}">Provoquer ${esc(t.name)}</button>`}</div>`;
 }
 function shTeam(id){
@@ -1067,12 +1108,15 @@ function shTeam(id){
   <form data-form="team" data-id="${t?.id||''}"><label class="f" for="tmname">Nom de l’équipe</label><input type="text" id="tmname" maxlength="24" value="${esc(c.name)}" placeholder="Les Marteaux" autocomplete="off">
   <label class="f">Couleur</label><div class="chips">${COLORS.map(x=>`<button type="button" class="chip" data-act="tecol" data-c="${x}" aria-pressed="${c.color===x}" aria-label="Couleur ${x}"><span class="bdg" style="--c:${x}"></span></button>`).join('')}</div>
   <label class="f">Emblème</label><div class="chips">${Object.keys(EMB).map(k=>`<button type="button" class="chip" data-act="teemb" data-k="${k}" aria-pressed="${c.emb===k}">${badge({color:c.color,emb:k})}${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
-  ${t?'':`<div class="sw" style="margin-top:8px"><span>Je rejoins cette équipe</span><button type="button" class="chip" data-act="tejoin" aria-pressed="${c.join}">${c.join?'Oui':'Non'}</button></div>`}
+  ${t||REAL?'':`<div class="sw" style="margin-top:8px"><span>Je rejoins cette équipe</span><button type="button" class="chip" data-act="tejoin" aria-pressed="${c.join}">${c.join?'Oui':'Non'}</button></div>`}
   <div class="sticky row"><button class="btn" style="flex:1" type="submit">${t?'Enregistrer':'Créer l’équipe'}</button>${t?`<button type="button" class="btn g" data-act="newcode" data-id="${t.id}">Nouveau code</button>`:''}</div></form>
-  ${t?`<div class="sw" style="margin-top:18px"><span>${busy?'Supprimable une fois ses combats finis':'Supprimer l’équipe (les joueurs restent, sans équipe)'}</span><button class="chip" data-act="delteam" data-id="${t.id}" ${busy?'disabled':''}>Supprimer</button></div>`:''}`;
+  ${t&&!REAL?`<div class="sw" style="margin-top:18px"><span>${busy?'Supprimable une fois ses combats finis':'Supprimer l’équipe (les joueurs restent, sans équipe)'}</span><button class="chip" data-act="delteam" data-id="${t.id}" ${busy?'disabled':''}>Supprimer</button></div>`:''}`;
 }
 function shPlayer(id){
   const p=player(id);if(!p)return '';
+  if(REAL){const cl=circle(),es=S.entries.filter(e=>e.pid===id&&cl.includes(e.team)),sum=k=>es.filter(e=>e.ex===k).reduce((a,e)=>a+e.qty,0);
+    return `<h1>${esc(p.name)}</h1><p class="mu">${esc(cl.filter(t=>inTeam(id,t)).map(tname).join(', ')||'A quitté l’équipe')}</p>
+    <div class="kpi"><div class="big"><b>${fmt(es.reduce((a,e)=>a+e.qty*PTS[e.ex],0))}</b><span>points</span></div><div><b>${fmt(sum('p'))}</b><span>pompes</span></div><div><b>${fmt(sum('t'))}</b><span>tractions</span></div><div><b>${fmt(sum('c'))}</b><span>cordes</span></div></div>`}
   return `<h1>${esc(p.name)}</h1><p class="mu">${esc(team(p.teamId)?.name||'Sans équipe')}. Ses points déjà marqués restent à l’équipe pour laquelle il les a faits.</p>
   <label class="f">Changer d’équipe</label><div class="chips">${S.teams.map(t=>`<button class="chip" data-act="move" data-id="${p.id}" data-t="${t.id}" aria-pressed="${p.teamId===t.id}">${badge(t)}${esc(t.name)}</button>`).join('')}<button class="chip" data-act="move" data-id="${p.id}" data-t="" aria-pressed="${!p.teamId}">Sans équipe</button></div>
   <form data-form="rename" data-id="${p.id}"><label class="f" for="rnname">Renommer</label><div class="join"><input type="text" id="rnname" maxlength="20" value="${esc(p.name)}" autocomplete="off"><button class="btn g" type="submit">OK</button></div></form>
@@ -1343,8 +1387,8 @@ function botLoop(first){clearTimeout(botT);if(REAL||S.bots===false)return;botT=s
 /* ---------- défis en musique ---------- */
 const unpack=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push({t:a[i],k:a[i+1]?'down':'up'});return r};
 const CH={
-  s:{id:'s',n:'Bring Sally Up',short:'Sally',d:'30 pompes bloquées sur 3 min 30, au rythme de la chanson.',cues:[{t:0,k:'up'},...unpack([8.55,0,10.03,1,14.51,0,15.99,1,20.47,0,21.95,1,26.44,0,27.92,1,32.4,0,33.88,1,38.36,0,39.84,1,44.32,0,45.8,1,50.28,0,51.76,1,62.21,0,63.69,1,68.17,0,69.65,1,74.13,0,75.61,1,80.09,0,81.57,1,86.05,0,87.53,1,97.99,0,99.47,1,103.94,0,105.42,1,109.9,0,111.38,1,115.86,0,117.34,1,121.83,0,123.31,1,133.75,0,135.23,1,139.71,0,141.19,1,145.66,0,147.14,1,151.63,0,153.11,1,157.59,0,159.07,1,163.55,0,165.03,1,169.52,0,171,1,175.48,0,176.96,1,181.45,0,182.93,1,187.41,0,188.89,1,193.37,0,194.85,1,199.34,0,200.82,1,211,0])],bip:5.16,end:213.3},
-  v:{id:'v',n:'Quarantaine de pompes',short:'Quarantaine',d:'Le défi viral : 40 pompes en musique, sans t’arrêter.',cues:null,pas:6/7}};
+  s:{id:'s',n:'Bring Sally Up',short:'Sally',d:'30 pompes bloquées sur 3 min 30, au rythme de la chanson.',cues:[{t:0,k:'up'},...unpack([8.6,0,10.2,1,14.6,0,16.1,1,20.5,0,22,1,26.4,0,28,1,32.4,0,34,1,38.3,0,39.9,1,44.3,0,45.9,1,50.2,0,51.8,1,62.2,0,63.8,1,68.1,0,69.7,1,74.2,0,75.7,1,80.1,0,81.7,1,86.1,0,87.6,1,98,0,99.5,1,104,0,105.5,1,109.9,0,111.5,1,115.8,0,117.5,1,121.8,0,123.4,1,133.8,0,135.4,1,139.8,0,141.3,1,145.7,0,147.3,1,151.6,0,153.2,1,157.7,0,159.2,1,163.5,0,165.1,1,169.5,0,171.1,1,175.5,0,177,1,181.5,0,183,1,187.3,0,188.9,1,193.3,0,194.9,1,199.4,0,200.9,1,211,0])],end:213.3},
+  v:{id:'v',n:'Quarantaine de pompes',short:'Quarantaine',d:'Le défi viral : 40 pompes en musique, sans t’arrêter.',cues:null}};
 ui.chal='s';
 const chCues=id=>(S.cues&&S.cues[id])?unpack(S.cues[id]):CH[id].cues;
 const chEnd=(id,cu)=>CH[id].end||(cu[cu.length-1].t+2);
@@ -1364,7 +1408,7 @@ function shChal(){
       <div class="row" style="margin-top:10px;flex-wrap:wrap"><label class="btn g sm">${AUD[c.id]?'Changer la musique':'Charger la musique'}<input type="file" accept="audio/*,.mp3,.m4a" data-audio="${c.id}" hidden></label>
       ${AUD[c.id]?`<button class="btn g sm" data-act="chcal" data-id="${c.id}">${cu?'Recaler':'Caler les signaux'}</button>`:''}${S.cues&&S.cues[c.id]&&CH[c.id].cues?`<button class="lnk" data-act="chreset" data-id="${c.id}">Signaux d’origine</button>`:''}</div>
       ${cu?`<button class="btn" style="width:100%;margin-top:10px" data-act="chgo" data-id="${c.id}">Lancer ${c.short} en solo</button><button class="btn g" style="width:100%;margin-top:8px" data-act="cvnew" data-ch="${c.id}">Convoquer tout le monde</button>`:`<p class="mu" style="margin-top:8px">Charge la musique, puis cale les signaux une fois : tu écoutes et tu restes appuyé tant qu’il faut être en bas.</p>`}</div>`}).join('')}
-  <p class="demo">${REAL?'La musique chargée par un pote arrive toute seule chez les autres. Elle est rangée dans un espace privé : seuls les membres de l’arène y ont accès.':'La musique reste sur ce téléphone, elle n’est envoyée nulle part.'} Sans musique, l’app donne le rythme avec un battement et une voix.</p>`;
+  <p class="demo">${REAL?'La musique chargée par un pote arrive toute seule chez le reste de l’équipe. Elle est rangée dans un espace privé : seule ton équipe y a accès.':'La musique reste sur ce téléphone, elle n’est envoyée nulle part.'} Sans musique, l’app donne le rythme avec un battement et une voix.</p>`;
 }
 let SY=null;
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
@@ -1421,12 +1465,9 @@ function syTick(){
   }
   // compte à rebours jusqu'à la première descente
   const fd=cu.find(x=>x.k==='down'),lf=fd?fd.t-t:0;
-  if(lf>0){const bp=CH[SY.id].bip&&SY.audio?CH[SY.id].bip-t:0,n=bp>0?Math.min(5,Math.ceil(bp)):Math.ceil(lf/(SY.audio&&CH[SY.id].pas||1)),pk=(bp>0?'b':'d')+n;if(SY.pr!==pk&&!SY.blocked){SY.pr=pk;$('#sytm').textContent=n;$('#syk').textContent=bp>0?'Attention, la musique part dans':CH[SY.id].bip&&SY.audio?'Première descente dans':'Attention, ça commence dans';$('#syof').textContent=bp<=0&&n<=3?'Prépare-toi à descendre':'Mets-toi en position';if(n<=3)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
-  else{
-    // pendant l'effort : BAS / HAUT en grand, chrono et temps à tenir en petit
-    const ev=cu[i],nx=cu[i+1],dn=ev&&ev.k==='down',hold=nx&&nx.t-ev.t>3?Math.ceil(nx.t-t):0,tx=[i,hold,Math.floor(t)].join();
-    if(SY.pr!==tx){SY.pr=tx;$('#sytm').textContent=dn?'BAS':'HAUT';$('#syk').textContent=hold?(dn?'Tiens en bas : ':'Reste en haut : ')+hold+' s':CH[SY.id].n;$('#syof').textContent=mmss(t)+' sur '+mmss(SY.end)}
-  }
+  if(lf>0){const n=Math.ceil(lf);if(SY.pr!==n&&!SY.blocked){SY.pr=n;$('#sytm').textContent=n;$('#syk').textContent='Attention, ça commence dans';$('#syof').textContent=n<=3?'Prépare-toi à descendre':'Mets-toi en position';if(n<=3)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
+  else if(SY.pr){SY.pr=0;SY.sec=-1;$('#syk').textContent=CH[SY.id].n;$('#syof').textContent='sur '+mmss(SY.end)}
+  const sec=Math.floor(t);if(lf<=0&&sec!==SY.sec){SY.sec=sec;$('#sytm').textContent=mmss(t)}
   $('#syb').style.width=(Math.max(0,t)/SY.end*100).toFixed(2)+'%';
   SY.raf=requestAnimationFrame(syTick);
 }
@@ -1474,12 +1515,13 @@ const CV_CALL=['Qui a des couilles ?','Le dernier paie les croissants.','Ceux qu
 const CV_DROP=['{n} lâche à {r}. Faible.','{n} vient de s’effondrer à {r}.','{n} a posé le genou à {r}. On a tout vu.','{n} abandonne à {r}. Paix à ses pecs.','{n} : out à {r}. Il appelle sa mère.','{n} s’écrase à {r}. Tu tiens encore, toi.'];
 const CV_MIN=[1,2,5,15,30];
 const cvGet=id=>(S.sess||[]).find(s=>s.id===id);
-const cvCur=()=>(S.sess||[]).filter(s=>!s.cancel&&!s.seen).slice(-1)[0]||null;
+const cvCur=()=>(S.sess||[]).filter(s=>!s.cancel&&!s.seen&&(!REAL||(s.teams||[]).includes(S.cur))).slice(-1)[0]||null;
 const cvLen=s=>chEnd(s.ch,chCues(s.ch)||[{t:0}])*1000;
 const cvTot=s=>(chCues(s.ch)||[]).filter(x=>x.k==='down').length||30;
-function cvPeople(){const mf=mainFight();return S.players.filter(p=>p.teamId&&(!mf||mf.teams.includes(p.teamId)))}
+const cvTeams=()=>mainFight()?.teams||[myTeam()?.id].filter(Boolean);
+function cvPeople(s){if(REAL)return people(s?s.teams||[]:cvTeams());const mf=mainFight();return S.players.filter(p=>p.teamId&&(!mf||mf.teams.includes(p.teamId)))}
 function cvCreate(ch,min,msg,by){
-  const now=Date.now(),at=now+min*6e4,s={id:uid(),ch,by,at,created:now,msg,rsvp:{},q:[],plan:{},res:{},rem:{},done:false,seen:false};
+  const now=Date.now(),at=now+min*6e4,s={id:uid(),ch,by,at,created:now,msg,rsvp:{},q:[],plan:{},res:{},rem:{},done:false,seen:false};if(REAL)s.teams=cvTeams();
   s.rsvp[by]={v:'in',at:now,txt:msg};
   const win=Math.min(min*6e4*.6,40000);
   if(!REAL)cvPeople().forEach(p=>{if(p.id===by||p.id===S.me)return;const v=Math.random()<.68?'in':'out';
@@ -1535,7 +1577,7 @@ function cvTick(){
   const card=document.querySelector('section.cv');if(card)card.classList.toggle('hot',st==='wait'&&left<=15e3);
 }
 function cvChips(s){
-  return `<div class="cvp">${cvPeople().map(p=>{const r=s.rsvp[p.id],x=s.res[p.id],me=p.id===S.me,n=me?'Toi':esc(p.name);
+  return `<div class="cvp">${cvPeople(s).map(p=>{const r=s.rsvp[p.id],x=s.res[p.id],me=p.id===S.me,n=me?'Toi':esc(p.name);
     if(s.done&&x)return `<span class="${x.full?'in':'dn'}">${x.full?'✓':'✗'} ${n}${x.full?'':` ${x.reps}`}</span>`;
     return `<span class="${r?r.v:''}">${r?r.v==='in'?'✓ ':'':'… '}${n}</span>`}).join('')}</div>`;
 }
@@ -1564,12 +1606,12 @@ function shConvNew(){
   <label class="f">Ce que ${n} potes reçoivent</label>
   <div class="ntp"><i class="ntic">A</i><div><p class="nth"><b>ARENA</b><span>maintenant</span></p><h4>${esc(me.name)} vous convoque : ${esc(ch.n)} dans ${c.min} min</h4><p id="cvpv">${c.txt.trim()?`« ${esc(c.txt.trim())} » `:''}Réponds avant le départ, tout le monde voit qui se défile.</p></div></div>
   <div class="sticky row"><button class="btn" style="flex:1" data-act="cvsend">Envoyer la convocation</button></div>
-  <p class="demo">Démo : les potes simulés répondent tout seuls en quelques secondes. Dans la vraie app, c’est une vraie notif sur leur téléphone.</p>`;
+  ${REAL?'':'<p class="demo">Démo : les potes simulés répondent tout seuls en quelques secondes. Dans la vraie app, c’est une vraie notif sur leur téléphone.</p>'}`;
 }
 function shConv(){
   const s=cvCur();if(!s)return '<h1>Pas de convocation</h1><p class="mu">Aucun défi collectif en cours.</p>';
   const st=cvState(s),c=CH[s.ch],by=player(s.by),tot=cvTot(s),nm=p=>p.id===S.me?'Toi':esc(p.name);
-  const ppl=cvPeople().map(p=>({p,r:s.rsvp[p.id],x:s.res[p.id]}));
+  const ppl=cvPeople(s).map(p=>({p,r:s.rsvp[p.id],x:s.res[p.id]}));
   const rank=o=>o.x?(o.x.full?3000:1000+o.x.reps):o.r?o.r.v==='in'?500:100:0;
   ppl.sort((a,b)=>rank(b)-rank(a));
   const row=({p,r,x})=>{let cls,tag,sub;
@@ -1603,9 +1645,10 @@ function supaDB(){
     google(){return sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname+location.search}})},
     async mail(email){const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname+location.search}});if(error)throw error},
     async code(email,token){const {error}=await sb.auth.verifyOtp({email,token,type:'email'});if(error)throw error},
-    async out(){await sb.auth.signOut();location.reload()},
+    async out(){try{const g=await navigator.serviceWorker?.getRegistration(),p=g&&await g.pushManager.getSubscription();if(p){await sb.from('push_subs').delete().eq('endpoint',p.endpoint);await p.unsubscribe()}}catch(e){}localStorage.removeItem('arena-sub');await sb.auth.signOut();location.reload()},
     async member(){const {data,error}=await sb.rpc('bootstrap');if(error)throw error;return !!data},
-    async join(code){const {data,error}=await sb.rpc('join_with_code',{code});if(error)throw error;return data},
+    async join(code){return this.rpc('join_with_code',{code})},
+    async rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data},
     async load(){const all=[];for(let i=0;;i+=1000){const {data,error}=await sb.from('docs').select('kind,id,data').order('kind').order('id').range(i,i+999);if(error)throw error;all.push(...data);if(data.length<1000)break}return all},
     async up(rows){for(let i=0;i<rows.length;i+=200){const {error}=await sb.from('docs').upsert(rows.slice(i,i+200).map(r=>({kind:r.kind,id:r.id,data:r.data,updated_at:new Date().toISOString()})));if(error)throw error}},
     async del(keys){for(const k of keys){const {error}=await sb.from('docs').delete().eq('kind',k.kind).eq('id',k.id);if(error)throw error}},
@@ -1618,23 +1661,30 @@ function supaDB(){
 }
 // --- documents <-> état ---
 const LOCALSESS=['q','plan','rem','_st','seen'];
+const strip=(x,k)=>{const o={...x};delete o[k];return o};
 function toDocs(){
   const m=new Map(),put=(k,id,d)=>m.set(dkey(k,id),{kind:k,id:String(id),data:d});
-  ['teams','players','fights','entries','feed'].forEach(k=>(S[k]||[]).forEach(x=>put(k,x.id,x)));
+  ['fights','entries','feed'].forEach(k=>(S[k]||[]).forEach(x=>put(k,x.id,x)));
+  S.teams.forEach(x=>put('teams',x.id,strip(x,'code')));S.players.forEach(x=>put('players',x.id,strip(x,'teamId')));
   (S.sess||[]).forEach(s=>{const o={};Object.keys(s).forEach(k=>{if(k!=='rsvp'&&k!=='res'&&!LOCALSESS.includes(k))o[k]=s[k]});put('sess',s.id,o);
     Object.entries(s.rsvp||{}).forEach(([pid,r])=>put('rsvp',s.id+'~'+pid,{sid:s.id,pid,...r}));
     Object.entries(s.res||{}).forEach(([pid,r])=>{if(!r.virt)put('res',s.id+'~'+pid,{sid:s.id,pid,...r})})});
-  Object.entries(S.cues||{}).forEach(([ch,a])=>put('cues',ch,{a}));
-  Object.entries(S.music||{}).forEach(([ch,x])=>put('music',ch,x));
+  // musique et signaux : la base commune, ou la version de mon équipe
+  const own=(k,m2,w)=>{SYNC.forEach(r=>{if(r.kind===k&&!r.id.startsWith(S.cur+'~'))put(k,r.id,r.data)});
+    if(S.cur)Object.entries(m2||{}).forEach(([ch,x])=>{const d=w(x),b=SYNC.get(dkey(k,ch));if(!b||JSON.stringify(b.data)!==JSON.stringify(d))put(k,S.cur+'~'+ch,d)})};
+  own('cues',S.cues,a=>({a}));own('music',S.music,x=>x);
   return m;
 }
 function fromDocs(){
   const old=S||{},by=k=>[...SYNC.values()].filter(r=>r.kind===k).map(r=>JSON.parse(JSON.stringify(r.data)));
   const L=JSON.parse(localStorage.getItem(KEY+'-local')||'{}');
   const n={v:1,me:DB.me().id,snd:L.snd!==false,seen:!!L.seen,bots:false,main:L.main||null,best:L.best||{},cvLast:0,
-    teams:by('teams'),players:by('players'),fights:by('fights'),entries:by('entries'),feed:by('feed'),cues:{},music:{}};
-  [...SYNC.values()].filter(r=>r.kind==='cues').forEach(r=>{if(Array.isArray(r.data.a))n.cues[r.id]=r.data.a});
-  [...SYNC.values()].filter(r=>r.kind==='music').forEach(r=>n.music[r.id]=r.data);
+    teams:by('teams'),players:by('players'),fights:by('fights'),entries:by('entries'),feed:by('feed'),mem:by('mem'),cur:null,cues:{},music:{}};
+  const cd={};SYNC.forEach(r=>{if(r.kind==='codes')cd[r.id]=r.data.code});n.teams.forEach(t=>{delete t.code;if(cd[t.id])t.code=cd[t.id]});
+  const mine=n.teams.filter(t=>n.mem.some(m=>m.tid===t.id&&m.pid===n.me)).map(t=>t.id),want=S?S.cur:L.cur;n.cur=mine.includes(want)?want:mine.includes(L.cur)?L.cur:mine[0]||null;
+  // deux équipes adverses peuvent avoir choisi la même couleur : sur mon écran, la leur change
+  const used=n.teams.filter(t=>t.id===n.cur).map(t=>t.color);n.teams.filter(t=>t.id!==n.cur&&!mine.includes(t.id)).sort((a,b)=>a.id<b.id?-1:1).forEach(t=>{if(used.includes(t.color))t.color=COLORS.find(c=>!used.includes(c))||t.color;used.push(t.color)});
+  ['s','v'].forEach(ch=>{const q=k=>SYNC.get(dkey(k,n.cur+'~'+ch))||SYNC.get(dkey(k,ch)),c=q('cues'),u=q('music');if(c&&Array.isArray(c.data.a))n.cues[ch]=c.data.a;if(u)n.music[ch]=JSON.parse(JSON.stringify(u.data))});
   const ss=by('sess').sort((a,b)=>a.created-b.created);
   ss.forEach(s=>{s.rsvp={};s.res={};const o=(old.sess||[]).find(x=>x.id===s.id);LOCALSESS.forEach(k=>{s[k]=o&&o[k]!=null?o[k]:k==='q'?[]:k==='plan'||k==='rem'?{}:undefined});
     const sl=L.sess&&L.sess[s.id];if(sl){if(sl.seen)s.seen=true;if(sl.rem)s.rem={...sl.rem,...s.rem}}
@@ -1642,56 +1692,74 @@ function fromDocs(){
   by('rsvp').forEach(r=>{const s=ss.find(x=>x.id===r.sid);if(s){const {sid,pid,...v}=r;s.rsvp[pid]=v}});
   by('res').forEach(r=>{const s=ss.find(x=>x.id===r.sid);if(s){const {sid,pid,...v}=r;s.res[pid]=v}});
   n.sess=ss;S=n;ver++;CACHE.clear();
+  // l'équipe affichée pour chacun : la mienne d'abord, puis celles que j'affronte
+  const pref=[...new Set([S.cur,...(mainFight()?.teams||[]),...S.teams.map(t=>t.id)])].filter(Boolean);
+  S.players.forEach(p=>{p.teamId=pref.find(t=>inTeam(p.id,t))||null});
 }
+// ce que j'ai le droit d'écrire (le serveur vérifie pareil)
+function canPut(r){const d=r.data||{},m=S.me,k=r.kind;
+  return k==='players'?r.id===m:k==='entries'||k==='rsvp'||k==='res'?d.pid===m:k==='feed'?d.from===m:k==='teams'?inTeam(m,r.id):k==='fights'||k==='sess'?(d.teams||[]).some(t=>inTeam(m,t)):k==='cues'||k==='music'?r.id.includes('~'):false}
+// change d'équipe active
+function useTeam(id){if(!inTeam(S.me,id))return false;if(syncT)flush();S.cur=id;S.main=null;writeLocal();fromDocs();musicSync();return true}
 function writeLocal(){
   const sess={};(S.sess||[]).slice(-30).forEach(s=>{if(s.seen||(s.rem&&Object.keys(s.rem).length))sess[s.id]={seen:!!s.seen,rem:s.rem}});
-  try{localStorage.setItem(KEY+'-local',JSON.stringify({snd:S.snd,seen:S.seen,main:S.main,best:S.best,sess}))}catch(e){}
+  try{localStorage.setItem(KEY+'-local',JSON.stringify({snd:S.snd,seen:S.seen,main:S.main,best:S.best,cur:S.cur,sess}))}catch(e){}
 }
-let pushQ=[];
+let pushQ=[],UPN=0;
 async function flush(){
   clearTimeout(syncT);syncT=null;if(!BOOT)return;
   writeLocal();
   const cur=toDocs(),ups=[],dels=[];
-  cur.forEach((r,k)=>{const o=SYNC.get(k);if(!o||JSON.stringify(o.data)!==JSON.stringify(r.data))ups.push(r)});
-  const KN=['teams','fights','entries','feed','sess','rsvp','res','cues','music'];
-  SYNC.forEach((r,k)=>{if(!cur.has(k)&&KN.includes(r.kind))dels.push({kind:r.kind,id:r.id})});
+  cur.forEach((r,k)=>{const o=SYNC.get(k);if((!o||JSON.stringify(o.data)!==JSON.stringify(r.data))&&canPut(r))ups.push(r)});
+  const KN=['entries','feed','rsvp','res','cues','music'];
+  SYNC.forEach((r,k)=>{if(!cur.has(k)&&KN.includes(r.kind)&&canPut(r))dels.push({kind:r.kind,id:r.id})});
   ups.forEach(r=>{const k=dkey(r.kind,r.id),c=JSON.parse(JSON.stringify(r));SYNC.set(k,c);PEND.set(k,c)});dels.forEach(r=>{const k=dkey(r.kind,r.id);SYNC.delete(k);PEND.set(k,{kind:r.kind,id:r.id,del:true})});
   const todo=[...PEND.values()];if(!todo.length)return;
-  try{const u=todo.filter(r=>!r.del),x=todo.filter(r=>r.del);if(u.length)await DB.up(u);if(x.length)await DB.del(x);todo.forEach(r=>{const k=dkey(r.kind,r.id);if(PEND.get(k)===r)PEND.delete(k)});netOk(true)}
-  catch(e){netOk(false);if(!syncT)syncT=setTimeout(flush,4000)}
+  const fin=r=>{const k=dkey(r.kind,r.id);if(PEND.get(k)===r)PEND.delete(k)};let lost=0,ko=false;
+  // les convocations avant les réponses : le serveur vérifie qu'elles existent
+  const grp=[todo.filter(r=>!r.del&&['players','teams','fights','sess'].includes(r.kind)),todo.filter(r=>!r.del&&!['players','teams','fights','sess'].includes(r.kind))];
+  const refus=e=>e&&(e.code==='42501'||/row-level security/.test(e.message||''));
+  try{for(const u of grp){if(!u.length)continue;
+      try{await DB.up(u);u.forEach(fin)}
+      catch(e){if(!refus(e))throw e;for(const r of u){try{await DB.up([r]);fin(r)}catch(x){if(!refus(x))throw x;fin(r);lost++}}}}
+    const x=todo.filter(r=>r.del);if(x.length){await DB.del(x);x.forEach(fin)}
+    netOk(true)}
+  catch(e){ko=true;netOk(false);if(!syncT)syncT=setTimeout(flush,4000)}
+  UPN++;if(ko)return;if(lost)resync();
   if(pushQ.length){const q=pushQ;pushQ=[];DB.push(q)}
 }
 function netOk(ok){document.body.classList.toggle('offline',!ok)}
 function remote(ev){
   if(syncT)flush();
   const k=dkey(ev.kind,ev.id),old=SYNC.get(k);
+  if(ev.kind==='mem'||ev.kind==='codes'||(ev.kind==='fights'&&(!old||old.data.teams.length!==ev.data?.teams?.length||old.data.start!==ev.data?.start))){clearTimeout(remote.r);remote.r=setTimeout(resync,250)}
   if(PEND.has(k))return;
   if(ev.t==='del'){if(!old)return;SYNC.delete(k)}
   else{if(old&&JSON.stringify(old.data)===JSON.stringify(ev.data))return;SYNC.set(k,{kind:ev.kind,id:ev.id,data:ev.data})}
-  const f0=mainFight(),pumpE=ev.t==='up'&&ev.kind==='entries'&&!old&&ev.data.pid!==S.me?ev.data:null;
+  const had=!!myTeam(),f0=mainFight(),pumpE=ev.t==='up'&&ev.kind==='entries'&&!old&&ev.data.pid!==S.me?ev.data:null;
   fromDocs();
   if(ev.kind==='music')musicSync();
   if(pumpE&&ui.tab==='arena'&&!ui.sheet){const f=mainFight()||f0;if(f&&f.teams.includes(pumpE.team))ui.pump={t:pumpE.team,st:stageFor(f,pumpE.team),ex:pumpE.ex,pts:pumpE.qty*PTS[pumpE.ex],gain:pumpE.qty*PTS[pumpE.ex]/(f.mode==='race'?f.goal:2400)*82}}
-  clearTimeout(remote.t);remote.t=setTimeout(()=>{if(SY&&SY.run){if(SY.sid)cvLive();return}if(ui.sheet)drawSheet();else render();checkEnds()},120);
+  clearTimeout(remote.t);remote.t=setTimeout(()=>{if(SY&&SY.run){if(SY.sid)cvLive();return}if(!myTeam()){if(had)closeSheet();render();return}if(ui.sheet)drawSheet();else render();checkEnds()},120);
 }
-async function resync(){try{const rows=await DB.load();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));PEND.forEach((r,k)=>{if(r.del)SYNC.delete(k);else SYNC.set(k,r)});fromDocs();render();netOk(true)}catch(e){netOk(false)}}
+async function resync(){try{let rows,u,i=0;do{u=UPN;rows=await DB.load()}while(u!==UPN&&++i<3);if(syncT)flush();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));PEND.forEach((r,k)=>{if(r.del)SYNC.delete(k);else SYNC.set(k,r)});fromDocs();render();musicSync();netOk(true)}catch(e){netOk(false)}}
 // --- notifications envoyées aux potes ---
 function pushTo(to,title,body,tag){to=[...new Set(to)].filter(id=>id&&id!==S.me);if(!REAL||!to.length)return;pushQ.push({to,title,body,tag});if(!syncT)syncT=setTimeout(flush,300)}
 function pushEntry(e,f,ctx){
-  const tids=f?f.teams:S.teams.map(t=>t.id);
+  const tids=f?f.teams:[myTeam()?.id].filter(Boolean);
   tids.forEach(tid=>{const to=members(tid).map(p=>p.id);if(!to.filter(x=>x!==S.me).length)return;const n=punchFor(e,f,ctx,tid);pushTo(to,n.title,n.body,'serie')});
 }
 // --- musique partagée ---
 async function musicUp(ch,blob){
   if(!REAL)return;
-  try{toast('Envoi de la musique à la bande…');await DB.musicUp(ch,blob);S.music=S.music||{};S.music[ch]={at:Date.now(),by:S.me,size:blob.size};localStorage.setItem('arena-music-'+ch,String(S.music[ch].at));save();toast('Musique partagée : les potes l’ont automatiquement')}
+  try{toast('Envoi de la musique à l’équipe…');const tid=S.cur;await DB.musicUp(tid+'/'+ch,blob);if(S.cur!==tid)return;S.music=S.music||{};S.music[ch]={at:Date.now(),by:S.me,size:blob.size};localStorage.setItem('arena-music-'+ch,String(S.music[ch].at));save();toast('Musique partagée : les potes l’ont automatiquement')}
   catch(e){toast('La musique n’a pas pu partir. Réessaie avec une meilleure connexion.')}
 }
 async function musicSync(){
-  if(!REAL)return;
+  if(!REAL||!S.cur)return;
   for(const [ch,x] of Object.entries(S.music||{})){
     if(localStorage.getItem('arena-music-'+ch)===String(x.at)&&AUD[ch])continue;
-    try{const b=await DB.musicGet(ch);await audPut(ch,b);localStorage.setItem('arena-music-'+ch,String(x.at));if(ui.sheet===shChal)drawSheet()}catch(e){}
+    try{const b=await DB.musicGet(SYNC.has(dkey('music',S.cur+'~'+ch))?S.cur+'/'+ch:ch);if(S.music[ch]?.at!==x.at)return;await audPut(ch,b);localStorage.setItem('arena-music-'+ch,String(x.at));if(ui.sheet===shChal)drawSheet()}catch(e){}
   }
 }
 // --- abonnement aux notifs du téléphone ---
@@ -1721,57 +1789,74 @@ function notifCard(){
 // --- écrans de connexion ---
 function gate(html){document.body.classList.add('gating');$('#app').innerHTML=`<section class="gate"><div class="logo big"><span>ARENA</span></div>${html}</section>`;document.body.classList.remove('arena');$('#tabs').innerHTML='';$('#who').innerHTML=''}
 function loginScreen(err){
-  const inv=new URLSearchParams(location.search).get('equipe');
+  const inv=new URLSearchParams(location.search).get('equipe'),df=new URLSearchParams(location.search).get('defi');
   const ios=isIOS&&!standalone();
-  gate(`${inv?`<p class="gk">Invitation reçue · code ${esc(inv)}</p>`:''}<h1>Entre dans l’arène</h1><p class="mu">Pompes, tractions, corde. Ton équipe contre les autres, et des notifs qui piquent.</p>
-    ${ios?`<div class="nfc"><b>D’abord, installe l’app</b><p>Dans Safari, bouton Partager <span aria-hidden="true">⬆</span>, puis « Sur l’écran d’accueil ». Ouvre ARENA depuis l’icône, et connecte-toi là. C’est obligatoire pour les notifs.</p>${inv?`<p>Ton code d’équipe : <b>${esc(inv)}</b>. Garde-le, l’app te le redemandera.</p>`:''}</div>`:''}
+  gate(`${inv?`<p class="gk">Invitation reçue · code ${esc(inv)}</p>`:df?`<p class="gk">Défi reçu · code ${esc(df)}</p>`:''}<h1>Entre dans l’arène</h1><p class="mu">Pompes, tractions, corde. Ton équipe contre les autres, et des notifs qui piquent.</p>
+    ${ios?`<div class="nfc"><b>D’abord, installe l’app</b><p>Dans Safari, bouton Partager <span aria-hidden="true">⬆</span>, puis « Sur l’écran d’accueil ». Ouvre ARENA depuis l’icône, et connecte-toi là. C’est obligatoire pour les notifs.</p>${inv?`<p>Ton code d’équipe : <b>${esc(inv)}</b>. Garde-le, l’app te le redemandera.</p>`:df?`<p>Le code du défi : <b>${esc(df)}</b>. Garde-le, il s’entre dans l’onglet Combats.</p>`:''}</div>`:''}
     <button class="btn w gg" data-act="lgoogle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3a7.2 7.2 0 0 1-10.7-3.8h-4v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1A7.2 7.2 0 0 1 12 4.8Z"/></svg>Continuer avec Google</button>
     ${err?`<p class="gerr">${esc(err)}</p>`:''}
     <details class="gm"><summary>Pas de compte Google ? Recevoir un code par mail</summary>
       <form data-form="lmail"><div class="join"><input type="email" id="lmail" placeholder="ton@mail.com" autocomplete="email" required><button class="btn g" type="submit">Envoyer</button></div></form>
       <form data-form="lcode" id="lcodef" hidden><div class="join"><input type="text" id="lcode" inputmode="numeric" placeholder="Code à 6 chiffres" autocomplete="one-time-code"><button class="btn" type="submit">Entrer</button></div></form></details>`);
 }
-function joinScreen(err){
-  const inv=new URLSearchParams(location.search).get('equipe')||localStorage.getItem('arena-inv')||'';
-  gate(`<h1>Ton code d’équipe</h1><p class="mu">L’arène est privée. Entre le code reçu sur WhatsApp, par exemple TTN-1907.</p>
-    <form data-form="gjoin"><div class="join"><input type="text" id="gcode" value="${esc(inv)}" placeholder="Code d’équipe" autocomplete="off" autocapitalize="characters"><button class="btn" type="submit">Entrer</button></div></form>
-    ${err?`<p class="gerr">${esc(err)}</p>`:''}<button class="lnk" data-act="lout" style="margin-top:18px">Changer de compte (${esc(DB.me()?.email||'')})</button>`);
+// arrivée sans équipe : rejoindre ou créer, rien d'autre à voir
+function hubScreen(err,force){
+  if($('#hub')&&!force){if(err===undefined)return}
+  const p=meP(),inv=localStorage.getItem('arena-inv')||'';
+  gate(`<div id="hub"></div><p class="gk">Salut ${esc(p.name)}</p><h1>Ton équipe</h1><p class="mu">Rejoins celle d’un pote avec son code, ou crée la tienne. Tu pourras en changer ou en avoir plusieurs.</p>
+    ${err?`<p class="gerr">${esc(err)}</p>`:''}
+    <label class="f" for="gcode" style="margin:8px 0 0">Rejoindre une équipe</label><form data-form="gjoin"><div class="join"><input type="text" id="gcode" value="${esc(inv)}" placeholder="Code reçu, ex. TTN-1907" autocomplete="off" autocapitalize="characters"><button class="btn" type="submit">Entrer</button></div></form>
+    <label class="f" style="margin:8px 0 0">Ou créer la tienne</label><button class="btn g w" data-act="newteam">Créer une équipe</button>
+    <p class="mu" style="margin-top:18px;font-size:14px">Connecté avec ${esc(DB.me()?.email||'')}</p><div class="row"><button class="lnk" data-act="who">Mon compte</button><button class="lnk" data-act="lout">Changer de compte</button></div>`);
 }
-async function enter(teamId){
-  const rows=await DB.load();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));fromDocs();BOOT=true;document.body.classList.remove('gating');
-  const u=DB.me();let p=player(u.id);
-  if(!p){p={id:u.id,name:u.name.slice(0,20),teamId:teamId||null};S.players.push(p);save()}
-  else if(teamId&&!p.teamId){p.teamId=teamId;save()}
+const codeErr=e=>/TROP_ESSAIS/.test(e?.message||'')?'Trop d’essais. Attends dix minutes.':'Pas de réseau. Réessaie.';
+// rejoint une équipe et joue pour elle ; renvoie un message d'erreur ou null
+async function joinTeam(code){
+  let tid;try{tid=await DB.join(code)}catch(e){return codeErr(e)}
+  localStorage.removeItem('arena-inv');if(!tid)return 'Ce code ne marche pas. Demande le bon à ton pote.';
+  await resync();if(!useTeam(tid))return 'Pas de réseau. Réessaie.';ui.tab='teams';render();toast(`Bienvenue chez ${tname(tid)}`);return null;
+}
+async function openDefi(code){
+  let d;try{d=await DB.rpc('peek_fight',{code})}catch(e){toast(codeErr(e));return}
+  localStorage.removeItem('arena-defi');
+  if(!d){toast('Ce défi n’existe pas ou il est terminé');return}
+  const free=myTeams().filter(t=>!d.teams.includes(t.id));if(!free.length){toast('Ton équipe est déjà dans ce combat');openSheet(()=>shFight(d.id));return}
+  ui.df={...d,code,tid:(free.find(t=>t.id===S.cur)||free[0]).id};openSheet(shDefi);
+}
+async function enter(){
+  const rows=await DB.load();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));fromDocs();BOOT=true;
   DB.listen(remote);
   const h=location.hash.slice(1);if(['arena','fights','teams','log'].includes(h))ui.tab=h;
-  try{const q=new URLSearchParams(location.search);if(q.has('equipe')){q.delete('equipe');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
-  render();if(!S.seen)openSheet(shRules);
+  try{const q=new URLSearchParams(location.search);if(q.has('equipe')||q.has('defi')){q.delete('equipe');q.delete('defi');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
+  const inv=localStorage.getItem('arena-inv'),err=inv?await joinTeam(inv):null;
+  if(err&&myTeam())toast(err);
+  if(!myTeam())hubScreen(err,true);else render();
+  await afterTeam();
   audLoad().then(musicSync);
   if('serviceWorker' in navigator&&!window.ARENA_MOCK)navigator.serviceWorker.register('sw.js').catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'&&!syncT&&!(SY&&SY.run))resync()},60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!(SY&&SY.run))resync()});
 }
+// une fois dans une équipe : le défi reçu par lien, sinon les règles la première fois
+async function afterTeam(){if(!myTeam())return;const c=localStorage.getItem('arena-defi');if(c){await openDefi(c);if(ui.sheet)return}if(!S.seen)openSheet(shRules)}
 async function startReal(){
   REAL=true;DB=window.ARENA_MOCK||supaDB();if(window.ARENA_MOCK)window.__arena={S:()=>S,SYNC:()=>[...SYNC.keys()],PEND:()=>[...PEND.keys()]};
-  const inv=new URLSearchParams(location.search).get('equipe');if(inv)localStorage.setItem('arena-inv',inv);
+  const qs=new URLSearchParams(location.search);[['equipe','arena-inv'],['defi','arena-defi']].forEach(([a,b])=>{if(qs.get(a))localStorage.setItem(b,qs.get(a))});
   let u=null;try{u=await DB.init()}catch(e){}
   if(!u){loginScreen();return}
-  let ok=false;try{ok=await DB.member()}catch(e){gate('<h1>Pas de réseau</h1><p class="mu">Impossible de joindre l’arène. Vérifie ta connexion et rouvre l’app.</p>');return}
-  if(ok){const c=localStorage.getItem('arena-inv');let tid=null;if(c){try{tid=await DB.join(c)}catch(e){}localStorage.removeItem('arena-inv')}await enter(tid);return}
-  const c=localStorage.getItem('arena-inv');
-  if(c){try{const tid=await DB.join(c);if(tid){localStorage.removeItem('arena-inv');await enter(tid);return}}catch(e){}joinScreen('Ce code ne marche pas. Demande le bon à ton pote.');return}
-  joinScreen();
+  try{await DB.member();await enter()}catch(e){gate('<h1>Pas de réseau</h1><p class="mu">Impossible de joindre l’arène. Vérifie ta connexion et rouvre l’app.</p>')}
 }
 let lmailV='';
 document.addEventListener('submit',async e=>{
   const k=e.target.dataset.form;if(!['lmail','lcode','gjoin'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();
   if(k==='lmail'){lmailV=$('#lmail').value.trim();try{await DB.mail(lmailV);$('#lcodef').hidden=false;toast('Code envoyé. Regarde tes mails.')}catch(x){toast('Envoi impossible. Vérifie l’adresse.')}}
   if(k==='lcode'){try{await DB.code(lmailV,$('#lcode').value.trim());location.reload()}catch(x){toast('Code faux ou périmé')}}
-  if(k==='gjoin'){const c=$('#gcode').value.trim();if(!c)return;try{const tid=await DB.join(c);if(!tid){joinScreen('Ce code ne marche pas. Demande le bon à ton pote.');return}localStorage.removeItem('arena-inv');await enter(tid)}catch(x){joinScreen('Pas de réseau. Réessaie.')}}
+  if(k==='gjoin'){const c=$('#gcode').value.trim();if(!c)return;const er=await joinTeam(c);if(er){hubScreen(er,true);$('#gcode').value=c}else afterTeam()}
 },true);
 function shMe(){
   const p=meP(),t=myTeam(),st=notifState();
   return `<h1>${esc(p.name)}</h1><p class="mu">${esc(t?t.name:'Sans équipe')} · connecté avec ${esc(DB.me()?.email||'')}</p>
+  ${myTeams().length>1?`<label class="f">Tu joues pour</label><div class="chips">${teamChips('usteam',S.cur)}</div>`:''}
   <form data-form="rename" data-id="${p.id}"><label class="f" for="rnname">Ton nom dans l’arène</label><div class="join"><input type="text" id="rnname" maxlength="20" value="${esc(p.name)}" autocomplete="off"><button class="btn g" type="submit">OK</button></div></form>
   <label class="f">Notifs</label>${st==='on'?'<p>Activées sur ce téléphone.</p>':st==='off'?'<button class="btn w" data-act="notifon">Activer les notifs</button>':`<div style="margin-top:-6px">${notifCard()||'<p class="mu">Ce navigateur ne gère pas les notifs.</p>'}</div>`}
   <div class="sticky row"><button class="btn g" style="flex:1" data-act="lout">Se déconnecter</button></div>`;
@@ -1811,7 +1896,7 @@ function addEntry(ex,qty,at){
   ui.combo=ui.combo&&now-ui.combo.t<60e3?{n:ui.combo.n+1,t:now}:{n:1,t:now};
   ui.pump={t:p.teamId,st:stA??0,ex,pts:qty*PTS[ex],gain:qty*PTS[ex]/(mf&&mf.mode==='race'?mf.goal:2400)*82};
   render();
-  const nb=REAL?(mf&&mf.teams.includes(p.teamId)?S.players.filter(x=>x.id!==p.id&&x.teamId&&mf.teams.includes(x.teamId)).length:S.players.filter(x=>x.id!==p.id&&x.teamId).length):mf?S.players.filter(x=>x.id!==p.id&&x.teamId&&mf.teams.includes(x.teamId)).length:0;
+  const nb=REAL?people(mf&&mf.teams.includes(p.teamId)?mf.teams:[p.teamId]).filter(x=>x.id!==p.id).length:mf?S.players.filter(x=>x.id!==p.id&&x.teamId&&mf.teams.includes(x.teamId)).length:0;
   toast(`${ui.combo.n>1?`Combo x${ui.combo.n} · `:''}${qtyTxt(ex,qty)} · +${fmt(qty*PTS[ex])} pts.${nb?` ${nb} potes reçoivent ta punchline.`:` ${HYPE[Math.floor(Math.random()*HYPE.length)]}`}`,()=>{S.entries=S.entries.filter(x=>x.id!==e.id);save();render();toast('Entrée retirée')});
   if(checkEnds())return;
   if(stA>stB){setTimeout(()=>{const t=myTeam(),r=calc(mf).rows.find(x=>x.id===t.id);flash(`<div><p class="k">${esc(t.name)} passe au stade ${stA+1}</p><div class="bigh" style="--c:${esc(t.color)}"><b>${kgTxt(kg(trackP(mf,calc(mf),r)))}</b></div><h1 class="stn">${STAGES[stA].n}</h1><p class="s">${STAGES[stA].l}${flip?'<br>Et au passage, vous passez en tête.':''}</p></div>`,'dark',3400)},950);return}
@@ -1823,7 +1908,7 @@ function annAdd(id){const a=annGet()||[];a.push(id);localStorage.setItem(KEY+'-a
 function checkEnds(){
   let shown=false;
   for(const f of S.fights){
-    if((REAL?annHas(f.id):f.announced)||!f.start||f.cancel)continue;
+    if((REAL?!f.teams.includes(S.cur)||annHas(f.id):f.announced)||!f.start||f.cancel)continue;
     if(!calc(f).done)continue;
     if(REAL)annAdd(f.id);else{f.announced=true;save()}
     const my=myTeam()?.id;
@@ -1841,14 +1926,15 @@ function showResult(f){
 }
 function newFightState(opp){
   const my=myTeam(),others=S.teams.filter(t=>t.id!==my?.id).map(t=>t.id);
-  ui.nf={opp:opp?[opp]:others.slice(0,1),mode:'race',goal:2000,dur:7*D,goals:{p:1000,t:150,c:20},name:''};
+  ui.nf={link:REAL&&!opp&&!others.length,opp:opp?[opp]:others.slice(0,1),mode:'race',goal:2000,dur:7*D,goals:{p:1000,t:150,c:20},name:''};
   ui.nf.name=autoName(ui.nf);ui.nf.auto=true;
 }
 function autoName(n){
   const my=myTeam();
-  if(n.opp.length===1&&Math.random()<.6) return `${my?.name||'Nous'} contre ${tname(n.opp[0])}`.slice(0,40);
+  if(n.opp.length===1&&!n.link&&Math.random()<.6) return `${my?.name||'Nous'} contre ${tname(n.opp[0])}`.slice(0,40);
   return FNAMES[Math.floor(Math.random()*FNAMES.length)];
 }
+const defiCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return 'DEF-'+[...crypto.getRandomValues(new Uint8Array(6))].map(x=>a[x%a.length]).join('')};
 function genCode(name){
   const base=(name.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase().replace(/^(LES|LE|LA)/,'')+'XXX').slice(0,3);
   let c;do c=base+'-'+String(1000+Math.floor(Math.random()*9000));while(S.teams.some(t=>t.code===c));return c;
@@ -1911,18 +1997,19 @@ const act={
   nfmode:d=>{ui.nf.mode=d.k;if(d.k!=='race'&&!ui.nf.dur)ui.nf.dur=3*D;drawSheet()},
   nfgoal:d=>{ui.nf.goal=+d.g;drawSheet()},
   nfdur:d=>{ui.nf.dur=+d.ms;drawSheet()},
+  nflink:()=>{ui.nf.link=!ui.nf.link;if(ui.nf.auto)ui.nf.name=autoName(ui.nf);drawSheet()},
   nfdice:()=>{ui.nf.name=autoName(ui.nf);drawSheet()},
   nfsend:()=>{
-    const n=ui.nf,my=myTeam();if(!n.opp.length)return;
-    const f={id:uid(),name:(n.name||'').trim()||autoName(n),teams:[my.id,...n.opp],mode:n.mode,goal:n.goal,goals:n.mode==='goal'?{...n.goals}:null,dur:n.mode!=='race'&&!n.dur?3*D:n.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};
-    S.fights.push(f);save();pushTo(S.players.filter(x=>n.opp.includes(x.teamId)).map(x=>x.id),`${tname(my.id)} vous défie`,`${meP().name} lance « ${f.name} ». Accepte dans l’app, ou assume d’avoir peur.`,'combat');closeSheet();ui.tab='fights';render();toast(`Défi envoyé à ${n.opp.length} équipe${n.opp.length>1?'s':''}. Le chrono attend leur réponse.`);
+    const n=ui.nf,my=myTeam();if(!n.opp.length&&!n.link)return;
+    const f={id:uid(),name:(n.name||'').trim()||autoName(n),teams:[my.id,...n.opp],mode:n.mode,goal:n.goal,goals:n.mode==='goal'?{...n.goals}:null,dur:n.mode!=='race'&&!n.dur?3*D:n.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};if(REAL)f.code=defiCode();
+    S.fights.push(f);save();pushTo(people(n.opp).map(x=>x.id),`${tname(my.id)} vous défie`,`${meP().name} lance « ${f.name} ». Accepte dans l’app, ou assume d’avoir peur.`,'combat');closeSheet();ui.tab='fights';render();if(n.link){openSheet(()=>shFight(f.id));toast('Défi créé. Envoie le lien à l’autre équipe.');return}toast(`Défi envoyé à ${n.opp.length} équipe${n.opp.length>1?'s':''}. Le chrono attend leur réponse.`);
   },
   accept:d=>{
     const f=S.fights.find(x=>x.id===d.id),my=myTeam();if(!f||!my)return;
     if(!f.acc.includes(my.id))f.acc.push(my.id);
     const all=f.teams.every(id=>f.acc.includes(id));
     if(all){const cur=mainFight();S.main=cur?cur.id:f.id;f.start=Date.now()}
-    save();pushTo(S.players.filter(x=>f.teams.includes(x.teamId)).map(x=>x.id),all?`Combat ! ${f.name}`:`${tname(my.id)} accepte « ${f.name} »`,all?'Toutes les équipes ont accepté. Le chrono tourne, chaque série compte.':'On attend encore les autres équipes. Ça sent la peur.','combat');closeSheet();render();
+    save();pushTo(people(f.teams).map(x=>x.id),all?`Combat ! ${f.name}`:`${tname(my.id)} accepte « ${f.name} »`,all?'Toutes les équipes ont accepté. Le chrono tourne, chaque série compte.':'On attend encore les autres équipes. Ça sent la peur.','combat');closeSheet();render();
     if(all)flash(`<div><p class="k">${esc(f.name)}</p><h1>Combat !</h1><p class="s">Toutes les équipes ont accepté. Le chrono tourne : ${durTxt(f.dur)}.</p></div>`,'',2400);
     else toast('Défi accepté. On attend les autres équipes.');
   },
@@ -1931,8 +2018,8 @@ const act={
   rematch:d=>{
     const f=S.fights.find(x=>x.id===d.id),my=myTeam();if(!f||!my)return;
     $('#flash').classList.remove('on');
-    const live=f.teams.filter(id=>team(id));
-    const n={id:uid(),name:('Revanche : '+f.name.replace(/^Revanche : /,'')).slice(0,40),teams:live,mode:f.mode,goal:f.goal,goals:f.goals?{...f.goals}:null,dur:f.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};
+    const live=f.teams.filter(id=>team(id));if(REAL&&live.length<2)return;
+    const n={id:uid(),name:('Revanche : '+f.name.replace(/^Revanche : /,'')).slice(0,40),teams:live,mode:f.mode,goal:f.goal,goals:f.goals?{...f.goals}:null,dur:f.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};if(REAL)n.code=defiCode();
     S.fights.push(n);save();closeSheet();ui.tab='fights';render();toast('Revanche envoyée !');
   },
   fight:d=>openSheet(()=>shFight(d.id)),
@@ -1947,20 +2034,32 @@ const act={
   copyinv:()=>{const t=myTeam();copy(`${meP().name} t’invite chez ${t.name} dans ARENA. Pompes, tractions, corde : on va écraser les autres équipes.\n\n1. Ouvre ARENA, onglet Équipes\n2. Tape le code : ${t.code}\n\nPas de code, pas de gloire.`,'Invitation copiée. Colle-la sur le groupe.')},
   copycode:()=>copy(myTeam().code,'Code copié'),
   share:async()=>{const tx=invText();if(navigator.share){try{await navigator.share({text:tx});return}catch(e){if(e.name==='AbortError')return}}copy(tx,'Invitation copiée, colle-la où tu veux')},
-  newteam:d=>{ui.te={name:'',color:COLORS.find(c=>!S.teams.some(t=>t.color===c))||COLORS[0],emb:'flamme',join:!myTeam(),race:d&&d.race||null};openSheet(()=>shTeam(null))},
+  newteam:d=>{ui.te={name:'',color:(REAL&&!S.teams.length?COLORS[Math.floor(Math.random()*COLORS.length)]:COLORS.find(c=>!S.teams.some(t=>t.color===c)))||COLORS[0],emb:'flamme',join:!myTeam(),race:d&&d.race||null};openSheet(()=>shTeam(null))},
   editteam:d=>{const t=team(d.id);ui.te={name:t.name,color:t.color,emb:t.emb};openSheet(()=>shTeam(d.id))},
   tecol:d=>{ui.te.name=$('#tmname').value;ui.te.color=d.c;drawSheet()},
   teemb:d=>{ui.te.name=$('#tmname').value;ui.te.emb=d.k;drawSheet()},
   tejoin:()=>{ui.te.name=$('#tmname').value;ui.te.join=!ui.te.join;drawSheet()},
-  newcode:d=>{const t=team(d.id);t.code=genCode(t.name);save();drawSheet();render();toast('Nouveau code créé. L’ancien ne marche plus.')},
-  delteam:d=>{const t=team(d.id);if(!t)return;const ms=members(t.id).map(p=>p.id);S.teams=S.teams.filter(x=>x.id!==t.id);S.players.forEach(p=>{if(p.teamId===t.id)p.teamId=null});save();closeSheet();render();
+  newcode:async d=>{const t=team(d.id);if(REAL){let c=null;try{c=await DB.rpc('new_code',{tid:d.id})}catch(e){}if(!c){toast('Pas de réseau. Réessaie.');return}await resync();if(ui.sheet)drawSheet();toast(`Nouveau code : ${c}. L’ancien ne marche plus.`);return}t.code=genCode(t.name);save();drawSheet();render();toast('Nouveau code créé. L’ancien ne marche plus.')},
+  usteam:d=>{if(d.id===S.cur)return;if(useTeam(d.id)){if(ui.sheet)drawSheet();render();toast(`Tu joues pour ${tname(d.id)}`)}},
+  askleave:d=>openSheet(()=>shLeave(d.id)),
+  leave:async d=>{const t=team(d.id);if(!t)return;const c=t.code,nm=t.name;if(syncT)await flush();
+    try{await DB.rpc('leave_team',{tid:d.id})}catch(e){toast('Pas de réseau. Réessaie.');return}
+    closeSheet();await resync();if(myTeam()){ui.tab='teams';render()}else hubScreen(null,true);toast(`Tu as quitté ${nm}`,()=>joinTeam(c))},
+  copydefi:d=>{const f=S.fights.find(x=>x.id===d.id);if(f)copy(dfText(f),'Défi copié, colle-le où tu veux')},
+  dfteam:d=>{ui.df.tid=d.id;drawSheet()},
+  dfgo:async()=>{const d=ui.df;let id=null;try{id=await DB.rpc('join_fight',{code:d.code,tid:d.tid})}catch(e){toast(codeErr(e));return}
+    if(!id){toast('Ce défi n’est plus disponible');return}
+    closeSheet();await resync();useTeam(d.tid);const f=S.fights.find(x=>x.id===id);ui.tab=f&&f.start?'arena':'fights';if(f&&f.start)S.main=id;writeLocal();render();
+    if(!f)return;pushTo(people(f.teams).map(x=>x.id),f.start?`Combat ! ${f.name}`:`${tname(d.tid)} accepte « ${f.name} »`,f.start?`${tname(d.tid)} a accepté. Le chrono tourne, chaque série compte.`:'On attend encore les autres équipes. Ça sent la peur.','combat');
+    if(f.start)flash(`<div><p class="k">${esc(f.name)}</p><h1>Combat !</h1><p class="s">Le chrono tourne : ${durTxt(f.dur)}.</p></div>`,'',2400);else toast('Défi accepté. On attend les autres équipes.')},
+  delteam:d=>{if(REAL)return;const t=team(d.id);if(!t)return;const ms=members(t.id).map(p=>p.id);S.teams=S.teams.filter(x=>x.id!==t.id);S.players.forEach(p=>{if(p.teamId===t.id)p.teamId=null});save();closeSheet();render();
     toast(`${t.name} supprimée`,()=>{S.teams.push(t);S.players.forEach(p=>{if(ms.includes(p.id))p.teamId=t.id});save();render()})},
-  player:d=>openSheet(()=>shPlayer(d.id)),
-  move:d=>{const p=player(d.id),old=p.teamId;p.teamId=d.t||null;save();drawSheet();render();toast(`${p.name} → ${d.t?tname(d.t):'sans équipe'}`,()=>{p.teamId=old;save();drawSheet();render()})},
-  rotate:()=>{if(S.players.length<2){toast('Il faut au moins deux joueurs');return}ui.rot=rotation(2);openSheet(shRotate)},
+  player:d=>openSheet(REAL&&d.id===S.me?shMe:()=>shPlayer(d.id)),
+  move:d=>{if(REAL)return;const p=player(d.id),old=p.teamId;p.teamId=d.t||null;save();drawSheet();render();toast(`${p.name} → ${d.t?tname(d.t):'sans équipe'}`,()=>{p.teamId=old;save();drawSheet();render()})},
+  rotate:()=>{if(REAL)return;if(S.players.length<2){toast('Il faut au moins deux joueurs');return}ui.rot=rotation(2);openSheet(shRotate)},
   rosz:d=>{ui.rot=rotation(+d.n);drawSheet()},
   roagain:()=>{ui.rot=rotation(ui.rot.size);drawSheet()},
-  rook:()=>{
+  rook:()=>{if(REAL)return;
     const old=S.players.map(p=>[p.id,p.teamId]),oldTeams=S.teams.slice();
     ui.rot.groups.forEach((g,i)=>{if(!S.teams[i])S.teams.push({id:uid(),name:'Nouvelle équipe '+(i+1),color:COLORS[i%COLORS.length],emb:'etoile',code:genCode('NEW')});const tid=S.teams[i].id;g.forEach(pid=>player(pid).teamId=tid)});
     save();closeSheet();render();
@@ -2004,27 +2103,32 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();const fm=e.target,k=fm.dataset.form;
+  if(k==='join'&&REAL){const c=$('#joincode').value.trim();if(c)joinTeam(c).then(er=>{if(er)toast(er);else afterTeam()});return}
+  if(k==='defi'){const c=$('#dfcode').value.trim();if(c)openDefi(c);return}
   if(k==='join'){
     const code=$('#joincode').value.toUpperCase().replace(/[^A-Z0-9]/g,''),t=S.teams.find(x=>x.code.replace('-','')===code);
     if(!t){toast('Code inconnu. Vérifie avec ton pote, ex. TTN-1907');return}
     const p=meP(),old=p.teamId;if(old===t.id){toast(`Tu es déjà chez ${t.name}`);return}
     p.teamId=t.id;save();render();toast(`Bienvenue chez ${t.name}`,()=>{p.teamId=old;save();render()});
   }
-  if(k==='newplayer'){
+  if(k==='newplayer'){if(REAL)return;
     const n=$('#npname').value.trim();if(n.length<2){toast('Deux lettres minimum');return}
     const p={id:uid(),name:n,teamId:$('#npteam').value||null};S.players.push(p);save();drawSheet();render();toast(`${n} entre dans l’arène`);
   }
   if(k==='team'){
     const n=$('#tmname').value.trim();if(n.length<2){toast('Nom d’équipe : deux lettres minimum');return}
     const id=fm.dataset.id,c=ui.te;
+    if(!id&&REAL){const bt=fm.querySelector('[type=submit]');bt.disabled=true;
+      DB.rpc('create_team',{name:n,color:c.color,emb:c.emb}).then(async tid=>{if(!tid)throw 0;await resync();useTeam(tid);closeSheet();ui.tab='teams';render();toast(`${n} est née. Code : ${team(tid).code}`);setTimeout(afterTeam,2600)})
+        .catch(e=>{bt.disabled=false;toast(/TROP_EQUIPES/.test(e?.message||'')?'Tu as déjà 20 équipes, quittes-en une.':'Pas de réseau. Réessaie.')});return}
     if(id){Object.assign(team(id),{name:n,color:c.color,emb:c.emb});toast('Équipe modifiée')}
     else{const t={id:uid(),name:n,color:c.color,emb:c.emb,code:genCode(n)};S.teams.push(t);if(c.join)meP().teamId=t.id;if(c.race){const f=S.fights.find(x=>x.id===c.race);if(f&&!f.teams.includes(t.id)){f.teams.push(t.id);f.acc.push(t.id)}}toast(`${n} est née. Code : ${t.code}`);if(c.join&&!c.race)ui.tab='teams'}
     save();closeSheet();render();
   }
-  if(k==='rename'){const n=$('#rnname').value.trim();if(n.length<2)return;player(fm.dataset.id).name=n;save();drawSheet();render();toast('Renommé')}
+  if(k==='rename'){const n=$('#rnname').value.trim();if(n.length<2)return;const p=REAL?meP():player(fm.dataset.id);p.name=n;save();drawSheet();if(REAL&&!myTeam())hubScreen(null,true);else render();toast('Renommé')}
   if(k==='taunt'){
     const my=meP(),txt=($('#ttcustom').value.trim()||ui.tt.text).slice(0,120);if(!ui.tt.to)return;
-    S.feed.push({id:uid(),at:Date.now(),from:my.id,to:ui.tt.to,text:txt});save();pushTo(members(ui.tt.to).map(x=>x.id),`${my.name} · ${tname(my.teamId)}`,txt,'provoc');closeSheet();render();toast(`Provocation envoyée à ${tname(ui.tt.to)}`);
+    S.feed.push({id:uid(),at:Date.now(),from:my.id,...(REAL?{team:S.cur}:{}),to:ui.tt.to,text:txt});save();pushTo(members(ui.tt.to).map(x=>x.id),`${my.name} · ${tname(my.teamId)}`,txt,'provoc');closeSheet();render();toast(`Provocation envoyée à ${tname(ui.tt.to)}`);
   }
 });
 setInterval(()=>{
