@@ -411,6 +411,10 @@ body.arena #app{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
 .sy-act{display:flex;flex-direction:column;gap:10px;width:min(100%,340px);margin-top:22px}
 .ex.sy b{color:#ffd36b}
 .cv{position:relative;margin:0 0 16px;padding:14px 14px 12px;border-radius:18px;background:linear-gradient(140deg,#1d5cff 0%,#0f2f86 48%,#141416 100%);border:2px solid #4a74ff;cursor:pointer;overflow:hidden}
+.cv>.cx{position:absolute;right:4px;top:4px;z-index:2;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:#fff}
+.cv>.cx::before{content:'×';width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.45);font:400 20px/29px var(--hd);text-align:center}
+.cv>.k{padding-right:40px}.cv>.cvh{margin-top:8px}
+.nt .ntx{flex:none;margin:-6px -8px 0 auto;width:44px;height:44px;border:0;background:none;color:#fff;font:400 22px var(--hd)}
 .cv.run{background:linear-gradient(140deg,#ff5a1f 0%,#5a1a0c 55%,#141416 100%);border-color:#ff7a45}
 .cv.res{background:var(--s1);border-color:var(--ln)}
 .cv .k{margin:0;font:700 13px var(--cd);text-transform:uppercase;letter-spacing:.08em;opacity:.85}
@@ -1404,12 +1408,12 @@ function punchFor(e,f,ctx,viewTid){
 }
 let ntT=null,ntAct=null;
 function notify(n){ntAct=n.act||null;
-  const el=$('#nt');el.innerHTML=`<i class="ntic">A</i><div><p class="nth"><b>ARENA</b><span>maintenant</span></p><h4>${esc(n.title)}</h4><p>${esc(n.body)}</p></div>`;
+  const el=$('#nt');el.innerHTML=`<i class="ntic">A</i><div><p class="nth"><b>ARENA</b><span>maintenant</span></p><h4>${esc(n.title)}</h4><p>${esc(n.body)}</p></div><button type="button" class="ntx" aria-label="Fermer">×</button>`;
   el.className='nt on '+(n.k||'');clearTimeout(ntT);ntT=setTimeout(()=>el.classList.remove('on'),6000);
   if(S.snd){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;[880,1320].forEach((fq,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fq;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.18,t+i*.09+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.25);o.connect(g).connect(ac.destination);o.start(t+i*.09);o.stop(t+i*.09+.3)})}catch(e){}
     try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}}
 }
-$('#nt').addEventListener('click',()=>{$('#nt').classList.remove('on');if(ui.tab!=='arena')go('arena');if(ntAct){const f=ntAct;ntAct=null;f()}});
+$('#nt').addEventListener('click',e=>{$('#nt').classList.remove('on');if(e.target.closest('.ntx')){ntAct=null;return}if(ui.tab!=='arena')go('arena');if(ntAct){const f=ntAct;ntAct=null;f()}});
 // démo : les rivaux envoient des séries pendant que l'app est ouverte
 function botAdd(force){
   const f=mainFight(),my=myTeam();if(!f||!my)return;
@@ -1587,7 +1591,8 @@ function syTaunt(on){const l=$('#syl');if(!l||!SY)return;
 const CV_DROP=['{n} lâche à {r}. Faible.','{n} vient de s’effondrer à {r}.','{n} a posé le genou à {r}. On a tout vu.','{n} abandonne à {r}. Paix à ses pecs.','{n} : out à {r}. Il appelle sa mère.','{n} s’écrase à {r}. Tu tiens encore, toi.'];
 const CV_MIN=[1,2,5,15,30];
 const cvGet=id=>(S.sess||[]).find(s=>s.id===id);
-const cvCur=()=>(S.sess||[]).filter(s=>!s.cancel&&!s.seen&&(!REAL||(s.teams||[]).includes(S.cur))).slice(-1)[0]||null;
+// un défi enlevé ou supprimé ne fait pas réapparaître les résultats d'avant
+const cvCur=()=>{const a=(S.sess||[]).filter(s=>!REAL||(s.teams||[]).includes(S.cur)),z=Math.max(0,...a.filter(s=>s.cancel||s.seen).map(s=>s.at));return a.filter(s=>!s.cancel&&!s.seen&&(!s.done||s.at>z)).slice(-1)[0]||null};
 const cvLen=s=>chEnd(s.ch,chCues(s.ch)||[{t:0}])*1000;
 const cvTot=s=>(chCues(s.ch)||[]).filter(x=>x.k==='down').length||30;
 const cvTeams=()=>mainFight()?.teams||[myTeam()?.id].filter(Boolean);
@@ -1609,6 +1614,15 @@ function botConv(){
   const by=pick(pool),ch=chCues('v')&&Math.random()<.35?'v':'s',s=cvCreate(ch,2,pick(CV_CALL),by.id);
   notify({title:`${by.name} vous convoque : ${CH[ch].n} dans 2 min`,body:`${s.msg?`« ${s.msg} » `:''}Réponds avant le départ, tout le monde voit qui se défile.`,k:'cv',act:()=>openSheet(shConv)});
 }
+// enlever un défi de mon écran
+function cvHide(s){
+  if(!s.done&&!s.cancel&&sNow()<s.at&&s.rsvp[S.me]?.v!=='out'){s.rsvp[S.me]={v:'out',at:Date.now(),txt:'A fermé la fenêtre sans un mot.'};save()}
+  s.seen=true;if(REAL)writeLocal();else save()}
+function shCvDel(){const s=cvGet(ui.cvx);if(!s)return '<h1>Défi déjà enlevé</h1>';const run=sNow()>=s.at;
+  return `<h1>Supprimer ce défi ?</h1><p class="mu">C’est toi qui l’as lancé. Pour tout le monde : ${run?'ceux qui sont en plein effort sont arrêtés, sans échec':'personne ne part'}. Juste pour toi : les autres continuent sans toi.</p>
+  <div class="sticky row"><button class="btn" style="flex:1" data-act="cvcancel">Pour tout le monde</button><button class="btn g" style="flex:1" data-act="cvhide">Juste pour moi</button></div>`}
+// le lanceur a supprimé le défi : on sort ceux qui sont dedans
+function cvGone(){const s=SY&&SY.run&&SY.sid&&cvGet(SY.sid);if(!s||!s.cancel)return;stopChal(true);bmQ=[];render();toast(`${player(s.by)?.name||'Le lanceur'} a supprimé le défi.`)}
 function cvRefresh(){if(ui.sheet===shConv||ui.sheet===shConvNew)drawSheet();else if(ui.tab==='arena'&&!ui.sheet)render()}
 function cvLiveTxt(){const s=SY&&cvGet(SY.sid);if(!s)return'';const ins=Object.keys(s.rsvp).filter(id=>s.rsvp[id].v==='in'&&id!==S.me),still=ins.filter(id=>!SY.ann[id]).length;
   return `En lice : toi${still?` + ${still}`:', seul'}${Object.keys(SY.ann).length?` · ${Object.keys(SY.ann).length} à terre`:''}`}
@@ -1694,11 +1708,11 @@ function cvChips(s){
 function cvCard(){
   const s=cvCur();if(!s)return'';const st=cvState(s),c=CH[s.ch],by=player(s.by),me=s.rsvp[S.me],ins=Object.values(s.rsvp).filter(r=>r.v==='in').length;
   if(st==='res'){const r=Object.values(s.res),ok=r.filter(x=>x.full).length,mx=s.res[S.me];
-    return `<section class="cv res" data-act="cvopen"><p class="k">Résultats · convocation</p><div class="cvh"><h3>${esc(c.n)}</h3><span class="cd">${ok}<small>sur ${r.length} au bout</small></span></div>
+    return `<section class="cv res" data-act="cvopen"><button type="button" class="cx" data-act="cvx" aria-label="Enlever ce défi"></button><p class="k">Résultats · convocation</p><div class="cvh"><h3>${esc(c.n)}</h3><span class="cd">${ok}<small>sur ${r.length} au bout</small></span></div>
       ${cvChips(s)}<p class="mu2">${mx?mx.full?'Tu es allé au bout. Respect éternel (jusqu’à demain).':mx.ghost?'Tu avais dit chaud, et tu n’es jamais venu. Tout le monde l’a vu.':`Échec : tu as lâché à ${mx.reps}. 0 pt.`:'Tu n’y étais pas. Ils ont parlé de toi.'}</p>
       <div class="row"><button class="btn g" data-act="cvopen">Classement</button><button class="btn" data-act="cvok">OK</button></div></section>`}
   const run=st==='run',lateOk=run&&sNow()-s.at<=6000;
-  return `<section class="cv ${run?'run':''}" data-act="cvopen"><p class="k">${run?'En cours · départ commun':`Convocation · ${s.by===S.me?'lancée par toi':`${esc(by?.name||'?')} vous convoque`}`}</p>
+  return `<section class="cv ${run?'run':''}" data-act="cvopen"><button type="button" class="cx" data-act="cvx" aria-label="Enlever ce défi"></button><p class="k">${run?'En cours · départ commun':`Convocation · ${s.by===S.me?'lancée par toi':`${esc(by?.name||'?')} vous convoque`}`}</p>
     <div class="cvh"><h3>${esc(c.n)}<br><span style="font-size:18px;font-family:var(--cd);font-weight:700;color:#ffd36b">${PTS[s.ch]} pts si tu finis</span></h3><span class="cd"><small>${run?'fin dans':'départ dans'}</small><b data-cd="${run?s.at+cvLen(s):s.at}">${mmss(Math.max(0,((run?s.at+cvLen(s):s.at)-sNow())/1000))}</b></span></div>
     ${s.msg?`<p class="cvq">« ${esc(s.msg)} »</p>`:''}${cvChips(s)}
     ${run?`<p class="mu2">${ins} en lice.${lateOk?' Il est encore temps de sauter dedans.':me&&me.v==='in'?' Ça part sans toi.':''}</p>${lateOk?'<div class="row"><button class="btn" data-act="cvgo">Je saute dedans</button></div>':''}`
@@ -1738,7 +1752,7 @@ function shConv(){
     :run?(sNow()-s.at<=6000?'<button class="btn" style="flex:1" data-act="cvgo">Je saute dedans</button>':'<button class="btn g" style="flex:1" data-act="close">Ça part sans toi</button>')
     :!me?'<button class="btn" style="flex:1" data-act="cvin">Je suis chaud</button><button class="btn g" data-act="cvout">Pas dispo</button>'
     :me.v==='in'?'<button class="btn" style="flex:1" data-act="cvgo">Me mettre en position</button>':'<button class="btn g" style="flex:1" data-act="cvin">Finalement, je viens</button>'}</div>
-  ${s.by===S.me&&st==='wait'?'<div class="row" style="justify-content:center"><button class="lnk" data-act="cvcancel">Annuler la convocation</button></div>':''}`;
+  ${s.by===S.me&&st!=='res'?'<div class="row" style="justify-content:center"><button class="lnk" data-act="cvx">Supprimer ce défi</button></div>':''}`;
 }
 
 /* ---------- vraie app : serveur, connexion, synchro ---------- */
@@ -1850,10 +1864,10 @@ function remote(ev){
   fromDocs();
   if(ev.kind==='music')musicSync();
   if(pumpE&&ui.tab==='arena'&&!ui.sheet){const f=mainFight()||f0;if(f&&f.teams.includes(pumpE.team))ui.pump={t:pumpE.team,st:stageFor(f,pumpE.team),ex:pumpE.ex,pts:pumpE.qty*PTS[pumpE.ex],gain:kgGain(f,pumpE.team,pumpE.qty*PTS[pumpE.ex],true)}}
-  if(['sess','rsvp','res'].includes(ev.kind)){cvNews();syRank();cvAuto()}
+  if(['sess','rsvp','res'].includes(ev.kind)){cvGone();cvNews();syRank();cvAuto()}
   clearTimeout(remote.t);remote.t=setTimeout(()=>{if(SY&&SY.run){if(SY.sid)cvLive();return}if(!myTeam()){if(had)closeSheet();render();return}if(ui.sheet)drawSheet();else render();checkEnds()},120);
 }
-async function resync(){try{let rows,u,i=0;do{u=UPN;rows=await DB.load()}while(u!==UPN&&++i<3);if(syncT)flush();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));PEND.forEach((r,k)=>{if(r.del)SYNC.delete(k);else SYNC.set(k,r)});fromDocs();render();cvNews();musicSync();netOk(true)}catch(e){netOk(false)}}
+async function resync(){try{let rows,u,i=0;do{u=UPN;rows=await DB.load()}while(u!==UPN&&++i<3);if(syncT)flush();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));PEND.forEach((r,k)=>{if(r.del)SYNC.delete(k);else SYNC.set(k,r)});fromDocs();render();cvGone();cvNews();musicSync();netOk(true)}catch(e){netOk(false)}}
 // --- notifications envoyées aux potes ---
 function pushTo(to,title,body,tag){to=[...new Set(to)].filter(id=>id&&id!==S.me);if(!REAL||!to.length)return;pushQ.push({to,title,body,tag});if(!syncT)syncT=setTimeout(flush,300)}
 function pushEntry(e,f,ctx){
@@ -2193,8 +2207,10 @@ const act={
   cvout:()=>{const s=cvCur();if(!s||s.done)return;const x=pick(CV_OUT);s.rsvp[S.me]={v:'out',at:Date.now(),txt:x};save();cvRefresh();toast(`Excuse envoyée : « ${x} »`);pushTo([s.by],`${meP().name} se défile`,`« ${x} »`,'convoc');
     const by=player(s.by);if(!REAL&&by&&s.by!==S.me)setTimeout(()=>notify({title:`${by.name} · ${tname(by.teamId)}`,body:pick(CV_SHAME).replace('{x}',x.replace(/\.$/,'').toLowerCase()),k:'trash'}),3500)},
   cvgo:()=>{const s=cvCur();if(!s)return;if(!s.rsvp[S.me]||s.rsvp[S.me].v!=='in'){s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save()}closeSheet();startChal(s.ch,false,s)},
-  cvok:()=>{const s=cvCur();if(s){s.seen=true;if(REAL)writeLocal();else save()}closeSheet();render()},
-  cvcancel:()=>{const s=cvCur();if(!s||s.by!==S.me||s.done)return;s.cancel=true;save();closeSheet();render();toast('Convocation annulée. Tout le monde va dire que tu as eu peur.')},
+  cvok:()=>{const s=cvCur();if(s)cvHide(s);closeSheet();render()},
+  cvx:()=>{const s=cvCur();if(!s)return;if(s.by===S.me&&!s.done){ui.cvx=s.id;openSheet(shCvDel);return}cvHide(s);closeSheet();render();toast('Défi enlevé.')},
+  cvhide:()=>{const s=cvGet(ui.cvx);if(s)cvHide(s);closeSheet();render();toast('Défi enlevé de ton écran.')},
+  cvcancel:()=>{const s=cvGet(ui.cvx);if(!s||s.by!==S.me||s.done){closeSheet();render();return}s.cancel=true;save();cvHide(s);closeSheet();render();toast('Défi supprimé pour tout le monde.')},
   reset:()=>openSheet(()=>`<h1>Tout remettre à zéro ?</h1><p class="mu">Équipes, joueurs, combats et reps reviennent à la démo de départ.</p><div class="sticky row"><button class="btn" style="flex:1" data-act="resetok">Oui, tout effacer</button><button class="btn g" data-act="close">Non</button></div>`),
   resetok:()=>{S=seed();save();write();closeSheet();ui.tab='arena';render();toast('Démo réinitialisée')},
 };
