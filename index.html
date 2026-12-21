@@ -1419,7 +1419,11 @@ function syTick(){
       if(i>0){if(!SY.audio){dn?(syTone(160,60,.35,.6),sySay('Descends')):(syTone(500,1100,.18,.35),sySay('Monte'))}try{navigator.vibrate&&navigator.vibrate(dn?60:25)}catch(e){}}}
     SY.i=i;$('#syr').textContent=SY.reps;if(SY.sid)cvLive();
   }
-  const sec=Math.floor(t);if(sec!==SY.sec){SY.sec=sec;$('#sytm').textContent=mmss(t)}
+  // compte à rebours jusqu'à la première descente
+  const fd=cu.find(x=>x.k==='down'),lf=fd?fd.t-t:0;
+  if(lf>0){const n=Math.ceil(lf);if(SY.pr!==n&&!SY.blocked){SY.pr=n;$('#sytm').textContent=n;$('#syk').textContent='Attention, ça commence dans';$('#syof').textContent=n<=3?'Prépare-toi à descendre':'Mets-toi en position';if(n<=3)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
+  else if(SY.pr){SY.pr=0;SY.sec=-1;$('#syk').textContent=CH[SY.id].n;$('#syof').textContent='sur '+mmss(SY.end)}
+  const sec=Math.floor(t);if(lf<=0&&sec!==SY.sec){SY.sec=sec;$('#sytm').textContent=mmss(t)}
   $('#syb').style.width=(Math.max(0,t)/SY.end*100).toFixed(2)+'%';
   SY.raf=requestAnimationFrame(syTick);
 }
