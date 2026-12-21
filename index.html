@@ -200,6 +200,33 @@ label.f{display:block;font:600 15px var(--cd);color:var(--mu);margin:16px 0 6px}
 .bigh svg{width:120px!important;height:120px}
 .bigh b{font:400 64px/1 var(--hd);color:#0d0d0e;background:var(--c);padding:10px 22px;border-radius:40px;margin:10px 0}
 .show .gap{margin-top:14px}
+/* accueil : le combat et le podium remplissent l'écran, le reste vient en descendant (--ch = barres du haut et du bas) */
+body.arena #app{padding-top:0}
+body.arena #app>.cv{margin-top:12px}
+body.arena #app>.show{margin:0 calc(-1*max(16px,env(safe-area-inset-left)));border:0;border-radius:0}
+.stage{display:flex;flex-direction:column;height:max(350px,calc(100vh - var(--ch,250px)));height:max(350px,calc(100dvh - var(--ch,250px)))}
+.stage .rh{padding:10px 16px 8px;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.stage .rh h1{grid-column:1/-1;font-size:clamp(26px,7.6vw,46px);line-height:1.1;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage .rh .tag{justify-self:start}
+.stage .fin{font:600 14px var(--cd);color:var(--mu);white-space:nowrap}.stage .fin b{color:var(--ink);font-weight:700}
+.show>.tl{padding:14px 18px 0;margin:0}
+.stage .podium{flex:1;min-height:0;padding:30px 6px 0;gap:5px}
+.stage .pc{height:70%}
+.stage .pc.r1{height:100%}
+.stage .pc.r2{height:82%}
+.stage .podium.n1 .pc{flex-basis:80%}
+.stage .phd{flex:none;padding-bottom:6px}
+.stage .pc.r1 .phd .bdg{width:clamp(40px,7vh,72px);height:clamp(40px,7vh,72px)}
+.stage .phd .nm{font-size:18px;-webkit-line-clamp:1}.stage .pc.r1 .phd .nm{font-size:24px}
+.stage .pb{flex:1;min-height:0!important;container-type:size;justify-content:center;gap:0;padding:6px 3px 2px}
+.stage .pb>*{flex:none}
+.stage .rk,.stage .pc.r1 .rk{font-size:min(84px,21cqh,34cqi)}
+.stage .pb .bn .sc,.stage .pc.r1 .pb .bn .sc{font-size:min(128px,33cqh,calc(180cqi/var(--L,4)))}
+.stage .pb small{font-size:clamp(11px,7cqh,16px);line-height:1.1;margin:min(1.5cqh,6px) 0}
+.stage .kgp,.stage .pc.r1 .kgp{font-size:min(38px,15cqh,17cqi);padding:.2em .55em;margin-top:min(3cqh,12px)}
+.stage .rk{margin-bottom:min(2cqh,10px)}
+.show .cvn{width:calc(100% - 36px);margin:0 18px 12px}
+.stage .pc.pump .pb{overflow:visible}
 .dock{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:29;background:#111113;border-top:1px solid var(--ln);padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));display:none}
 body.arena .dock{display:block}
 body.arena #app{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
@@ -742,6 +769,9 @@ const icon={
   teams:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.6.3 4.5 2.4 4.5 5.5"/></svg>',
   log:'<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'};
 
+// place prise par les barres fixes, pour que le podium remplisse exactement le reste
+function fitArena(){const d=$('#dock').getBoundingClientRect();if(d.height)document.documentElement.style.setProperty('--ch',Math.floor($('.top').offsetHeight+innerHeight-d.top)+'px')}
+addEventListener('resize',()=>fitArena());document.fonts?.ready.then(()=>fitArena());
 function drawNb(){
   const st=REAL?notifState():'demo',b=$('#nbar'),h={
     off:'<p><b>Active les notifs</b>Sinon tu rates les défis et les insultes.</p><button class="btn" data-act="notifon">Activer</button>',
@@ -750,7 +780,7 @@ function drawNb(){
   if(b._h!==h){b._h=h;b.innerHTML=h;b.hidden=!h}
   document.body.classList.toggle('nb',!!h);
 }
-document.addEventListener('visibilitychange',()=>{if(REAL&&document.visibilityState==='visible'&&S&&($('#hub')||!document.body.classList.contains('gating')))drawNb()});
+document.addEventListener('visibilitychange',()=>{if(REAL&&document.visibilityState==='visible'&&S&&($('#hub')||!document.body.classList.contains('gating'))){drawNb();fitArena()}});
 function drawTop(){
   drawNb();
   const p=meP(),t=myTeam();
@@ -829,13 +859,12 @@ function show(f,others){
   const col=(r,i)=>{const t=team(r.id),[v,u]=big(r);
     return `<div class="pc r${i+1} ${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" aria-label="${i+1}e : ${esc(tname(r.id))}, détail de l’équipe" style="--c:${esc(t?.color||'#666')}">
       <div class="phd">${i===0&&r.pts>0?'<span class="crown">♛</span>':''}${badge(t)}<b class="nm">${esc(tname(r.id))}</b>${r.id===tid?'<em class="you">Toi</em>':''}</div>
-      <div class="pb"><span class="rk">${i+1}</span><span class="bn"><b class="sc" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}</span><small>${unit}</small><span class="kgp">${kgOf(r)}</span></div></div>`};
+      <div class="pb"><span class="rk">${i+1}</span><span class="bn"><b class="sc" style="--L:${Math.max(3,String(fmt(v)).length+(u?1:0))}" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}</span><small>${unit}</small><span class="kgp">${kgOf(r)}</span></div></div>`};
   const top=n>=3?[1,0,2]:n===2?[1,0]:[0];
-  const pod=`<div class="podium n${Math.min(n,3)}">${top.map(k=>col(rows[k],k)).join('')}</div>`+(n>3?`<ol class="rest">${rows.slice(3).map((r,k)=>{const i=k+3,t=team(r.id),[v,u]=big(r);
+  const pod=`<div class="podium n${Math.min(n,3)}">${top.map(k=>col(rows[k],k)).join('')}</div>`,rest=(n>3?`<ol class="rest">${rows.slice(3).map((r,k)=>{const i=k+3,t=team(r.id),[v,u]=big(r);
     return `<li class="${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" style="--c:${esc(t?.color||'#666')}"><span class="lp">${i+1}</span>${badge(t)}<span class="ln2">${esc(tname(r.id))}${r.id===tid?'<em class="you">Toi</em>':''}<small>${kgOf(r)}</small></span><b class="bn"><b class="sc" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}<small>${unit}</small></b></li>`}).join('')}</ol>`:'');
-  return `<section class="show"><div class="rh"><span class="tag">${f.mode==='race'?`Premier à 140 kg · ${fmt(f.goal)} pts`:MODES[f.mode].n} · ${n} équipes</span><h1>${esc(f.name)}</h1>
-    ${timeline(f,res)}</div>
-    ${terr}${pod}${gapMsg(f,res,tid)}
+  return `<section class="show"><div class="stage"><div class="rh"><span class="tag">${f.mode==='race'?`Premier à 140 kg · ${fmt(f.goal)} pts`:MODES[f.mode].n} · ${n} équipes</span>${isFinite(end)?`<span class="fin">Fin dans <b data-end="${end}">${left(end-Date.now())}</b></span>`:''}<h1>${esc(f.name)}</h1></div>
+    ${pod}</div>${rest}${terr}${timeline(f,res)}${gapMsg(f,res,tid)}
     <div class="pf"><button class="btn g" data-act="joinrace" data-id="${f.id}">+ Ajouter dans la course</button><button class="btn o" data-act="taunt" data-id="${f.id}">Provoquer</button></div>
     ${cvCur()?'':'<button class="cvn" data-act="cvnew">Convoquer tout le monde à un défi</button>'}
     <div class="row rl"><button class="lnk" data-act="fight" data-id="${f.id}">Détails du combat</button>${others>0?`<button class="lnk" data-act="tab" data-k="fights">${others} autre${others>1?'s':''} combat${others>1?'s':''}</button>`:''}</div></section>`;
@@ -982,7 +1011,7 @@ function render(){
   const v={arena:vArena,fights:vFights,teams:vTeams,log:vLog}[ui.tab]||vArena,app=$('#app');
   const ob={},on={};app.querySelectorAll('[data-mv]').forEach(e=>ob[e.dataset.k]=e.style[e.dataset.mv]);app.querySelectorAll('.sc[data-n]').forEach(e=>on[e.dataset.k]=+e.dataset.n);
   const oy={};app.querySelectorAll('[data-pt]').forEach(e=>{const b=e.getBoundingClientRect();oy[e.dataset.pt]={x:b.left+b.width/2,y:b.bottom,w:b.width,rk:+e.dataset.rk}});
-  app.innerHTML=v();drawTop();drawDock();
+  app.innerHTML=v();drawTop();drawDock();fitArena();
   const pump=ui.pump;ui.pump=null;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const mv=[...app.querySelectorAll('[data-mv]')].filter(e=>ob[e.dataset.k]&&ob[e.dataset.k]!==e.style[e.dataset.mv]);
