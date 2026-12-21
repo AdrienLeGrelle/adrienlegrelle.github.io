@@ -1629,11 +1629,11 @@ const CV_SHAME=["« {x} » ? Personne ne te croit.", "« {x} ». Même ton chien
 const CV_CALL=["Tout le monde au sol. Même toi, là-bas.", "Le dernier paie sa tournée.", "Ceux qui ne viennent pas font la vaisselle.", "Pas d’excuse, même les bonnes.", "On va voir qui a vraiment des bras.", "Le premier qui lâche offre les pizzas."];
 const SY_PRE=["T’as peur, hein ?", "T’as les boules ?", "Franchement, je pense que tu ne vas pas y arriver.", "T’as l’air tout fébrile aujourd’hui.", "10 dollars que tu n’y arrives pas.", "Tes bras tremblent déjà. Ça n’a pas commencé.", "Il est encore temps d’appeler ta mère.", "Respire. Profite. Ça ne va pas durer.", "J’ai vu des spaghettis plus solides que toi.", "Le sol t’attend. Il a l’habitude.", "20 dollars que tu triches sur la dernière.", "Tu transpires déjà ? C’est l’intro.", "Ton canapé te manque, avoue.", "Tes potes ont parié contre toi. Moi aussi.", "Tu fais moins le malin, là.", "Souris, c’est ta dernière bonne minute.", "On a prévenu les pompiers, au cas où.", "Tu tiens dix secondes, je t’offre un café.", "Tes bras viennent de demander un congé.", "C’est toi, le bruit de porte qui grince ?", "Tu as signé une décharge, au moins ?", "Fais semblant d’avoir une crampe, vite.", "Même la musique a pitié de toi.", "Regarde les autres. Eux, ils ont des bras.", "Dis au revoir à tes pecs. Enfin, à l’idée.", "Tu viens pour perdre ? Bien organisé.", "Le tapis a plus de motivation que toi.", "Le bouton « J’abandonne » est en haut à droite."];
 // provocations pendant l'attente du départ : une nouvelle toutes les 2,4 s, sans répétition
+const SY_FIX='Tes potes ont parié contre toi. Moi aussi.';
 function syTaunt(on){const l=$('#syl');if(!l||!SY)return;
-  if(!on){if(SY.tn){SY.tn=0;l.textContent='';l.className='sy-l'}return}
-  const n=performance.now();if(SY.say>n||SY.tn&&n-SY.tn<2400)return;SY.tn=n;
-  if(!SY.tq||!SY.tq.length)SY.tq=[...SY_PRE].sort(()=>Math.random()-.5);
-  l.textContent=SY.tq.pop();l.className='sy-l pre';l.style.animation='none';void l.offsetWidth;l.style.animation=''}
+  if(!on){if(SY.tn){SY.tn=0;l.textContent='';l.className='sy-l';delete l.dataset.fix}return}
+  const n=performance.now();if(SY.say>n||SY.tn&&l.dataset.fix)return;SY.tn=n;l.dataset.fix=1;
+  l.textContent=SY_FIX;l.className='sy-l pre';l.style.animation='none';void l.offsetWidth;l.style.animation=''}
 const CV_DROP=["{n} s’écroule à {r}. On a senti le sol bouger.", "{n} lâche à {r}. Le tapis fait un câlin.", "{n} abandonne à {r}. On a tout vu.", "{n} : fini à {r}. Quelqu’un a une civière ?", "{n} s’arrête à {r}. Ses bras ont démissionné.", "{n} tombe à {r}. Tu tiens encore, toi."];
 const CV_MIN=[1,2,5,15,30];
 const cvGet=id=>(S.sess||[]).find(s=>s.id===id);
@@ -1697,7 +1697,7 @@ function syRoom(){
   if(el._h!==h){el._h=h;el.innerHTML=h}
   const n=l.filter(x=>x.k==='in').length,k=$('#syk');if(k)k.textContent=n<2?'On attend les autres · départ dans':`${n} chauds · départ dans`;
 }
-function sySayIt(n,t){const l=$('#syl');if(!l||!SY)return;SY.say=performance.now()+4500;SY.tn=1;l.innerHTML=`<b>${esc(n)}</b>« ${esc(t)} »`;l.className='sy-l pre say';l.style.animation='none';void l.offsetWidth;l.style.animation='';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+function sySayIt(n,t){const l=$('#syl');if(!l||!SY)return;SY.say=performance.now()+4500;SY.tn=1;delete l.dataset.fix;l.innerHTML=`<b>${esc(n)}</b>« ${esc(t)} »`;l.className='sy-l pre say';l.style.animation='none';void l.offsetWidth;l.style.animation='';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 function syIdeas(){const el=$('#syps');if(el)el.innerHTML=[...SY_PRE].filter(x=>x.length<=52).sort(()=>Math.random()-.5).slice(0,3).map(x=>`<button type="button" data-sy="idea">${esc(x)}</button>`).join('')}
 function syPunch(t){t=(t||'').trim().slice(0,80);const s=SY&&SY.run&&cvGet(SY.sid);if(!t||!s||sNow()>=s.at)return;
   if(SY.pt&&Date.now()-SY.pt<1500){toast('Doucement, laisse-les encaisser.');return}SY.pt=Date.now();
