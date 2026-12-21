@@ -445,6 +445,17 @@ body.arena #app{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
 .sy-l{margin:10px 0 0;min-height:22px;font:700 16px/1.2 var(--cd);color:#ffd36b}
 .sy-l.pre{margin-top:26px;min-height:96px;max-width:340px;font-size:30px;line-height:1.1;text-wrap:balance;animation:sytn .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes sytn{from{transform:scale(.7) rotate(-3deg);opacity:0}}
+.sy-rk{list-style:none;margin:18px 0 0;padding:0;width:min(100%,420px);display:grid;gap:6px;max-height:31vh;overflow:auto}
+.sy-rk li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.34);border-radius:12px;padding:7px 12px;font:700 19px/1.1 var(--cd);text-align:left}
+.sy-rk li i{font:400 20px var(--hd);min-width:22px;opacity:.7}.sy-rk li b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sy-rk li.me{box-shadow:inset 0 0 0 2px #ffd36b}.sy-rk li.ko{opacity:.62}.sy-rk li.ko b{text-decoration:line-through}.sy-rk li.ko span{color:#ff8a70}
+.sy-tap{margin:14px 0 0;background:#ffd36b;color:#0d0d0e;border-radius:12px;padding:10px 16px;font:700 19px var(--cd)}
+#boom{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:#ff2a12;color:#0d0d0e;pointer-events:none}
+#boom.on{display:flex;animation:bmi .32s cubic-bezier(.3,1.7,.5,1)}
+#boom b{font:400 clamp(64px,23vw,190px)/.92 var(--hd);text-transform:uppercase;overflow-wrap:anywhere;color:#fff}
+#boom em{font:400 clamp(40px,12.5vw,100px)/1 var(--hd);text-transform:uppercase;font-style:normal;margin-top:10px}
+#boom span{font:700 24px/1.2 var(--cd);margin-top:16px}
+@keyframes bmi{from{transform:scale(1.7) rotate(-4deg);opacity:0}}
 .sy-lc{font:700 14px var(--cd);text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 .nt{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:80;max-width:480px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:22px;background:rgba(38,38,42,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.55);transform:translateY(-130%);transition:transform .45s cubic-bezier(.3,1.3,.5,1);cursor:pointer}
 .nt.on{transform:none}
@@ -508,6 +519,7 @@ body.offline .top::after{content:'Hors ligne : tes séries partent dès que le r
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Annuler</button></div>
 <div class="flash" id="flash" data-act="unflash"></div>
 <div class="nt" id="nt" role="status" aria-live="polite"></div>
+<div id="boom" role="alert"></div>
 <div class="sally" id="sally" role="dialog" aria-modal="true" aria-label="Défi Sally"></div>
 
 <script src="config.js"></script>
@@ -1416,22 +1428,35 @@ let SY=null;
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function syTone(f0,f1,dur,vol){if(!S.snd||!SY?.ac)return;const a=SY.ac,t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur+.05);o.connect(g).connect(SY.out);o.start(t);o.stop(t+dur+.1)}
 function sySay(w){if(!S.snd||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='fr-FR';u.rate=1.15;u.pitch=.8;speechSynthesis.speak(u)}catch(e){}}
-const syNow=()=>SY.audio?(SY.started?SY.audio.currentTime:(Date.now()-SY.at)/1000):(performance.now()-SY.t0)/1000;
-function startChal(id,cal,sx){
+// même heure pour tous les téléphones : celle du serveur
+let OFF=0;const sNow=()=>Date.now()+OFF;
+async function clockSync(){if(!REAL)return;let best=1e9;for(let i=0;i<3;i++){try{const a=Date.now(),v=+await DB.rpc('server_now',{}),b=Date.now();if(v&&b-a<best){best=b-a;OFF=Math.round(v-(a+b)/2)}}catch(e){return}}}
+const syNow=()=>SY.sid?(sNow()-SY.at)/1000:SY.audio?(SY.started?SY.audio.currentTime:(Date.now()-SY.at)/1000):(performance.now()-SY.t0)/1000;
+// branche la musique ; appelée aussi si elle finit de se charger pendant l'attente
+function syAttach(){const id=SY.id;const a=new Audio();a.src=URL.createObjectURL(AUD[id]);a.preload='auto';SY.audio=a;SY.url=a.src;
+    a.addEventListener('ended',()=>{if(SY&&SY.run)SY.cal?calDone():finishChal(true)});
+    if(SY.at&&SY.at-sNow()>1500){a.muted=true;const pr=a.play();const un=()=>{if(SY&&SY.audio===a&&!SY.started){a.pause();a.currentTime=0}a.muted=false};pr&&pr.then?pr.then(un,un):un()}
+    else{SY.started=true;if(SY.at&&sNow()>SY.at)a.currentTime=(sNow()-SY.at)/1000;
+      const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}})}
+}
+// un toucher suffit à l'iPhone pour autoriser le son
+function syUnlock(){
+  if(!SY||!SY.run)return;SY.tap=true;$('#sytap')?.remove();try{SY.ac?.resume?.()}catch(e){}
+  const a=SY.audio;if(!a)return;
+  if(SY.blocked){if(SY.sid)try{a.currentTime=Math.max(0,syNow())}catch(e){}SY.blocked=false;a.play()?.catch(()=>{if(SY&&SY.audio===a)SY.blocked=true})}
+  else if(SY.sid&&!SY.started&&!SY.unl){SY.unl=1;a.muted=true;const un=()=>{if(SY&&SY.audio===a&&!SY.started){a.pause();a.currentTime=0}a.muted=false},p=a.play();p&&p.then?p.then(un,un):un()}
+}
+function startChal(id,cal,sx,auto){
   if(!myTeam()){toast('Rejoins une équipe d’abord');return}
   const c=CH[id],cu=chCues(id);
   if(cal&&!AUD[id]){openSheet(shChal);toast('Charge d’abord la musique');return}
   if(!cal&&!cu){openSheet(shChal);toast('Cale d’abord les signaux de cette musique');return}
   stopChal(true);
-  if(sx&&Date.now()-sx.at>6000){toast('Trop tard, ça a commencé sans toi. Lance-le en solo.');return}
-  SY={id,cal,cues:cal?[{t:0,k:'up'}]:cu,run:true,i:-1,reps:0,tx:0,sid:sx?.id||null,at:sx?.at||0,ann:{}};
+  if(sx&&sNow()-sx.at>6000){toast('Trop tard, ça a commencé sans toi. Lance-le en solo.');return}
+  SY={id,cal,cues:cal?[{t:0,k:'up'}]:cu,run:true,i:-1,reps:0,tx:0,sid:sx?.id||null,at:sx?.at||0,ann:{},auto:!!auto,tap:!auto};
   SY.total=cal?0:cu.filter(x=>x.k==='down').length;SY.end=cal?Infinity:chEnd(id,cu);
-  if(AUD[id]){const a=new Audio();a.src=URL.createObjectURL(AUD[id]);a.preload='auto';SY.audio=a;SY.url=a.src;
-    a.addEventListener('ended',()=>{if(SY&&SY.run)SY.cal?calDone():finishChal(true)});
-    if(SY.at&&SY.at-Date.now()>1500){a.muted=true;const pr=a.play();const un=()=>{if(SY&&SY.audio===a&&!SY.started){a.pause();a.currentTime=0}a.muted=false};pr&&pr.then?pr.then(un,un):un()}
-    else{SY.started=true;if(SY.at&&Date.now()>SY.at)a.currentTime=(Date.now()-SY.at)/1000;
-      const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}})}}
-  else{const dl=SY.at?(SY.at-Date.now())/1000:3;SY.t0=performance.now()+dl*1000;
+  if(AUD[id])syAttach();
+  else{const dl=SY.at?(SY.at-sNow())/1000:3;SY.t0=performance.now()+dl*1000;
     try{SY.ac=ac=ac||new(window.AudioContext||window.webkitAudioContext)();SY.ac.resume?.();SY.out=SY.ac.createGain();SY.out.connect(SY.ac.destination);
       if(S.snd){const t0=SY.ac.currentTime+dl;for(let b=Math.max(0,Math.ceil(-dl/.6));b<SY.end/.6;b++){const t=t0+b*.6,o=SY.ac.createOscillator(),g=SY.ac.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(b%2?.12:.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(SY.out);o.start(t);o.stop(t+.2)}}}catch(e){}}
   try{navigator.wakeLock?.request('screen').then(l=>{if(SY)SY.lock=l;else l.release()}).catch(()=>{})}catch(e){}
@@ -1439,11 +1464,11 @@ function startChal(id,cal,sx){
   el.innerHTML=cal?`<div class="sy-top"><span><b id="syr">0</b> pompes</span><span id="syt">0:00</span><button type="button" data-sy="caldone">Terminer</button></div>
     <div class="sy-mid"><p class="sy-k">Caler ${esc(c.n)}</p><h1 id="syc">En haut</h1><p class="sy-s" id="sys">Écoute la musique. Reste appuyé sur la zone bleue tant qu’il faut être en bas, relâche quand il faut remonter.</p></div>
     <button type="button" class="sy-pad" id="sypad">Maintiens = en bas</button>`
-  :`<div class="sy-top"><span><b id="syr">0</b>/${SY.total}</span><button type="button" data-sy="stop">J’abandonne</button></div>
-    <div class="sy-mid">${SY.sid?`<p class="sy-lc" id="sylc">${cvLiveTxt()}</p>`:''}<p class="sy-k" id="syk">${SY.sid&&SY.at>Date.now()?'Départ commun dans':esc(c.n)}</p>
+  :`<div class="sy-top"><span><b id="syr">0</b>/${SY.total}</span><button type="button" data-sy="stop" id="systop">${SY.sid&&SY.at>sNow()?'Pas dispo':'J’abandonne'}</button></div>
+    <div class="sy-mid">${SY.sid?`<p class="sy-lc" id="sylc">${cvLiveTxt()}</p>`:''}<p class="sy-k" id="syk">${SY.sid&&SY.at>sNow()?'Départ commun dans':esc(c.n)}</p>
       <p class="sy-tm" id="sytm">${SY.sid?'…':SY.audio?'0:00':'3'}</p><p class="sy-of" id="syof">sur ${mmss(SY.end)}</p>
-      <div class="sy-pb"><i id="syb"></i></div><p class="sy-l" id="syl"></p></div>`;
-  el.className='sally on up';document.body.style.overflow='hidden';
+      <div class="sy-pb"><i id="syb"></i></div>${SY.auto?'<p class="sy-tap" id="sytap">Touche l’écran pour avoir le son</p>':''}<p class="sy-l" id="syl"></p>${SY.sid?'<ol class="sy-rk" id="syrk"></ol>':''}</div>`;
+  el.className='sally on up';document.body.style.overflow='hidden';syRank();
   if(cal){const pad=$('#sypad');
     pad.addEventListener('pointerdown',e=>{e.preventDefault();if(!SY||!SY.audio)return;if(SY.blocked){SY.audio.play();SY.blocked=false}pad.setPointerCapture(e.pointerId);SY.cues.push({t:+SY.audio.currentTime.toFixed(2),k:'down'});SY.reps++;$('#syr').textContent=SY.reps;el.className='sally on down cal';$('#syc').textContent='En bas';try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}});
     const upf=()=>{if(!SY||!SY.audio||SY.cues[SY.cues.length-1].k!=='down')return;SY.cues.push({t:+SY.audio.currentTime.toFixed(2),k:'up'});el.className='sally on up cal';$('#syc').textContent='En haut'};
@@ -1454,8 +1479,11 @@ function syTick(){
   if(!SY||!SY.run)return;
   const el=$('#sally'),t=syNow();
   if(SY.cal){$('#syt').textContent=mmss(t);SY.raf=requestAnimationFrame(syTick);return}
-  if(t<0){syTaunt(true);const c=Math.ceil(-t);if(SY.cd!==c){SY.cd=c;$('#sytm').textContent=c>59?mmss(c):c;if(c<=5){syTone(500,500,.08,.3);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}if(SY.sid)$('#sylc').textContent=cvLiveTxt()}SY.raf=requestAnimationFrame(syTick);return}
+  if(t<0){if(SY.sid&&!SY.audio&&t<-1&&AUD[SY.id]){try{SY.out?.disconnect()}catch(e){}syAttach()}syTaunt(true);const c=Math.ceil(-t);if(SY.cd!==c){SY.cd=c;$('#sytm').textContent=c>59?mmss(c):c;if(c<=5){syTone(500,500,.08,.3);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}if(SY.sid)$('#sylc').textContent=cvLiveTxt()}SY.raf=requestAnimationFrame(syTick);return}
   if(SY.audio&&!SY.started){SY.started=true;const a=SY.audio;a.muted=false;try{a.currentTime=Math.max(0,t)}catch(e){}const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}});SY.raf=requestAnimationFrame(syTick);return}
+  if(SY.sid){const b=$('#systop');if(b&&!SY.live){SY.live=1;b.textContent='J’abandonne'}
+    // la musique suit l'heure commune, même si un téléphone a ramé
+    const a=SY.audio;if(a&&SY.started&&!a.paused&&!SY.blocked&&Math.abs(a.currentTime-t)>.3&&t<(a.duration||1e9)&&performance.now()-(SY.fix||0)>3000){SY.fix=performance.now();try{a.currentTime=t}catch(e){}}}
   if(t>=SY.end){finishChal(true);return}
   if(!SY.go){SY.go=1;$('#syk').textContent=CH[SY.id].n}
   const cu=SY.cues;let i=-1;while(i+1<cu.length&&cu[i+1].t<=t)i++;
@@ -1479,7 +1507,7 @@ function syTick(){
 }
 function stopChal(silent){
   if(!SY)return;SY.run=false;cancelAnimationFrame(SY.raf);try{SY.out&&SY.out.disconnect()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{SY.lock?.release()}catch(e){}
-  if(SY.audio){try{SY.audio.pause()}catch(e){}if(SY.url)setTimeout(()=>URL.revokeObjectURL(SY.url),1000)}
+  if(SY.audio){try{SY.audio.pause()}catch(e){}const u=SY.url;if(u)setTimeout(()=>URL.revokeObjectURL(u),1000)}
   if(silent){SY=null;$('#sally').className='sally';document.body.style.overflow=''}
 }
 function calDone(){
@@ -1490,20 +1518,25 @@ function calDone(){
     <div class="sy-act">${n?`<button class="btn" data-sy="calsave">Enregistrer</button>`:''}<button class="btn g" data-sy="calagain">Refaire</button><button class="lnk" data-sy="close">Annuler</button></div></div>`;
 }
 function finishChal(full){
+  if(full&&SY.sid&&SY.auto&&!SY.tap){const x=cvGet(SY.sid);stopChal(true);if(x)cvResolve(x);return}
   const id=SY.id,tot=SY.total,reps=full?tot:SY.reps;stopChal(false);SY.done=full;
-  const cs=SY.sid&&cvGet(SY.sid);if(cs){cs.res[S.me]={reps,full,tot};save()}
+  const cs=SY.sid&&cvGet(SY.sid);if(cs){cs.res[S.me]={reps,full,tot,at:sNow()};save();if(!full)pushTo(Object.keys(cs.rsvp).filter(i=>cs.rsvp[i].v==='in'),`${meP().name} abandonne ${CH[id].short} !`,`Échec : lâché à ${reps} sur ${tot}. ${pick(CV_SHAME_KO)}`,'convoc')}
   S.best=S.best||{};const bk=id+S.me,best=S.best[bk]||0,rec=reps>best;
   if(reps>0&&rec){S.best[bk]=reps;save()}
-  const tt=full?(id==='s'?'Sally domptée':'Quarantaine finie'):reps>=tot*.66?'Pas loin':reps>=tot*.33?'La musique a gagné':reps?'Broyé':'Même pas descendu';
+  const tt=cs&&!full?'Échec':full?(id==='s'?'Sally domptée':'Quarantaine finie'):reps>=tot*.66?'Pas loin':reps>=tot*.33?'La musique a gagné':reps?'Broyé':'Même pas descendu';
   if(full&&!SY.audio){syTone(400,1200,.5,.4);sySay('Bravo')}
   $('#sally').className='sally on sres';
   $('#sally').innerHTML=`<div class="sy-mid"><p class="sy-k">${full?`${tot} sur ${tot}`:'Tu as lâché'}${rec&&reps?' · nouveau record':''}</p><h1>${tt}</h1>
-    <p class="sy-big">${reps}<small>/${tot}</small></p><p class="sy-s">${full?`${fmt(PTS[id])} pts à envoyer. Respect.`:`Tout ou rien : 0 pt. ${reps?`Tu as tenu ${reps} pompes sur ${tot}.`:'Même pas une pompe tenue.'}`}${best&&!rec?` Ton record : ${best}/${tot}.`:''}</p>
+    <p class="sy-big">${reps}<small>/${tot}</small></p><p class="sy-s">${full?`${fmt(PTS[id])} pts à envoyer. Respect.`:`${cs?'Défi raté':'Tout ou rien'} : 0 pt. ${reps?`Tu as tenu ${reps} pompe${reps>1?'s':''} sur ${tot}.`:'Même pas une pompe tenue.'}`}${best&&!rec?` Ton record : ${best}/${tot}.`:''}</p>${cs?'<ol class="sy-rk" id="syrk"></ol>':''}
     <div class="sy-act">${cs?`<button class="btn${full?'':' g'}" data-sy="cvres">${full?`Envoyer ${fmt(PTS[id])} pts et voir le classement`:'Voir le classement'}</button>`:`${full?`<button class="btn" data-sy="send">Envoyer ${fmt(PTS[id])} pts</button>`:''}<button class="btn g" data-sy="again">Recommencer</button>`}<button class="lnk" data-sy="close">${full?'Fermer sans envoyer':'Fermer'}</button></div></div>`;
+  syRank();
 }
-$('#sally').addEventListener('click',e=>{if(SY&&SY.blocked&&SY.audio){SY.audio.play();SY.blocked=false}
+$('#sally').addEventListener('click',e=>{syUnlock();
   const b=e.target.closest('[data-sy]');if(!b)return;const k=b.dataset.sy,id=SY?.id;
-  if(k==='stop'){if(SY&&SY.run)finishChal(false)}
+  if(k==='stop'){if(!SY||!SY.run)return;
+    if(SY.sid&&syNow()<0){stopChal(true);act.cvout();return}
+    if(SY.sid&&!SY.sure){SY.sure=1;b.textContent='Sûr ? Touche encore';setTimeout(()=>{if(SY&&SY.run&&b.isConnected){SY.sure=0;b.textContent='J’abandonne'}},3000);return}
+    finishChal(false)}
   else if(k==='again')startChal(id);
   else if(k==='close')stopChal(true);
   else if(k==='cvres'){const d=SY.done;if(d){const sid=SY.sid;stopChal(true);addEntry(id,1,Date.now());cvResolve(cvGet(sid));openSheet(shConv)}else{stopChal(true);openSheet(shConv)}}
@@ -1534,7 +1567,7 @@ const cvTot=s=>(chCues(s.ch)||[]).filter(x=>x.k==='down').length||30;
 const cvTeams=()=>mainFight()?.teams||[myTeam()?.id].filter(Boolean);
 function cvPeople(s){if(REAL)return people(s?s.teams||[]:cvTeams());const mf=mainFight();return S.players.filter(p=>p.teamId&&(!mf||mf.teams.includes(p.teamId)))}
 function cvCreate(ch,min,msg,by){
-  const now=Date.now(),at=now+min*6e4,s={id:uid(),ch,by,at,created:now,msg,rsvp:{},q:[],plan:{},res:{},rem:{},done:false,seen:false};if(REAL)s.teams=cvTeams();
+  const now=sNow(),at=now+min*6e4,s={id:uid(),ch,by,at,created:now,msg,rsvp:{},q:[],plan:{},res:{},rem:{},done:false,seen:false};if(REAL)s.teams=cvTeams();
   s.rsvp[by]={v:'in',at:now,txt:msg};
   const win=Math.min(min*6e4*.6,40000);
   if(!REAL)cvPeople().forEach(p=>{if(p.id===by||p.id===S.me)return;const v=Math.random()<.68?'in':'out';
@@ -1553,8 +1586,38 @@ function botConv(){
 function cvRefresh(){if(ui.sheet===shConv||ui.sheet===shConvNew)drawSheet();else if(ui.tab==='arena'&&!ui.sheet)render()}
 function cvLiveTxt(){const s=SY&&cvGet(SY.sid);if(!s)return'';const ins=Object.keys(s.rsvp).filter(id=>s.rsvp[id].v==='in'&&id!==S.me),still=ins.filter(id=>!SY.ann[id]).length;
   return `En lice : toi${still?` + ${still}`:', seul'}${Object.keys(SY.ann).length?` · ${Object.keys(SY.ann).length} à terre`:''}`}
+const CV_SHAME_KO=['On va en parler au mariage.','Flamby confirmé.','Le sol a gagné.','Sa mère est prévenue.','Applaudissez quand même. Non, en fait.'];
+// classement en direct : ceux qui tiennent, puis les tombés, du plus tenace au plus fragile
+function syRank(){
+  const el=$('#syrk'),s=SY&&cvGet(SY.sid);if(!el||!s)return;
+  const t=(sNow()-s.at)/1000,cu=chCues(s.ch)||[],now=cu.filter((x,i)=>x.k==='down'&&cu[i+1]&&cu[i+1].t<=t).length;
+  const rows=Object.keys(s.rsvp).filter(id=>s.rsvp[id].v==='in').map(id=>{const x=s.res[id];return {id,ko:!!x&&!x.full,ok:!!x&&x.full,v:x?x.reps:now}}).sort((a,b)=>a.ko-b.ko||b.v-a.v||(a.id===S.me?-1:1));
+  let rk=0;const h=rows.map((o,i)=>{if(!i||o.v!==rows[i-1].v||o.ko!==rows[i-1].ko)rk=i+1;return `<li class="${o.ko?'ko':''} ${o.id===S.me?'me':''}"><i>${t<0?'':rk}</i><b>${o.id===S.me?'Toi':esc(player(o.id)?.name||'?')}</b><span>${o.ko?'Échec · '+o.v:o.ok?'Au bout':t<0?'Prêt':o.v+' · tient'}</span></li>`}).join('');
+  if(el._h!==h){el._h=h;el.innerHTML=h}
+}
+const BM=new Set();let bmQ=[],bmT=null;
+function boomNext(){const x=bmQ.shift(),el=$('#boom');if(!x){bmT=null;el.className='';return}
+  el.innerHTML=`<b>${esc(x.n)}</b><em>abandonne</em><span>${esc(x.s)}</span>`;el.className='';void el.offsetWidth;el.className='on';
+  thump();try{navigator.vibrate&&navigator.vibrate([80,60,80,60,200])}catch(e){}
+  bmT=setTimeout(boomNext,2300)}
+// un pote vient de lâcher : tout le monde le voit en plein écran
+function cvNews(){
+  const s=(SY&&cvGet(SY.sid))||cvCur();if(!REAL||!s||sNow()<s.at)return;
+  Object.entries(s.res||{}).forEach(([id,x])=>{const k=s.id+id;if(id===S.me||x.full||x.ghost||BM.has(k))return;BM.add(k);if(sNow()-(x.at||0)>15e3)return;
+    const st=Object.keys(s.rsvp).filter(i=>s.rsvp[i].v==='in'&&!s.res[i]);
+    bmQ.push({n:player(id)?.name||'?',s:`Lâché à ${x.reps} sur ${x.tot}. ${st.length===1&&st[0]===S.me?'Il ne reste que toi.':st.length?`Encore ${st.length} en lice.`:''}`});if(!bmT)boomNext()});
+  syRank();
+}
+// convocation reçue : on entre directement dans le défi, départ à la même seconde pour tous
+function cvAuto(){
+  if(!REAL||SY||document.visibilityState!=='visible'||!myTeam())return;
+  const ok=x=>{const l=x.at-sNow();return !x.cancel&&!x.done&&!x.seen&&l>1500&&l<=125e3&&x.rsvp[S.me]?.v!=='out'&&chCues(x.ch)};
+  let s=cvCur();if(!s||!ok(s)){const o=(S.sess||[]).find(x=>ok(x)&&(x.teams||[]).some(t=>inTeam(S.me,t)));if(!o)return;if(!o.teams.includes(S.cur))useTeam(o.teams.find(t=>inTeam(S.me,t)));s=cvGet(o.id);if(!s)return}
+  if(!s.rsvp[S.me]){s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud pour ${CH[s.ch].short}`,'« Chaud. » En position, prêt à partir.','convoc')}
+  closeSheet();startChal(s.ch,false,s,!navigator.userActivation?.isActive);
+}
 function cvLive(){const s=cvGet(SY.sid);if(!s)return;
-  if(REAL){Object.entries(s.res||{}).forEach(([id,x])=>{if(id===S.me||SY.ann[id]||x.full)return;SY.ann[id]=x.reps;const p=player(id);$('#syl').textContent=pick(CV_DROP).replace('{n}',p?.name||'?').replace('{r}',x.reps);$('#sylc').textContent=cvLiveTxt();try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}});return}
+  if(REAL){cvNews();syRank();$('#sylc')&&($('#sylc').textContent=cvLiveTxt());Object.entries(s.res||{}).forEach(([id,x])=>{if(id===S.me||SY.ann[id]||x.full)return;SY.ann[id]=x.reps;const p=player(id);$('#syl').textContent=pick(CV_DROP).replace('{n}',p?.name||'?').replace('{r}',x.reps);$('#sylc').textContent=cvLiveTxt();try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}});return}
   Object.keys(s.rsvp).forEach(id=>{if(id===S.me||s.rsvp[id].v!=='in'||SY.ann[id])return;const f=s.plan[id];if(f==null)return;const r=Math.max(1,Math.round(f*SY.total));
     if(SY.reps>=r){SY.ann[id]=r;const p=player(id);$('#syl').textContent=pick(CV_DROP).replace('{n}',p?.name||'?').replace('{r}',r);$('#sylc').textContent=cvLiveTxt();try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}}})}
 function cvResolve(s){
@@ -1571,12 +1634,13 @@ function cvResolve(s){
   notify({title:`${CH[s.ch].n} terminé : ${ok.length} sur ${r.length} au bout`,body:ok.length?`${ok.map(([id])=>nm(id)).join(', ')} : +${PTS[s.ch]} pts chacun.${ko.length?` ${nm(ko[ko.length-1][0])} a lâché à ${ko[ko.length-1][1].reps}, on en reparlera au mariage.`:''}`:'Personne au bout. Sally a gagné. Sally gagne toujours.',k:'cv',act:()=>openSheet(shConv)});
   render();checkEnds();
 }
-function cvState(s){const now=Date.now();return s.done?'res':now<s.at?'wait':'run'}
+function cvState(s){const now=sNow();return s.done?'res':now<s.at?'wait':'run'}
 function cvTick(){
+  cvAuto();
   const s=cvCur();
-  document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=mmss(Math.max(0,(+el.dataset.cd-Date.now())/1000))});
+  document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=mmss(Math.max(0,(+el.dataset.cd-sNow())/1000))});
   if(!s)return;
-  const now=Date.now(),st0=s._st;let ch=false;
+  const now=sNow(),st0=s._st;let ch=false;
   while(s.q.length&&s.q[0].at<=now){const r=s.q.shift(),p=player(r.pid);if(now>s.at+5000)continue;s.rsvp[r.pid]={v:r.v,at:r.at,txt:r.txt};ch=true;
     if(p&&!SY)notify({title:r.v==='in'?`${p.name} est chaud pour ${CH[s.ch].short}`:`${p.name} se défile`,body:`« ${r.txt} »`,k:r.v==='in'?'mate':'trash',act:()=>openSheet(shConv)})}
   const me=s.rsvp[S.me],left=s.at-now,mine=SY&&SY.sid===s.id;
@@ -1598,11 +1662,11 @@ function cvCard(){
   const s=cvCur();if(!s)return'';const st=cvState(s),c=CH[s.ch],by=player(s.by),me=s.rsvp[S.me],ins=Object.values(s.rsvp).filter(r=>r.v==='in').length;
   if(st==='res'){const r=Object.values(s.res),ok=r.filter(x=>x.full).length,mx=s.res[S.me];
     return `<section class="cv res" data-act="cvopen"><p class="k">Résultats · convocation</p><div class="cvh"><h3>${esc(c.n)}</h3><span class="cd">${ok}<small>sur ${r.length} au bout</small></span></div>
-      ${cvChips(s)}<p class="mu2">${mx?mx.full?'Tu es allé au bout. Respect éternel (jusqu’à demain).':mx.ghost?'Tu avais dit chaud, et tu n’es jamais venu. Tout le monde l’a vu.':`Tu as lâché à ${mx.reps}. Tout ou rien : 0 pt.`:'Tu n’y étais pas. Ils ont parlé de toi.'}</p>
+      ${cvChips(s)}<p class="mu2">${mx?mx.full?'Tu es allé au bout. Respect éternel (jusqu’à demain).':mx.ghost?'Tu avais dit chaud, et tu n’es jamais venu. Tout le monde l’a vu.':`Échec : tu as lâché à ${mx.reps}. 0 pt.`:'Tu n’y étais pas. Ils ont parlé de toi.'}</p>
       <div class="row"><button class="btn g" data-act="cvopen">Classement</button><button class="btn" data-act="cvok">OK</button></div></section>`}
-  const run=st==='run',lateOk=run&&Date.now()-s.at<=6000;
+  const run=st==='run',lateOk=run&&sNow()-s.at<=6000;
   return `<section class="cv ${run?'run':''}" data-act="cvopen"><p class="k">${run?'En cours · départ commun':`Convocation · ${s.by===S.me?'lancée par toi':`${esc(by?.name||'?')} vous convoque`}`}</p>
-    <div class="cvh"><h3>${esc(c.n)}<br><span style="font-size:18px;font-family:var(--cd);font-weight:700;color:#ffd36b">${PTS[s.ch]} pts si tu finis</span></h3><span class="cd"><small>${run?'fin dans':'départ dans'}</small><b data-cd="${run?s.at+cvLen(s):s.at}">${mmss(Math.max(0,((run?s.at+cvLen(s):s.at)-Date.now())/1000))}</b></span></div>
+    <div class="cvh"><h3>${esc(c.n)}<br><span style="font-size:18px;font-family:var(--cd);font-weight:700;color:#ffd36b">${PTS[s.ch]} pts si tu finis</span></h3><span class="cd"><small>${run?'fin dans':'départ dans'}</small><b data-cd="${run?s.at+cvLen(s):s.at}">${mmss(Math.max(0,((run?s.at+cvLen(s):s.at)-sNow())/1000))}</b></span></div>
     ${s.msg?`<p class="cvq">« ${esc(s.msg)} »</p>`:''}${cvChips(s)}
     ${run?`<p class="mu2">${ins} en lice.${lateOk?' Il est encore temps de sauter dedans.':me&&me.v==='in'?' Ça part sans toi.':''}</p>${lateOk?'<div class="row"><button class="btn" data-act="cvgo">Je saute dedans</button></div>':''}`
     :!me?`<div class="row"><button class="btn" data-act="cvin">Je suis chaud</button><button class="btn g" data-act="cvout">Pas dispo</button></div>`
@@ -1611,7 +1675,7 @@ function cvCard(){
 }
 function shConvNew(){
   const c=ui.cv,ch=CH[c.ch],me=meP(),n=cvPeople().length-1;
-  return `<h1>Convoquer tout le monde</h1><p class="mu">Tout le monde reçoit une notif, a le temps de répondre, puis part en même temps. Tout ou rien, comme d’habitude.</p>
+  return `<h1>Convoquer tout le monde</h1><p class="mu">Tout le monde reçoit une notif. En ouvrant l’app, chacun entre directement dans le défi et part à la même seconde. Tu abandonnes : c’est un échec, et tout le monde le voit.</p>
   <label class="f">Le défi</label><div class="chips">${Object.values(CH).map(x=>`<button class="chip" data-act="cvch" data-id="${x.id}" aria-pressed="${c.ch===x.id}">${esc(x.n)} · ${PTS[x.id]} pts${chCues(x.id)?'':' · à caler'}</button>`).join('')}</div>
   <label class="f">Départ</label><div class="chips">${CV_MIN.map(m=>`<button class="chip" data-act="cvmin" data-n="${m}" aria-pressed="${c.min===m}">Dans ${m} min</button>`).join('')}</div>
   <label class="f" for="cvtxt">Le petit mot</label><textarea id="cvtxt" class="cvtx" maxlength="140" rows="2" placeholder="Écris ce que tu veux (ex. : Le dernier paie les croissants)">${esc(c.txt)}</textarea>
@@ -1628,17 +1692,17 @@ function shConv(){
   const rank=o=>o.x?(o.x.full?3000:1000+o.x.reps):o.r?o.r.v==='in'?500:100:0;
   ppl.sort((a,b)=>rank(b)-rank(a));
   const row=({p,r,x})=>{let cls,tag,sub;
-    if(s.done&&x){cls=x.full?'in':'dn';tag=x.full?`+${PTS[s.ch]} pts`:x.ghost?'Fantôme':`Lâché à ${x.reps}`;sub=x.full?`${tot}/${tot}, au bout`:x.ghost?'A dit chaud, jamais venu':`${x.reps}/${tot}. Tout ou rien : 0 pt`}
+    if(s.done&&x){cls=x.full?'in':'dn';tag=x.full?`+${PTS[s.ch]} pts`:x.ghost?'Fantôme':`Échec · ${x.reps}`;sub=x.full?`${tot}/${tot}, au bout`:x.ghost?'A dit chaud, jamais venu':`${x.reps}/${tot}. Tout ou rien : 0 pt`}
     else if(r){cls=r.v;tag=r.v==='in'?'Chaud':'Se défile';sub=`« ${esc(r.txt)} »`}
     else{cls='no';tag=st==='wait'?'…':'Absent';sub=st==='wait'?'N’a pas encore répondu':'N’a jamais répondu'}
     return `<li class="${cls}">${av(p)}<p><b>${nm(p)}</b> <span class="mu">${esc(tname(p.teamId))}</span><small>${sub}</small></p><b class="r">${tag}</b></li>`};
   const me=s.rsvp[S.me],run=st==='run';
   return `<span class="tag">${st==='res'?'Résultats':run?'En cours':'Convocation'} · ${s.by===S.me?'lancée par toi':`par ${esc(by?.name||'?')}`}</span><h1>${esc(c.n)}</h1>
-  <p class="mu">${PTS[s.ch]} pts pour chaque joueur qui va au bout. Départ ${new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(s.at)}${st==='wait'?`, dans <b data-cd="${s.at}">${mmss(Math.max(0,(s.at-Date.now())/1000))}</b>`:''}.</p>
+  <p class="mu">${PTS[s.ch]} pts pour chaque joueur qui va au bout. Départ ${new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(s.at)}${st==='wait'?`, dans <b data-cd="${s.at}">${mmss(Math.max(0,(s.at-sNow())/1000))}</b>`:''}.</p>
   ${s.msg?`<p style="font:600 19px var(--cd)">« ${esc(s.msg)} »</p>`:''}
   <ul class="cvl">${ppl.map(row).join('')}</ul>
   <div class="sticky row">${st==='res'?'<button class="btn" style="flex:1" data-act="cvok">OK</button>'
-    :run?(Date.now()-s.at<=6000?'<button class="btn" style="flex:1" data-act="cvgo">Je saute dedans</button>':'<button class="btn g" style="flex:1" data-act="close">Ça part sans toi</button>')
+    :run?(sNow()-s.at<=6000?'<button class="btn" style="flex:1" data-act="cvgo">Je saute dedans</button>':'<button class="btn g" style="flex:1" data-act="close">Ça part sans toi</button>')
     :!me?'<button class="btn" style="flex:1" data-act="cvin">Je suis chaud</button><button class="btn g" data-act="cvout">Pas dispo</button>'
     :me.v==='in'?'<button class="btn" style="flex:1" data-act="cvgo">Me mettre en position</button>':'<button class="btn g" style="flex:1" data-act="cvin">Finalement, je viens</button>'}</div>
   ${s.by===S.me&&st==='wait'?'<div class="row" style="justify-content:center"><button class="lnk" data-act="cvcancel">Annuler la convocation</button></div>':''}`;
@@ -1701,7 +1765,7 @@ function fromDocs(){
   const ss=by('sess').sort((a,b)=>a.created-b.created);
   ss.forEach(s=>{s.rsvp={};s.res={};const o=(old.sess||[]).find(x=>x.id===s.id);LOCALSESS.forEach(k=>{s[k]=o&&o[k]!=null?o[k]:k==='q'?[]:k==='plan'||k==='rem'?{}:undefined});
     const sl=L.sess&&L.sess[s.id];if(sl){if(sl.seen)s.seen=true;if(sl.rem)s.rem={...sl.rem,...s.rem}}
-    if(!o&&!sl&&Date.now()>s.at+9e5)s.seen=true});
+    if(!o&&!sl&&sNow()>s.at+9e5)s.seen=true});
   by('rsvp').forEach(r=>{const s=ss.find(x=>x.id===r.sid);if(s){const {sid,pid,...v}=r;s.rsvp[pid]=v}});
   by('res').forEach(r=>{const s=ss.find(x=>x.id===r.sid);if(s){const {sid,pid,...v}=r;s.res[pid]=v}});
   n.sess=ss;S=n;ver++;CACHE.clear();
@@ -1753,9 +1817,10 @@ function remote(ev){
   fromDocs();
   if(ev.kind==='music')musicSync();
   if(pumpE&&ui.tab==='arena'&&!ui.sheet){const f=mainFight()||f0;if(f&&f.teams.includes(pumpE.team))ui.pump={t:pumpE.team,st:stageFor(f,pumpE.team),ex:pumpE.ex,pts:pumpE.qty*PTS[pumpE.ex],gain:pumpE.qty*PTS[pumpE.ex]/(f.mode==='race'?f.goal:2400)*82}}
+  if(['sess','rsvp','res'].includes(ev.kind)){cvNews();syRank();cvAuto()}
   clearTimeout(remote.t);remote.t=setTimeout(()=>{if(SY&&SY.run){if(SY.sid)cvLive();return}if(!myTeam()){if(had)closeSheet();render();return}if(ui.sheet)drawSheet();else render();checkEnds()},120);
 }
-async function resync(){try{let rows,u,i=0;do{u=UPN;rows=await DB.load()}while(u!==UPN&&++i<3);if(syncT)flush();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));PEND.forEach((r,k)=>{if(r.del)SYNC.delete(k);else SYNC.set(k,r)});fromDocs();render();musicSync();netOk(true)}catch(e){netOk(false)}}
+async function resync(){try{let rows,u,i=0;do{u=UPN;rows=await DB.load()}while(u!==UPN&&++i<3);if(syncT)flush();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));PEND.forEach((r,k)=>{if(r.del)SYNC.delete(k);else SYNC.set(k,r)});fromDocs();render();cvNews();musicSync();netOk(true)}catch(e){netOk(false)}}
 // --- notifications envoyées aux potes ---
 function pushTo(to,title,body,tag){to=[...new Set(to)].filter(id=>id&&id!==S.me);if(!REAL||!to.length)return;pushQ.push({to,title,body,tag});if(!syncT)syncT=setTimeout(flush,300)}
 function pushEntry(e,f,ctx){
@@ -1838,7 +1903,7 @@ async function openDefi(code){
 }
 async function enter(){
   const rows=await DB.load();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));fromDocs();BOOT=true;
-  DB.listen(remote);
+  DB.listen(remote);await clockSync();setInterval(clockSync,6e5);
   const h=location.hash.slice(1);if(['arena','fights','teams','log'].includes(h))ui.tab=h;
   try{const q=new URLSearchParams(location.search);if(q.has('equipe')||q.has('defi')){q.delete('equipe');q.delete('defi');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
   const inv=localStorage.getItem('arena-inv'),err=inv?await joinTeam(inv):null;
@@ -2087,7 +2152,7 @@ const act={
   cvch:d=>{if(!chCues(d.id)){toast('Cale d’abord les signaux de ce défi (onglet Défis)');return}ui.cv.ch=d.id;drawSheet()},
   cvmin:d=>{ui.cv.min=+d.n;drawSheet()},
   cvmsg:d=>{ui.cv.txt=CV_CALL[+d.i];drawSheet();const i=$('#cvtxt');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},
-  cvsend:()=>{const c=ui.cv;const s=cvCreate(c.ch,c.min,(c.txt||'').trim().slice(0,140),S.me);closeSheet();go('arena');toast(`Convocation envoyée à ${cvPeople().length-1} potes. Départ dans ${c.min} min.`)},
+  cvsend:()=>{const c=ui.cv;const s=cvCreate(c.ch,c.min,(c.txt||'').trim().slice(0,140),S.me);closeSheet();go('arena');toast(`Convocation envoyée à ${cvPeople().length-1} potes. Départ dans ${c.min} min.`);cvAuto()},
   cvopen:()=>openSheet(shConv),
   cvin:()=>{const s=cvCur();if(!s||s.done)return;s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud pour ${CH[s.ch].short}`,'« Chaud. » Il sera en position au départ.','convoc');cvRefresh();toast('Tu es chaud. Mets-toi en position avant le départ.')},
   cvout:()=>{const s=cvCur();if(!s||s.done)return;const x=pick(CV_OUT);s.rsvp[S.me]={v:'out',at:Date.now(),txt:x};save();cvRefresh();toast(`Excuse envoyée : « ${x} »`);pushTo([s.by],`${meP().name} se défile`,`« ${x} »`,'convoc');
