@@ -204,7 +204,7 @@ label.f{display:block;font:600 15px var(--cd);color:var(--mu);margin:16px 0 6px}
 body.arena #app{padding-top:0}
 body.arena #app>.cv{margin-top:12px}
 body.arena #app>.show{margin:0 calc(-1*max(16px,env(safe-area-inset-left)));border:0;border-radius:0}
-.stage{display:flex;flex-direction:column;height:max(350px,calc(100vh - var(--ch,250px)));height:max(350px,calc(100dvh - var(--ch,250px)))}
+.stage{display:flex;flex-direction:column;height:max(300px,calc(100vh - 72px - var(--ch,250px)));height:max(300px,calc(100dvh - 72px - var(--ch,250px)))}
 .stage .rh{padding:10px 16px 8px;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
 .stage .rh h1{grid-column:1/-1;font-size:clamp(26px,7.6vw,46px);line-height:1.1;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage .rh .tag{justify-self:start}
@@ -214,7 +214,7 @@ body.arena #app>.show{margin:0 calc(-1*max(16px,env(safe-area-inset-left)));bord
 .fsel button{flex:1 0 auto;max-width:62vw;min-height:40px;padding:0 14px;border-radius:12px;background:#0d0d0e;border:1px solid var(--ln);color:var(--mu);font:700 17px/1 var(--cd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fsel button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0d0d0e;font:400 19px/1 var(--hd);text-transform:uppercase}
 .stage .fin{font:600 14px var(--cd);color:var(--mu);white-space:nowrap}.stage .fin b{color:var(--ink);font-weight:700}
-.show>.tl{padding:14px 18px 0;margin:0}
+.show>.pf{padding:12px;flex-wrap:nowrap}.show>.pf .btn{flex:1 1 0;padding-left:8px;padding-right:8px}
 .stage .podium{flex:1;min-height:0;padding:30px 6px 0;gap:5px}
 .stage .pc{height:70%}
 .stage .pc.r1{height:100%}
@@ -853,7 +853,7 @@ function gapMsg(f,res,tid){
 }
 function rankRows(f,res,tid){
   return `<ol class="rank">${res.rows.map((r,i)=>{const t=team(r.id),[a,b]=score(f,r);
-    return `<li class="${r.id===tid?'me':''}" style="--c:${esc(t?.color||'#666')}"><span class="pos">${i+1}</span>${badge(t)}<span class="nm">${esc(tname(r.id))}${r.id===tid?'<em class="you">Toi</em>':''}<small>${members(r.id).map(p=>esc(p.name)).join(', ')||'Personne'}</small></span><b class="sc" data-k="${f.id+r.id}" data-n="${f.mode==='pts'||f.mode==='race'?r.pts:''}">${a}<small>${b}</small></b><i class="trk"></i><i class="bar" data-mv="width" data-k="${f.id+r.id}" style="width:calc((100% - 36px) * ${(barW(f,res,r)/100).toFixed(3)})"></i></li>`}).join('')}</ol>`;
+    return `<li class="${r.id===tid?'me':''}" style="--c:${esc(t?.color||'#666')}"><span class="pos">${i+1}</span>${badge(t)}<span class="nm">${esc(tname(r.id))}${r.id===tid?'<em class="you">Toi</em>':''}<small>${members(r.id).map(p=>esc(p.name)).join(', ')||'Personne'} · ${kgTxt(kg(Math.max(0,Math.min(1,trackP(f,res,r)))))}</small></span><b class="sc" data-k="${f.id+r.id}" data-n="${f.mode==='pts'||f.mode==='race'?r.pts:''}">${a}<small>${b}</small></b><i class="trk"></i><i class="bar" data-mv="width" data-k="${f.id+r.id}" style="width:calc((100% - 36px) * ${(barW(f,res,r)/100).toFixed(3)})"></i></li>`}).join('')}</ol>`;
 }
 function poster(f){
   const res=calc(f),tid=myTeam()?.id;
@@ -880,26 +880,20 @@ function timeline(f,res){
 // plusieurs combats en cours : on touche un nom pour passer de l'un à l'autre
 function fightSel(f){const l=liveFights().sort((a,b)=>a.start-b.start);
   return l.length<2?'':`<div class="fsel" role="group" aria-label="Choisir le combat">${l.map(x=>`<button type="button" data-act="fsel" data-id="${x.id}" aria-pressed="${x.id===f.id}">${esc(x.name)}</button>`).join('')}</div>`}
-function show(f,others){
-  const res=calc(f),tid=myTeam()?.id,end=res.end,rows=res.rows,n=rows.length;
-  const tot=rows.reduce((a,r)=>a+r.pts,0),raw=rows.map(r=>tot?Math.max(r.pts/tot,.07):1/n),sum=raw.reduce((a,b)=>a+b,0);
-  const terr=`<div class="terr" aria-label="Part du terrain">${rows.map((r,i)=>{const t=team(r.id),w=raw[i]/sum*100,pc=tot?Math.round(r.pts/tot*100):0;
-    return `<div class="seg ${r.id===tid?'me':''}" data-t="${r.id}" data-mv="width" data-k="w${f.id+r.id}" style="width:calc(${w.toFixed(2)}% - ${((n-1)*2/n).toFixed(2)}px);--c:${esc(t?.color||'#666')}"><b>${pc}%</b>${w>17?`<span>${esc(tname(r.id))}</span>`:''}</div>`}).join('')}</div>`;
+function show(f){
+  const res=calc(f),tid=myTeam()?.id,rows=res.rows,n=rows.length;
   const big=r=>f.mode==='goal'?[Math.round(r.prog*100),'%']:f.mode==='exo'?[r.wins,'/3']:[r.pts,''];
   const unit=f.mode==='goal'?'de l’objectif':f.mode==='exo'?'manches':'pts';
-  const kgOf=r=>kgTxt(kg(Math.max(0,Math.min(1,trackP(f,res,r)))));
   const col=(r,i)=>{const t=team(r.id),[v,u]=big(r);
     return `<div class="pc r${i+1} ${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" aria-label="${i+1}e : ${esc(tname(r.id))}, détail de l’équipe" style="--c:${esc(t?.color||'#666')}">
       <div class="phd">${i===0&&r.pts>0?'<span class="crown">♛</span>':''}${badge(t)}<b class="nm">${esc(tname(r.id))}</b>${r.id===tid?'<em class="you">Toi</em>':''}</div>
-      <div class="pb"><span class="rk">${i+1}</span><span class="bn"><b class="sc" style="--L:${Math.max(3,String(fmt(v)).length+(u?1:0))}" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}</span><small>${unit}</small><span class="kgp">${kgOf(r)}</span></div></div>`};
+      <div class="pb"><span class="bn"><b class="sc" style="--L:${Math.max(3,String(fmt(v)).length+(u?1:0))}" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}</span><small>${unit}</small></div></div>`};
   const top=n>=3?[1,0,2]:n===2?[1,0]:[0];
   const pod=`<div class="podium n${Math.min(n,3)}">${top.map(k=>col(rows[k],k)).join('')}</div>`,rest=(n>3?`<ol class="rest">${rows.slice(3).map((r,k)=>{const i=k+3,t=team(r.id),[v,u]=big(r);
-    return `<li class="${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" style="--c:${esc(t?.color||'#666')}"><span class="lp">${i+1}</span>${badge(t)}<span class="ln2">${esc(tname(r.id))}${r.id===tid?'<em class="you">Toi</em>':''}<small>${kgOf(r)}</small></span><b class="bn"><b class="sc" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}<small>${unit}</small></b></li>`}).join('')}</ol>`:'');
-  return `<section class="show"><div class="stage"><div class="rh"><span class="tag">${f.mode==='race'?`Premier à 140 kg · ${fmt(f.goal)} pts`:MODES[f.mode].n} · ${n} équipes</span>${isFinite(end)?`<span class="fin">Fin dans <b data-end="${end}">${left(end-Date.now())}</b></span>`:''}${fightSel(f)||`<h1>${esc(f.name)}</h1>`}</div>
-    ${pod}</div>${rest}${terr}${timeline(f,res)}${gapMsg(f,res,tid)}
-    <div class="pf"><button class="btn g" data-act="joinrace" data-id="${f.id}">+ Ajouter dans la course</button><button class="btn o" data-act="taunt" data-id="${f.id}">Provoquer</button></div>
-    ${cvCur()?'':'<button class="cvn" data-act="cvnew">Convoquer tout le monde à un défi</button>'}
-    <div class="row rl"><button class="lnk" data-act="fight" data-id="${f.id}">Détails du combat</button>${others>0?`<button class="lnk" data-act="tab" data-k="fights">${others} autre${others>1?'s':''} combat${others>1?'s':''}</button>`:''}</div></section>`;
+    return `<li class="${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" style="--c:${esc(t?.color||'#666')}"><span class="lp">${i+1}</span>${badge(t)}<span class="ln2">${esc(tname(r.id))}${r.id===tid?'<em class="you">Toi</em>':''}</span><b class="bn"><b class="sc" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}<small>${unit}</small></b></li>`}).join('')}</ol>`:'');
+  return `<section class="show"><div class="stage"><div class="rh">${fightSel(f)||`<h1>${esc(f.name)}</h1>`}</div>
+    ${pod}</div>${rest}
+    <div class="pf"><button class="btn o" data-act="taunt" data-id="${f.id}">Provoquer</button><button class="btn g" data-act="fight" data-id="${f.id}">Plus d’infos</button></div></section>`;
 }
 function vArena(){
   const t=myTeam();
@@ -908,11 +902,10 @@ function vArena(){
   for(const f of inboxFights()) al+=`<div class="alert">${badge(team(f.by))}<div><b>On vous défie !</b>${esc(tname(f.by))} · ${esc(f.name)}</div><button class="btn" data-act="fight" data-id="${f.id}">Voir</button></div>`;
   const live=liveFights();
   if(!live.length) h+=`<section class="poster"><div class="ph empty"><span class="tag">Aucun combat en cours</span><h1>L’arène est vide</h1><p>Lance un combat contre une ou plusieurs équipes. Le chrono démarre dès qu’elles acceptent.</p><button class="btn" data-act="newfight">Lancer un combat</button></div></section>`;
-  else h+=show(mainFight(),live.length-1);
+  else h+=show(mainFight());
   if(!live.length&&!cvCur())h+='<button class="cvn" data-act="cvnew">Convoquer tout le monde à un défi</button>';
-  h=cvCard()+h;
+  h=cvCur()?.done?h+cvCard():cvCard()+h; // un défi fini ne cache plus le podium
   if(al) h+=`<div style="margin-top:14px">${al}</div>`;
-  h+=`<h2>Le vestiaire</h2>${feedList(12)}<button class="btn o w" style="margin-top:14px" data-act="taunt">Envoyer une provocation</button>`;
   return h;
 }
 function feedList(n){
@@ -1053,8 +1046,8 @@ function render(){
     const up=+e.dataset.rk<o.rk;e.style.zIndex=up?6:1;e.style.transformOrigin='50% 100%';
     const a=e.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx})`},{transform:`translate(${dx/2}px,${dy/2+(up?-34:14)}px) scale(${((sx+1)/2*(up?1.12:.86)).toFixed(3)})`,opacity:up?1:.55,offset:.5},{transform:'none',opacity:1}],{duration:900,easing:'cubic-bezier(.4,0,.2,1)'});
     a.onfinish=()=>{e.style.zIndex=''}});
-  if(pump){const li=app.querySelector(`[data-pt="${pump.t}"]`);if(li){li.classList.add('pump');const pp=document.createElement('span');pp.className='pop2';pp.innerHTML=`<b>+${fmt(pump.pts)} pts</b><em>+${kgTxt(pump.gain)}</em>`;(li.querySelector('.pb')||li).appendChild(pp);setTimeout(()=>pp.remove(),1300)}
-    const sg=app.querySelector(`.seg[data-t="${pump.t}"]`);if(sg)sg.classList.add('pump')}
+  if(pump){const li=app.querySelector(`[data-pt="${pump.t}"]`);if(li){li.classList.add('pump');const pp=document.createElement('span');pp.className='pop2';pp.innerHTML=`<b>+${fmt(pump.pts)} pts</b>`;(li.querySelector('.pb')||li).appendChild(pp);setTimeout(()=>pp.remove(),1300)}
+    }
   drawDock();
   app.querySelectorAll('.sc[data-n]').forEach(e=>{const k=e.dataset.k,to=+e.dataset.n,fr=on[k];if(!e.dataset.n||fr==null||fr===to)return;
     const tn=e.firstChild,t0=performance.now();(function step(t){const q=Math.min(1,(t-t0)/450),v=fr+(to-fr)*(1-(1-q)**3);tn.nodeValue=fmt(v);if(q<1&&tn.isConnected)requestAnimationFrame(step)})(t0)});
@@ -1065,11 +1058,10 @@ function go(tab){ui.tab=tab;render();scrollTo(0,0);try{history.replaceState(null
 ui.dex='p';
 function drawDock(){
   const on=ui.tab==='arena'&&!!myTeam();document.body.classList.toggle('arena',on);if(!on)return;
-  const td=dayStart(Date.now()),mine=S.entries.filter(e=>e.pid===S.me&&e.at>=td),tot=k=>mine.filter(e=>e.ex===k).reduce((a,e)=>a+e.qty,0);
-  $('#exs').innerHTML=['p','t','c'].map(k=>`<button class="ex" data-act="dex" data-ex="${k}" aria-pressed="${ui.dex===k}"><b>${EX[k].n}</b><small>${fmt(tot(k))} auj.</small></button>`).join('')+`<button class="ex sy" data-act="dexd" aria-pressed="${ui.dex==='d'}"><b>Défis</b><small>${CH[ui.chal].short}</small></button>`+'<button class="ex more" data-act="add" aria-label="Autre quantité ou séance oubliée"><b>+</b><small>Autre</small></button>';
+  $('#exs').innerHTML=['p','t','c'].map(k=>`<button class="ex" data-act="dex" data-ex="${k}" aria-pressed="${ui.dex===k}"><b>${EX[k].n}</b></button>`).join('')+`<button class="ex sy" data-act="dexd" aria-pressed="${ui.dex==='d'}"><b>Défis</b></button>`+'<button class="ex more" data-act="add" aria-label="Autre quantité ou séance oubliée"><b>+</b></button>';
   if(ui.dex==='d'){const c=CH[ui.chal];$('#slabel').textContent=`Glisse : lance ${c.short} · ${PTS[c.id]} pts si tu finis`;$('#thumb').setAttribute('aria-label',`Lancer ${c.n}`);return}
-  const k=ui.dex,mf=mainFight(),g=kgGain(mf,myTeam().id,EX[k].s*PTS[k]);
-  $('#slabel').textContent=`Glisse : ${qtyTxt(k,EX[k].s)}${mf?` · +${kgTxt(g)}`:''}`;
+  const k=ui.dex;
+  $('#slabel').textContent=`Glisse : ${qtyTxt(k,EX[k].s)}`;
   $('#thumb').setAttribute('aria-label',`Envoyer ${qtyTxt(k,EX[k].s)}`);
 }
 {
@@ -1150,12 +1142,14 @@ function shFight(id){
   }
   if(st==='cancel'||st==='declined') return h+`<p class="recap">${st==='cancel'?'Ce défi a été annulé.':'Ce défi a été refusé.'}</p>`;
   const r=calc(f);
-  h+=`<p class="cd" style="margin-top:10px">${st==='live'?(isFinite(r.end)?`Fin dans <b data-end="${r.end}">${left(r.end-Date.now())}</b>`:'En cours, sans limite de temps'):`Terminé · ${r.winner?esc(tname(r.winner))+' l’emporte':'Égalité'}`}</p>`;
+  h+=st==='live'?timeline(f,r)+(f.teams.includes(my)?gapMsg(f,r,my):''):`<p class="cd" style="margin-top:10px">${`Terminé · ${r.winner?esc(tname(r.winner))+' l’emporte':'Égalité'}`}</p>`;
   h+=`<div class="poster" style="margin-top:12px">${rankRows(f,r,my)}</div>`;
+  if(st==='live'&&f.teams.includes(my))h+=`<button class="btn g w" style="margin-top:12px" data-act="joinrace" data-id="${f.id}">+ Ajouter dans la course</button>${cvCur()?'':'<button class="cvn" data-act="cvnew">Convoquer tout le monde à un défi</button>'}`;
   h+=`<h2 style="margin-top:24px">Exercice par exercice</h2><div class="scroll"><table class="tbl"><thead><tr><th>Équipe</th><th>Pompes</th><th>Tractions</th><th>Corde</th><th>Points</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td>${esc(tname(x.id))}</td>${['p','t','c'].map(k=>`<td class="${x[k]>0&&x[k]===Math.max(...r.rows.map(y=>y[k]))?'w':''}">${fmt(x[k])}</td>`).join('')}<td>${fmt(x.pts)}</td></tr>`).join('')}</tbody></table></div>`;
   h+=`<h2 style="margin-top:24px">Qui porte l’équipe</h2>${r.rows.map(x=>{const t=team(x.id),ps=Object.entries(x.by).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...ps.map(p=>p[1]));
     return `<div class="carry" style="--c:${esc(t?.color||'#666')}"><p><b>${esc(tname(x.id))}</b></p>${ps.length?ps.map(([pid,v])=>`<div><span>${esc(player(pid)?.name||'?')}</span><i style="width:${v/m*100}%"></i><span>${fmt(v)}</span></div>`).join(''):'<p class="mu">Rien envoyé.</p>'}</div>`}).join('')}`;
   const mv=mvp(r);if(mv)h+=`<p class="recap" style="margin-top:18px">Héros du combat : <b>${esc(player(mv.pid)?.name)}</b>, ${fmt(mv.v)} pts.</p>`;
+  if(st==='live')h+=`<h2 style="margin-top:24px">Le vestiaire</h2>${feedList(12)}`;
   h+=`<div class="sticky row">${st==='live'&&mainFight()?.id!==f.id&&f.teams.includes(my)?`<button class="btn" style="flex:1" data-act="follow" data-id="${f.id}">Mettre dans l’arène</button>`:''}${st==='live'?`<button class="btn${mainFight()?.id!==f.id?' g':''}" style="flex:1" data-act="taunt" data-id="${f.id}">Provoquer</button>`:''}${st==='done'&&f.teams.includes(my)?`<button class="btn" style="flex:1" data-act="rematch" data-id="${f.id}">Revanche</button>`:''}${st==='live'&&f.by===my?`<button class="btn g" data-act="cancel" data-id="${f.id}">Annuler</button>`:''}</div>`;
   return h;
 }
