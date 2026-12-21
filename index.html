@@ -208,6 +208,11 @@ body.arena #app>.show{margin:0 calc(-1*max(16px,env(safe-area-inset-left)));bord
 .stage .rh{padding:10px 16px 8px;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
 .stage .rh h1{grid-column:1/-1;font-size:clamp(26px,7.6vw,46px);line-height:1.1;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage .rh .tag{justify-self:start}
+/* sélecteur : dans quel combat je suis */
+.fsel{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.fsel::-webkit-scrollbar{display:none}
+.fsel button{flex:1 0 auto;max-width:62vw;min-height:40px;padding:0 14px;border-radius:12px;background:#0d0d0e;border:1px solid var(--ln);color:var(--mu);font:700 17px/1 var(--cd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsel button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0d0d0e;font:400 19px/1 var(--hd);text-transform:uppercase}
 .stage .fin{font:600 14px var(--cd);color:var(--mu);white-space:nowrap}.stage .fin b{color:var(--ink);font-weight:700}
 .show>.tl{padding:14px 18px 0;margin:0}
 .stage .podium{flex:1;min-height:0;padding:30px 6px 0;gap:5px}
@@ -770,7 +775,7 @@ const icon={
   log:'<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'};
 
 // place prise par les barres fixes, pour que le podium remplisse exactement le reste
-function fitArena(){const d=$('#dock').getBoundingClientRect();if(d.height)document.documentElement.style.setProperty('--ch',Math.floor($('.top').offsetHeight+innerHeight-d.top)+'px')}
+function fitArena(){const fb=$('.fsel [aria-pressed=true]');if(fb)fb.parentNode.scrollLeft=fb.offsetLeft-(fb.parentNode.clientWidth-fb.offsetWidth)/2;const d=$('#dock').getBoundingClientRect();if(d.height)document.documentElement.style.setProperty('--ch',Math.floor($('.top').offsetHeight+innerHeight-d.top)+'px')}
 addEventListener('resize',()=>fitArena());document.fonts?.ready.then(()=>fitArena());
 function drawNb(){
   const st=REAL?notifState():'demo',b=$('#nbar'),h={
@@ -848,6 +853,9 @@ function timeline(f,res){
     ${days?`<div class="tld">${days}</div>`:''}
     <p class="tlx"><span>Début ${DD.format(st)}</span><span>Fin dans <b data-end="${end}">${left(end-now)}</b></span></p></div>`;
 }
+// plusieurs combats en cours : on touche un nom pour passer de l'un à l'autre
+function fightSel(f){const l=liveFights().sort((a,b)=>a.start-b.start);
+  return l.length<2?'':`<div class="fsel" role="group" aria-label="Choisir le combat">${l.map(x=>`<button type="button" data-act="fsel" data-id="${x.id}" aria-pressed="${x.id===f.id}">${esc(x.name)}</button>`).join('')}</div>`}
 function show(f,others){
   const res=calc(f),tid=myTeam()?.id,end=res.end,rows=res.rows,n=rows.length;
   const tot=rows.reduce((a,r)=>a+r.pts,0),raw=rows.map(r=>tot?Math.max(r.pts/tot,.07):1/n),sum=raw.reduce((a,b)=>a+b,0);
@@ -863,7 +871,7 @@ function show(f,others){
   const top=n>=3?[1,0,2]:n===2?[1,0]:[0];
   const pod=`<div class="podium n${Math.min(n,3)}">${top.map(k=>col(rows[k],k)).join('')}</div>`,rest=(n>3?`<ol class="rest">${rows.slice(3).map((r,k)=>{const i=k+3,t=team(r.id),[v,u]=big(r);
     return `<li class="${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" style="--c:${esc(t?.color||'#666')}"><span class="lp">${i+1}</span>${badge(t)}<span class="ln2">${esc(tname(r.id))}${r.id===tid?'<em class="you">Toi</em>':''}<small>${kgOf(r)}</small></span><b class="bn"><b class="sc" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}<small>${unit}</small></b></li>`}).join('')}</ol>`:'');
-  return `<section class="show"><div class="stage"><div class="rh"><span class="tag">${f.mode==='race'?`Premier à 140 kg · ${fmt(f.goal)} pts`:MODES[f.mode].n} · ${n} équipes</span>${isFinite(end)?`<span class="fin">Fin dans <b data-end="${end}">${left(end-Date.now())}</b></span>`:''}<h1>${esc(f.name)}</h1></div>
+  return `<section class="show"><div class="stage"><div class="rh"><span class="tag">${f.mode==='race'?`Premier à 140 kg · ${fmt(f.goal)} pts`:MODES[f.mode].n} · ${n} équipes</span>${isFinite(end)?`<span class="fin">Fin dans <b data-end="${end}">${left(end-Date.now())}</b></span>`:''}${fightSel(f)||`<h1>${esc(f.name)}</h1>`}</div>
     ${pod}</div>${rest}${terr}${timeline(f,res)}${gapMsg(f,res,tid)}
     <div class="pf"><button class="btn g" data-act="joinrace" data-id="${f.id}">+ Ajouter dans la course</button><button class="btn o" data-act="taunt" data-id="${f.id}">Provoquer</button></div>
     ${cvCur()?'':'<button class="cvn" data-act="cvnew">Convoquer tout le monde à un défi</button>'}
@@ -1207,214 +1215,218 @@ function shRotate(){
 /* ---------- notifs et punchlines ---------- */
 const PL={
  rival:[
-  '{n} vient de claquer {q}. Pendant ce temps, ton canapé a pris ta forme définitive.',
-  '{n} : {q}. Toi : un scroll. On prévient ta famille ou tu t’en charges ?',
-  '{n} transpire pendant que tu lis ça. Lâche ton téléphone, c’est la seule chose que tu soulèves.',
-  '{n} a fait {q}. Ta moitié a demandé son numéro. Pour des conseils, évidemment.',
+  '{n} claque {q}. Ton canapé a pris ta forme.',
+  '{n} : {q}. Toi : un scroll. On prévient ta famille ?',
+  '{n} transpire. Toi, tu ne soulèves que ton téléphone.',
+  '{n} : {q}. Ta moitié a demandé son numéro.',
   '{t} prend du muscle. Toi, tu prends du ventre. Chacun sa carrière.',
-  'Encore {q} pour {n}. À ce rythme, on gravera « il était fatigué » sur ta tombe.',
-  'Les biceps de {n} ont un fan-club. Les tiens ont une cellule de soutien psychologique.',
-  '{n} : {q}. Ta dernière pompe date de ton dernier rencard. Autant dire de la préhistoire.',
+  '{q} pour {n}. Sur ta tombe : « il était fatigué ».',
+  'Les biceps de {n} ont un fan-club. Les tiens, un psy.',
+  '{n} : {q}. Ta dernière pompe date de la préhistoire.',
   'Minute de silence pour ta fierté. {n} vient de mettre {q}.',
-  '{n} a fini {q} sans transpirer. Toi, tu transpires en ouvrant le frigo.',
+  '{n} : {q}. Toi, tu transpires en ouvrant le frigo.',
   '{t} : +{p} pts. Eux sentent la sueur, toi tu sens le sapin.',
-  'Avis de décès : ta motivation nous a quittés. {n} a envoyé {q} pour les funérailles.',
+  'Avis de décès : ta motivation. {n} a mis {q}.',
   '{n} a envoyé {q}. On dit que la taille ne compte pas. Le nombre, si.',
   '{n} vient de faire {q}. Il a les bras qui gonflent, et pas que l’ego.',
-  'Ton médecin a appelé : {n} vivra plus longtemps que toi. Il vient de faire {q}.',
+  '{n} : {q}. Ton médecin confirme : il vivra plus vieux.',
   '{n} a fait {q}. Tes muscles ont demandé un enterrement discret.',
-  '{n} vient de poser {q}. Ton notaire demande si tu lègues ton canapé ou s’il part avec toi.',
-  '{q} pour {n}. Toi, ton seul exercice, c’est lever le petit doigt pour dire « demain ».',
-  '{n} : {q}. Le croque-mort a déjà pris tes mesures. Ça n’a pas été long, rien ne dépasse.',
+  '{n} : {q}. Ton notaire demande qui hérite du canapé.',
+  '{q} pour {n}. Toi, tu lèves le doigt pour dire « demain ».',
+  '{n} : {q}. Le croque-mort a déjà pris tes mesures.',
   '{n} envoie {q}. Même ton ombre a demandé à changer d’équipe.',
   'Pendant que {n} enchaîne {q}, ta seule série, c’est sur Netflix.',
-  '{n} a fait {q}. La dernière chose que tu as fait monter, c’est ton cholestérol.',
-  '{n} : {q}. Tu vas encore accuser la génétique ? Sa génétique à lui, elle bosse.',
-  '{n} vient de faire {q}. Toi, tu fais des pompes uniquement quand la télécommande tombe.',
-  '{n} a envoyé {q}. Tes abdos sont portés disparus. Les recherches sont suspendues.',
+  '{n} : {q}. Toi, seul ton cholestérol monte.',
+  '{n} : {q}. Tu vas encore accuser la génétique ?',
+  '{n} : {q}. Toi, c’est quand la télécommande tombe.',
+  '{n} : {q}. Tes abdos sont portés disparus.',
   '{n} : {q}. Ta salle de sport t’a envoyé une carte de condoléances.',
   '{t} vient de prendre {p} pts. Ton coach a changé de numéro.',
-  '{n} pousse, souffle, gémit : {q}. Ses voisins pensaient à tout autre chose.',
-  '{n} a fait {q} et il en redemande. Toi, après deux, tu demandes un défibrillateur.',
-  '{n} vient d’envoyer {q}. Les pompiers sont en alerte pour ta première tentative.',
-  '{q} pour {n}. Si la flemme était olympique, tu aurais déjà ta statue en bronze. Couchée.',
-  '{n} : {q}. Toi, ton record, c’est un apéro de six heures sans te lever.',
-  '{n} a fait {q}. Tu es du genre à t’échauffer pour ouvrir un pot de Nutella.',
-  '{n} a envoyé {q}. Ton corps est un temple. Abandonné. Avec des ronces et un matelas dedans.',
-  '{n} : {q}. Les vers de terre t’attendent, mais pas pour tout de suite si tu bouges.',
-  '{n} vient de faire {q}. Toi, tu sues rien qu’en lisant le mot « traction ».',
-  '{n} a fait {q}. On t’a vu courir une fois : c’était derrière le camion de glaces.',
+  '{n} souffle, gémit : {q}. Ses voisins ont mal compris.',
+  '{n} : {q}. Toi, après deux, c’est défibrillateur.',
+  '{n} : {q}. Pour toi, les pompiers sont en alerte.',
+  '{q} pour {n}. Toi, médaille d’or de la flemme.',
+  '{n} : {q}. Toi, ton record, c’est six heures d’apéro.',
+  '{n} : {q}. Toi, tu t’échauffes pour ouvrir le Nutella.',
+  '{n} : {q}. Ton corps est un temple. Abandonné.',
+  '{n} : {q}. Bouge, les vers de terre t’attendent.',
+  '{n} : {q}. Toi, tu sues en lisant le mot « traction ».',
+  '{n} : {q}. Toi, tu ne cours qu’après le camion de glaces.',
   '{n} : {q}. Tes bras ont la consistance d’une compote de cantine.',
-  '{n} a envoyé {q}. Ton cardio s’arrête au deuxième étage. Ton cœur aussi, bientôt.',
-  '{q} pour {n}. Ta courbe de progression ressemble à un électrocardiogramme plat.',
-  '{n} : {q}. Ton épitaphe est prête : « Ci-gît quelqu’un qui allait commencer lundi. »',
-  '{n} vient de faire {q}. Tu commences toujours lundi ? Lundi de quelle année ?',
-  '{n} a fait {q}. Tes muscles sont comme ta vie sentimentale : purement théoriques.',
-  '{n} : {q}. Il est dur comme du béton. Toi, tu es mou comme une promesse d’ex.',
-  '{n} vient de faire {q}. Il paraît que tu as des bras. On attend encore les preuves.',
+  '{n} : {q}. Ton cardio s’arrête au deuxième étage.',
+  '{q} pour {n}. Ta progression : un électro plat.',
+  '{n} : {q}. Ton épitaphe : « Il allait commencer lundi. »',
+  '{n} : {q}. Tu commences lundi ? De quelle année ?',
+  '{n} : {q}. Tes muscles sont purement théoriques.',
+  '{n} : {q}. Toi, tu es mou comme une promesse d’ex.',
+  '{n} : {q}. Tu as des bras ? On attend les preuves.',
   '{n} a envoyé {q}. Ta seule prise de masse, elle se fait au kebab.',
-  '{n} : {q}. À ton enterrement, les porteurs vont souffrir. Et ce ne sera pas à cause du muscle.',
+  '{n} : {q}. Tes porteurs vont souffrir. Pas du muscle.',
   '{n} vient de mettre {q}. Ton ego vient de faire un malaise vagal.',
   '{n} : {q}. Toi, tu soulèves surtout des questions.',
   '{n} a fait {q}. Tes haltères servent de cale-porte depuis trois ans.',
-  '{n} vient d’envoyer {q}. Si l’excuse était un muscle, tu serais Monsieur Univers.',
-  '{n} : {q}. Toi, tu fais du sport comme tu fais l’amour : trois minutes, puis tu demandes de l’eau.',
+  '{n} : {q}. En excuses, tu serais Monsieur Univers.',
+  '{n} : {q}. Toi, c’est comme au lit : trois minutes.',
   '{n} a fait {q}. Il a mouillé le maillot. Toi, juste l’oreiller.',
-  '{n} : {q}. Il est chaud bouillant. Toi, tu es tiède comme une soupe d’hôpital.',
-  '{n} a envoyé {q}. Même ta grand-mère pousse plus fort. Et elle est au cimetière depuis 2009.',
-  '{n} : {q}. Son corps dit « machine de guerre ». Le tien dit « livré sans piles ».',
-  '{n} vient de faire {q}. Toi aussi, tu as un six-pack. De bière. Dans le frigo.',
-  '{n} a fait {q}. Le jour où tu feras une traction, on déclarera un jour férié.',
-  '{n} : {q}. Tu es tellement mou que les moustiques vérifient ton pouls avant de piquer.',
-  '{n} vient de poser {q}. Au marché, on te rangerait entre le poireau et la courgette.',
-  '{n} a envoyé {q}. Ton corps a posé un congé sabbatique. Depuis ta naissance.',
-  '{n} vient de faire {q}. Il est chaud comme une baraque à frites un 15 août.',
-  '{n} envoie {q}. Il est plus gonflé qu’un pneu de tracteur après la vidange.',
-  '{n} : {q}. Il a des bras comme des jambons de Bayonne. Toi, des bras comme des knackis.',
-  '{n} vient de faire {q}. Il pousse comme un tracteur qui a bu trois Ricard.',
+  '{n} est bouillant. Toi, tiède comme une soupe d’hôpital.',
+  '{n} : {q}. Même ta grand-mère pousse plus fort.',
+  '{n} : machine de guerre. Toi : livré sans piles.',
+  '{n} : {q}. Ton six-pack à toi est dans le frigo.',
+  '{n} : {q}. Ta première traction sera un jour férié.',
+  '{n} : {q}. Toi, les moustiques vérifient ton pouls.',
+  '{n} : {q}. Toi, on te range entre poireau et courgette.',
+  '{n} : {q}. Ton corps est en congé depuis ta naissance.',
+  '{n} : {q}. Chaud comme une baraque à frites en août.',
+  '{n} : {q}. Plus gonflé qu’un pneu de tracteur.',
+  '{n} a des jambons de Bayonne. Toi, des knackis.',
+  '{n} : {q}. Un tracteur qui a bu trois Ricard.',
   '{n} a envoyé {q}. Il est sec comme un raisin oublié au Sahara.',
   '{n} : {q}. Il cogne comme une enclume tombée du cinquième.',
-  '{n} vient de faire {q}. Il a le moteur d’un camion-benne et l’appétit d’un ogre.',
+  '{n} : {q}. Un moteur de camion, un appétit d’ogre.',
   '{n} : {q}. Toi, tu es aussi utile qu’un parapluie dans un sous-marin.',
-  '{n} vient de faire {q}. Ton slip de bain réclame une raison de sortir cet été.',
-  '{n} a envoyé {q}. Il est tellement en forme que les miroirs lui font des avances.',
-  '{n} : {q}. Ton seul muscle entraîné, c’est le pouce. À force de scroller.',
-  '{n} a fait {q}. Les fourmis du jardin soulèvent plus que toi. Et elles ne se plaignent pas.',
-  '{n} vient d’envoyer {q}. Ta silhouette a été classée monument historique : ruine à visiter.',
-  '{n} : {q}. Ton dernier effort physique remonte à ta naissance, et c’est ta mère qui a tout fait.',
+  '{n} : {q}. Ton slip de bain a peur de l’été.',
+  '{n} : {q}. Même les miroirs lui font des avances.',
+  '{n} : {q}. Ton seul muscle, c’est le pouce.',
+  '{n} : {q}. Les fourmis soulèvent plus que toi.',
+  '{n} : {q}. Toi, monument historique : ruine à visiter.',
+  '{n} : {q}. Ton dernier effort, c’était ta naissance.',
   '{n} a fait {q}. Il sue la testostérone. Toi, tu sues la raclette.',
-  '{n} : {q}. Le jour où tu mourras, il soulèvera ton cercueil d’une main. Avec toi dedans. Facile.',
-  '{n} vient de faire {q}. Ton assurance vie vient de passer en tarif « risque élevé ».',
-  '{n} a envoyé {q}. Tu vas finir comme ton forfait de salle : payé, jamais utilisé.',
-  '{n} : {q}. Ton record personnel ? Trois épisodes d’affilée sans cligner des yeux.',
-  '{n} a fait {q}. Il a l’endurance d’un marathonien. Toi, celle d’un lundi matin.',
+  '{n} : {q}. Il portera ton cercueil d’une main. Facile.',
+  '{n} : {q}. Ton assurance vie vient d’augmenter.',
+  '{n} : {q}. Toi, ton forfait de salle prend la poussière.',
+  '{n} : {q}. Ton record : trois épisodes d’affilée.',
+  '{n} : {q}. Toi, l’endurance d’un lundi matin.',
   '{n} : {q}. Tes biceps ont le volume d’un murmure.',
-  '{n} vient de mettre {q}. On a retrouvé ta motivation. Elle était morte, rongée par les chips.',
-  '{n} : {q}. Tu es tellement à la ramasse qu’il te faut un GPS pour retrouver le classement.',
-  '{n} a envoyé {q}. Toi, la seule chose que tu tiens longtemps, c’est la télécommande.',
-  '{n} vient de faire {q}. Il bande ses muscles. Toi, tu bandes ta cheville après deux escaliers.',
-  '{n} : {q}. Il a une poigne de forgeron. Toi, une poignée de main de croque-mort.'],
+  '{n} : {q}. Ta motivation a été retrouvée morte.',
+  '{n} : {q}. Il te faut un GPS pour voir le classement.',
+  '{n} : {q}. Toi, tu ne tiens que la télécommande.',
+  '{n} bande ses muscles. Toi, tu bandes ta cheville.',
+  '{n} : poigne de forgeron. Toi, de croque-mort.'],
  mate:[
-  '{n} vient de porter {m} sur son dos : {q}. Toi, tu portes juste une gourde vide.',
-  '{n} a fait {q} pour l’équipe. Si tu ne suis pas, on t’échange contre un pot de créatine.',
+  '{n} porte {m} : {q}. Toi, tu portes la gourde.',
+  '{n} : {q}. Suis, ou on t’échange contre de la créatine.',
   '{n} : {q}. Il mouille le maillot. Toi, tu mouilles juste ta biscotte.',
-  'Ton coéquipier {n} vient d’envoyer {q}. Ses bras chauffent, à toi de chauffer le reste.',
-  '{n} sauve encore l’équipe. On commence à se demander à quoi tu sers, à part au barbecue.',
-  '{n} a envoyé {q}. Si tu meurs de honte, il portera le cercueil. Tout seul. D’une main.',
-  '{n} vient de faire {q} pour {m}. Et toi, tu fais quoi ? Les encouragements ?',
+  '{n} a mis {q} pour l’équipe. À toi de chauffer.',
+  '{n} sauve l’équipe. Toi, tu sers à quoi ? Au barbecue ?',
+  '{n} : {q}. Si tu meurs de honte, il portera le cercueil.',
+  '{n} : {q}. Et toi, tu fais les encouragements ?',
   '{n} : {q}. L’équipe avance. Toi, tu es le frein à main.',
-  '{n} a envoyé {q}. Il fait le boulot de deux. Devine qui est le deuxième.',
+  '{n} : {q}. Il bosse pour deux. Devine qui est l’autre.',
   'Grâce à {n}, {m} prend {p} pts. Toi, tu prends la poussière.',
-  '{n} vient de faire {q}. Il te tient la porte du podium, mais il ne va pas te porter.',
+  '{n} : {q}. Il ne va pas te porter jusqu’au podium.',
   '{n} : {q}. Il est en feu. Toi, tu es en veille prolongée.',
-  '{n} a fait {q}. {m} vient de lancer un avis de recherche à ton nom.',
-  '{n} vient de mettre {q}. À ce stade, ce n’est plus un coéquipier, c’est ton père adoptif.',
-  '{n} : {q}. Il se tape tout le boulot. Comme au déménagement, d’ailleurs.',
-  '{n} a fait {q}. Si tu rends l’âme, il fera ta série en ta mémoire. Mais fais-la avant.',
-  '{n} vient d’envoyer {q}. {m} vote pour savoir si on te garde. Ça ne sent pas bon.',
+  '{n} : {q}. L’équipe lance un avis de recherche : toi.',
+  '{n} : {q}. À ce stade, c’est ton père adoptif.',
+  '{n} : {q}. Il fait tout le boulot. Comme au déménagement.',
+  '{n} : {q}. Fais ta série avant de rendre l’âme.',
+  '{n} : {q}. L’équipe vote pour savoir si on te garde.',
   '{n} : {q}. Il porte l’équipe comme un sherpa. Toi, tu es le sac à dos.',
   '{n} vient de faire {q}. Ton absence se remarque. Ton ventre aussi.',
-  '{n} : {q}. Il assure. Toi, tu fais de la figuration avec option sieste.',
+  '{n} : {q}. Il assure. Toi, tu fais la sieste.',
   '{n} a envoyé {q}. Le vestiaire parle de toi. Au passé.'],
  flip:[
-  '{t} vient de passer devant {m}. {n} a fait le sale boulot. Réveillez-vous, bande de mous.',
-  'RIP {m}, leader pendant quelques heures. {n} vient de vous enterrer.',
+  '{n} fait le sale boulot. Réveillez-vous, bande de mous.',
+  'RIP votre première place. {n} vient de l’enterrer.',
   '{t} vous a doublés. Ça fait mal ? Normal, ça vient de derrière.',
-  '{n} met {t} devant. Vous vous êtes fait prendre de vitesse, et pas qu’un peu.',
-  '{m} n’est plus premier. {n} vient de vous passer dessus comme un rouleau compresseur.',
+  '{n} vous a pris de vitesse, et pas qu’un peu.',
+  '{n} vous est passé dessus comme un rouleau compresseur.',
   'Flash info : {m} perd la première place. Cause du décès : la flemme.',
   '{t} prend la tête grâce à {n}. Vous allez dormir comment, ce soir ?',
-  '{n} vient de vous doubler sans mettre le clignotant. {t} est premier.',
-  'Changement de leader : {t}. {m}, sortez les mouchoirs et les excuses.',
-  '{n} a sorti {q} au bon moment. {t} passe devant et vous laisse en slip.',
-  '{m} vient de se faire dépasser. On a déjà vu des escargots morts aller plus vite.',
-  '{t} devant, {m} derrière. Position inconfortable. Demandez à {n} comment il a fait.',
+  '{n} vous double sans mettre le clignotant.',
+  'Vous n’êtes plus premiers. Sortez les mouchoirs.',
+  '{n} a mis {q} au bon moment. Vous voilà en slip.',
+  'Dépassés. Des escargots morts vont plus vite que vous.',
+  'Eux devant, vous derrière. Position inconfortable.',
   'Vous étiez premiers. Étiez. {n} a conjugué votre avance au passé.',
-  'Nécrologie : la première place de {m}, partie trop tôt, emportée par {n}.'],
+  'Nécrologie : votre première place, emportée par {n}.'],
  retake:[
-  '{n} vient de remettre {m} en tête ! Les autres pleurent, c’est mérité.',
-  '{m} reprend la tête grâce à {n}. Envoyez des fleurs à {t}, c’est pour leur enterrement.',
-  '{n} vient de repasser devant {t}. Ils ne l’ont pas vu arriver. Comme le contrôle fiscal.',
-  '{m} est de retour en tête. {n}, tu as le droit de te regarder dans le miroir pendant une heure.',
+  '{n} vous remet en tête ! Les autres pleurent.',
+  'Merci {n}. Envoyez des fleurs à {t}.',
+  '{n} a doublé {t}. Discret comme le contrôle fiscal.',
+  '{n}, tu as le droit au miroir pendant une heure.',
   '{n} remet {m} premier. {t}, vous pouvez rendre les clés.',
-  'Premier à nouveau grâce à {n}. {t} est en deuil, le buffet est offert.',
-  '{n} reprend la tête pour {m}. Quelque part, {t} pleure dans sa whey.',
+  'Premiers grâce à {n}. {t} est en deuil.',
+  '{n} vous remet devant. {t} pleure dans sa whey.',
   '{n} vient de détrôner {t}. Couronne récupérée, dignité aussi.'],
  close:[
-  'Plus que {g} pts entre vous et {t}. Ils respirent dans votre nuque, et ça ne sent pas la menthe.',
+  '{t} à {g} pts. Ils respirent dans votre nuque.',
   '{t} revient à {g} pts. Il va falloir arrêter de faire semblant.',
-  '{t} est à {g} pts. Ils sont si près qu’ils peuvent vous faire les poches.',
-  'Alerte : {t} à {g} pts derrière vous. Serrez les fesses, ça va passer près.',
-  '{g} pts d’avance sur {t}. Une série de plus et vous êtes rhabillés pour l’hiver.',
-  '{n} vient de ramener {t} à {g} pts. Ça sent le sapin pour votre avance.',
+  '{t} à {g} pts. Assez près pour vous faire les poches.',
+  'Alerte : {t} à {g} pts. Serrez les fesses.',
+  '{g} pts d’avance sur {t}. Une série et c’est fini.',
+  '{t} à {g} pts. Ça sent le sapin pour votre avance.',
   '{t} est collé à vous : {g} pts. Plus proche que ça, c’est un mariage.',
   '{t} à {g} pts. Votre avance a la durée de vie d’un yaourt ouvert.'],
  stage:[
-  '{t} passe au stade {s}. Ils ne passent plus les portes, ni les contrôles antidopage.',
+  'Stade {s}. Ils ne passent plus les portes.',
   '{t} atteint le stade {s}. Leurs t-shirts ont porté plainte.',
   '{t} passe {s}. On sent leur créatine à trois kilomètres.',
-  '{t} vient d’atteindre {s}. Leur médecin a arrêté de répondre au téléphone.',
-  '{t} : stade {s}. Ils ont maintenant des veines sur les veines.',
-  '{t} passe au stade {s}. Leurs chaises ont demandé une prime de risque.'],
+  'Stade {s}. Leur médecin ne répond plus.',
+  'Stade {s}. Ils ont des veines sur les veines.',
+  'Stade {s}. Leurs chaises veulent une prime de risque.'],
  night:[
-  '{n} fait des pompes à {h}. Soit il est insomniaque, soit sa soirée a mal fini.',
+  '{n} pompe à {h}. Insomnie, ou soirée ratée.',
   '{h}. Les autres font autre chose au lit, {n} envoie {q}.',
   '{h} et {n} envoie {q}. Les vampires ont un nouveau collègue.',
-  '{n} vient de faire {q} à {h}. Sa voisine croit à un fantôme. Ou à autre chose.',
-  'Il est {h}. {n} pompe. Toi, tu dors. Les cimetières aussi sont calmes la nuit.',
-  '{h} : {n} envoie {q}. Il ne dort plus depuis qu’il a vu ton classement.',
-  '{h}, {n} vient de faire {q}. Il paraît que c’est ce qu’il fait quand il est seul le soir.'],
+  '{n} : {q} à {h}. Sa voisine croit à un fantôme.',
+  '{h}. {n} pompe, tu dors. Comme au cimetière.',
+  '{h} : {q} pour {n}. Ton classement l’empêche de dormir.',
+  '{h} : {q}. C’est ce que {n} fait quand il est seul.'],
  morning:[
-  '{n} a déjà fait {q} avant son café. Toi, tu cherches encore tes chaussettes.',
-  '{h}, et {n} a déjà {q} au compteur. Ton réveil sonne, ta honte aussi.',
+  '{n} : {q} avant son café. Toi, tu cherches tes chaussettes.',
+  '{h}, {n} a déjà {q}. Ta honte vient de sonner.',
   '{n} commence sa journée par {q}. Toi, par trois snoozes et un soupir.',
-  '{h} : {n} a déjà sué. Toi, ton seul effort du matin, c’est d’ouvrir un œil.',
-  'Le soleil se lève, {n} aussi, et il envoie {q}. Toi, tu te lèves seulement pour aller aux toilettes.'],
+  '{h} : {n} a déjà sué. Toi, tu ouvres un œil.',
+  '{n} se lève et envoie {q}. Toi, tu vas aux toilettes.'],
  sally:[
-  '{n} vient de dompter Sally : {q}. Toi, tu ne tiens même pas une conversation.',
-  '{n} a tenu Sally jusqu’au bout. Trois minutes et demie en bas. Toi, tu ne tiens pas trente secondes, nulle part.',
-  '{n} : {q}. Ses bras ont vu la mort et l’ont regardée dans les yeux.',
-  'Sally est montée, Sally est descendue, et {n} est toujours vivant. Toi, ça reste à voir.',
+  '{n} a dompté Sally. Toi, même pas une conversation.',
+  '{n} a tenu Sally jusqu’au bout. Toi, trente secondes.',
+  '{n} a fini Sally. Ses bras ont vu la mort.',
+  'Sally monte, Sally descend, {n} est toujours vivant.',
   '{n} a fini le Sally. Il veut demander Sally en mariage.',
-  '{n} vient de faire un Sally. La seule Sally que tu connais t’a bloqué sur WhatsApp.',
-  '{n} a encaissé le Sally : {q}. Ses pecs ont écrit leur testament, puis l’ont déchiré.',
-  'Bring Sally Up : {n} a fait {q}. Toi, bring ton gros cul du canapé.',
+  '{n} a fait Sally. La tienne t’a bloqué sur WhatsApp.',
+  '{n} a encaissé Sally. Ses pecs ont fait leur testament.',
+  '{n} a fini Sally. Toi, bring ton gros cul du canapé.',
   '{n} : {q}. Il est descendu plus bas que ta réputation.',
-  '{n} a fait {q}. Sally pleure. Sa mère aussi. La tienne, elle, a honte.'],
+  '{n} a fini Sally. Ta mère à toi, elle a honte.'],
  viral:[
-  '{n} vient de boucler la Quarantaine de pompes. Toi, tu fais la quarantaine… sur ton canapé.',
-  '{n} : 40 pompes en musique. Toi, la seule chose que tu fais en rythme, c’est mâcher.',
-  '{n} a fini la Quarantaine. Ses bras sont placés à l’isolement : trop dangereux pour la population.',
-  '{n} a dansé avec le sol pendant deux minutes. Toi, le sol, tu le vois quand tu tombes.',
-  '{n} vient de finir la Quarantaine de pompes. Test effectué : positif à la testostérone.',
-  '{n} : Quarantaine terminée. Toi, à quarante ans, tu ne te relèveras même plus du canapé.',
-  '{n} a fait {q}. Le virus du muscle se propage. Toi, tu es immunisé, malheureusement.'],
+  '{n} a fini la Quarantaine. Toi, tu la fais au canapé.',
+  '{n} : 40 pompes en rythme. Toi, tu mâches en rythme.',
+  '{n} a fini la Quarantaine. Ses bras sont à l’isolement.',
+  '{n} a dansé avec le sol. Toi, tu le vois quand tu tombes.',
+  '{n} a fini la Quarantaine. Positif à la testostérone.',
+  '{n} : Quarantaine finie. Toi, c’est toi qui es fini.',
+  'Le virus du muscle a eu {n}. Toi, tu es immunisé.'],
  trash:[
   'Youhou ? Y a quelqu’un ?','T’es mort, man ?','Allô ? On a retrouvé ton équipe sans vie ?','Bah alors, on dort ?','Bah alors, t’as plus de bras ?','{q}. Tranquille. Et toi, ça va le canapé ?','Je suis en train de te mettre une raclée, et sans préliminaires.','Tu la sens, la branlée qui arrive ?','Je viens de faire {q}. Je t’attends, mon chou.','Coucou, c’est encore moi. {q}.','T’as vu le classement ou t’as trop honte ?','Réveille-toi, la belle au bois dormant.','Tu veux un tuto pour faire une pompe ?','{q} dans ta face.','Je t’ai mis la fessée. Tu peux dire merci.','Eh, tu respires encore ?','Toc toc. C’est la défaite qui frappe.','Je t’entends pleurer d’ici.','On parie que tu ne réponds pas ?','T’es où ? Sous la couette avec ta dignité ?','Hop, {q}. Au suivant.','Je suis chaud. Toi t’es froid. Comme un mort.','Dis-moi que t’as une excuse. Une bonne, cette fois.','Même ta mère pousse plus que toi.','Je te la mets bien profond au classement.','Tu pédales dans la semoule, champion.','Ding dong, ta raclée est livrée.','Lève-toi et marche. Ah non : pompe.','Pas trop mal aux bras ? Ah pardon, t’as pas commencé.','Je t’enterre et je danse sur la tombe.','Ci-gît ton équipe. Je ramène des fleurs ?','T’inquiète, je fais tes pompes à ta place. Comme d’hab.','Tu veux un mouchoir ou un brancard ?','Petite série de {q}, juste pour te faire chier.','Tu dors ou tu boudes ?','Fais pas le mort, je vois que t’as lu.','Je viens de t’en coller {q}. Tu peux pleurer.','Allez, montre-moi que t’en as.','Psst. T’as perdu quelque chose ? Ah oui : la course.','Je te prends, je te retourne et je te range au fond du classement.','Elle est où ta grande gueule, là ?','Bouge ton gros cul du canapé.','Ça te gratte pas, l’humiliation ?','Encore {q}. T’as pas un peu chaud aux fesses ?'],
  gen:[
-  '{n} : {q}. Toi, tu as la carrure d’{x}.',
-  'Pendant que {n} envoie {q}, toi tu as l’énergie d’{x}.',
-  '{t} prend du muscle. {m} a le dynamisme d’{x}.',
-  'Tes biceps ? On dirait {x}. {n} vient de faire {q}.',
-  '{n} vient de faire {q}. Ta motivation, c’est {x}.',
-  '{n} a envoyé {q}. Toi, tu as la tonicité d’{x}.',
-  'Bulletin de santé : {n} est une bête. Toi, tu es {x}.',
-  '{n} vient de poser {q}. Sur la photo d’équipe, on te confond avec {x}.',
-  '{n} a fait {q}. Tes abdos ont la fermeté d’{x}.',
-  '{n} : {q}. Si tu étais un plat, tu serais {x}.',
-  '{n} vient de faire {q}. Ton physique a été noté : {x}.',
-  '{n} : {q}. Ton coach te décrit comme {x}.'],
+  '{n} : {q}. Toi, la carrure d’{x}.',
+  '{n} : {q}. Toi, l’énergie d’{x}.',
+  '{n} gonfle. Toi, le dynamisme d’{x}.',
+  '{n} : {q}. Tes biceps ? {X}.',
+  '{n} : {q}. Ta motivation, c’est {x}.',
+  '{n} : {q}. Toi, la tonicité d’{x}.',
+  '{n} est une bête. Toi, tu es {x}.',
+  '{n} : {q}. Toi, on te confond avec {x}.',
+  '{n} : {q}. Tes abdos ? {X}.',
+  '{n} : {q}. En plat, tu serais {x}.',
+  '{n} : {q}. Ton physique : {x}.',
+  '{n} : {q}. Ton coach t’appelle {x}.'],
  genmate:[
-  '{n} vient de faire {q} pour {m}. Toi, à côté, tu as la vigueur d’{x}.',
-  '{n} : {q}. Il porte l’équipe. Toi, tu es {x}.',
-  '{n} a envoyé {q}. Dans {m}, on t’appelle {x}.']};
+  '{n} : {q} pour l’équipe. Toi, tu es {x}.',
+  '{n} porte l’équipe. Toi, tu es {x}.',
+  '{n} : {q}. L’équipe t’appelle {x}.']};
 const OBJ=['une endive','un flan','un spaghetti trop cuit','un Playmobil','une biscotte','un yaourt périmé','une limace','un sachet de thé','une méduse','une chips molle','un poulet de batterie','une tranche de jambon','un moineau','un cornichon','une serpillière','une crêpe','un Flamby','un ver de terre','une nouille','un hamster','une chaussette orpheline','un pigeon','une raclette froide','un coton-tige','une saucisse cocktail','un marshmallow','une huître','un bigoudi','une tong','un éclair au café','un pain de mie','un concombre','une méduse échouée','un pouf','une guimauve','un ours en peluche'];
 const ETAT=['sous Lexomil','en arrêt maladie','en deuil','en fin de garantie','sous perfusion','en préretraite','en burn-out','en PLS','après une gastro','sous anesthésie générale','en soins palliatifs','en liquidation judiciaire','en garde à vue','en mode avion','en EHPAD','après trois divorces','en promo chez Lidl','au fond d’une piscine','un lendemain de mariage','en fin de soldes','sous la pluie','dans un Tupperware','en pleine crise de la quarantaine','au bord de la syncope','le jour de son enterrement','pendant une coupure de courant','en convalescence','à la sortie du sauna','en salle d’attente','en cure thermale'];
 const insult=()=>OBJ[Math.floor(Math.random()*OBJ.length)]+' '+ETAT[Math.floor(Math.random()*ETAT.length)];
 const plSeen=[];
+const NT_T=32,NT_B=80;
+const clip=(x,n)=>{x=String(x??'');if(x.length<=n)return x;const c=x.slice(0,n-1),i=c.lastIndexOf(' ');return (i>n*.6?c.slice(0,i):c).replace(/[\s,:·«]+$/,'')+'…'};
 function pickPL(k,v){if((k==='rival'||k==='mate')&&Math.random()<.35)k=k==='rival'?'gen':'genmate';
-  const L=PL[k],ok=L.filter(x=>!plSeen.includes(x)),x=(ok.length?ok:L)[Math.floor(Math.random()*(ok.length||L.length))];plSeen.push(x);if(plSeen.length>60)plSeen.shift();
-  v.x=insult();return x.replace(/\{(\w)\}/g,(_,c)=>v[c]??'')}
+  // une notif de téléphone montre environ 2 lignes : on ne tire que des phrases qui tiennent, noms compris
+  const mk=x=>{const g=o=>x.replace(/\{(\w)\}/g,(_,c)=>c==='x'?o:c==='X'?o[0].toUpperCase()+o.slice(1):v[c]??''),y=g(insult());return /\{x\}/i.test(x)&&y.length>NT_B?g(pick(OBJ)):y};
+  const all=PL[k].map(x=>({x,y:mk(x)})),fit=all.filter(o=>o.y.length<=NT_B),L=fit.length?fit:[all.reduce((a,b)=>b.y.length<a.y.length?b:a)],ok=L.filter(o=>!plSeen.includes(o.x)),o=pick(ok.length?ok:L);
+  plSeen.push(o.x);if(plSeen.length>60)plSeen.shift();return clip(o.y,NT_B)}
 function leaderOf(f){const r=calc(f);return r.rows.length&&r.rows[0].pts>0&&(r.rows.length<2||r.cmp(r.rows[0],r.rows[1])<0)?r.rows[0].id:null}
 // punchline reçue par moi quand quelqu'un d'autre envoie
 function punchFor(e,f,ctx,viewTid){
@@ -1432,7 +1444,7 @@ function punchFor(e,f,ctx,viewTid){
   if((k==='rival'||k==='mate')&&Math.random()<.5){if(hr>=22||hr<5)k='night';else if(hr>=5&&hr<9)k='morning'}
   if(k==='rival'&&Math.random()<.45)k='trash';
   if((k==='sally'||k==='viral')&&ctx.lead0===my?.id&&ctx.lead1===e.team)k='flip';
-  const title=k==='trash'?`${v.n} · ${v.t}`:k==='flip'?`Renversement : ${v.t} passe devant`:k==='retake'?`${v.m} reprend la tête`:`${v.t} · +${v.p} pts`;
+  const title=k==='trash'?`${v.n} · ${v.t}`:k==='flip'?`${clip(v.t,18)} passe devant`:k==='retake'?`${clip(v.m,16)} reprend la tête`:`${clip(v.t,19)} · +${v.p} pts`;
   return {title,body:pickPL(k,v),k};
 }
 let ntT=null,ntAct=null;
@@ -1579,7 +1591,7 @@ function calDone(){
 function finishChal(full){
   if(full&&SY.sid&&SY.auto&&!SY.tap){const x=cvGet(SY.sid);stopChal(true);if(x)cvResolve(x);return}
   const id=SY.id,tot=SY.total,reps=full?tot:SY.reps;stopChal(false);SY.done=full;
-  const cs=SY.sid&&cvGet(SY.sid);if(cs){cs.res[S.me]={reps,full,tot,at:sNow()};save();if(!full)pushTo(Object.keys(cs.rsvp).filter(i=>cs.rsvp[i].v==='in'),`${meP().name} abandonne ${CH[id].short} !`,`Échec : lâché à ${reps} sur ${tot}. ${pick(CV_SHAME_KO)}`,'convoc')}
+  const cs=SY.sid&&cvGet(SY.sid);if(cs){cs.res[S.me]={reps,full,tot,at:sNow()};save();if(!full)pushTo(Object.keys(cs.rsvp).filter(i=>cs.rsvp[i].v==='in'),`${meP().name} abandonne !`,`${CH[id].short} : lâché à ${reps} sur ${tot}. ${pick(CV_SHAME_KO)}`,'convoc')}
   S.best=S.best||{};const bk=id+S.me,best=S.best[bk]||0,rec=reps>best;
   if(reps>0&&rec){S.best[bk]=reps;save()}
   const tt=cs&&!full?'Échec':full?(id==='s'?'Sally domptée':'Quarantaine finie'):reps>=tot*.66?'Pas loin':reps>=tot*.33?'La musique a gagné':reps?'Broyé':'Même pas descendu';
@@ -1635,7 +1647,7 @@ function cvCreate(ch,min,msg,by){
   s.q.sort((a,b)=>a.at-b.at);
   if(!REAL)cvPeople().forEach(p=>{if(p.id!==S.me)s.plan[p.id]=Math.random()<.45?null:+(0.15+Math.random()*.8).toFixed(2)});
   S.sess=REAL?(S.sess||[]):(S.sess||[]).slice(-7);S.sess.push(s);S.cvLast=now;save();
-  if(REAL&&by===S.me)pushTo(cvPeople().map(p=>p.id),`${meP().name} vous convoque : ${CH[ch].n} dans ${min} min`,`${msg?`« ${msg} » `:''}Réponds avant le départ, tout le monde voit qui se défile.`,'convoc');
+  if(REAL&&by===S.me)pushTo(cvPeople().map(p=>p.id),`${CH[ch].short} dans ${min} min`,msg?`${meP().name} : « ${clip(msg,NT_B-meP().name.length-7)} »`:`${meP().name} te convoque. On verra qui se défile.`,'convoc');
   render();return s;
 }
 function botConv(){
@@ -1689,7 +1701,7 @@ function cvAuto(){
   if(!REAL||SY||document.visibilityState!=='visible'||!myTeam())return;
   const ok=x=>{const l=x.at-sNow();return !x.cancel&&!x.done&&!x.seen&&!x.res[S.me]&&l>-5500&&l<=125e3&&x.rsvp[S.me]?.v!=='out'&&chCues(x.ch)};
   let s=cvCur();if(!s||!ok(s)){const o=(S.sess||[]).find(x=>ok(x)&&(x.teams||[]).some(t=>inTeam(S.me,t)));if(!o)return;if(!o.teams.includes(S.cur))useTeam(o.teams.find(t=>inTeam(S.me,t)));s=cvGet(o.id);if(!s)return}
-  if(!s.rsvp[S.me]){s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud pour ${CH[s.ch].short}`,'« Chaud. » En position, prêt à partir.','convoc')}
+  if(!s.rsvp[S.me]){s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud`,`${CH[s.ch].short} : en position, prêt à partir.`,'convoc')}
   closeSheet();startChal(s.ch,false,s,!navigator.userActivation?.isActive);
 }
 function cvLive(){const s=cvGet(SY.sid);if(!s)return;
@@ -1898,7 +1910,7 @@ function remote(ev){
 }
 async function resync(){try{let rows,u,i=0;do{u=UPN;rows=await DB.load()}while(u!==UPN&&++i<3);if(syncT)flush();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));PEND.forEach((r,k)=>{if(r.del)SYNC.delete(k);else SYNC.set(k,r)});fromDocs();render();cvGone();cvNews();musicSync();netOk(true)}catch(e){netOk(false)}}
 // --- notifications envoyées aux potes ---
-function pushTo(to,title,body,tag){to=[...new Set(to)].filter(id=>id&&id!==S.me);if(!REAL||!to.length)return;pushQ.push({to,title,body,tag});if(!syncT)syncT=setTimeout(flush,300)}
+function pushTo(to,title,body,tag){to=[...new Set(to)].filter(id=>id&&id!==S.me);if(!REAL||!to.length)return;pushQ.push({to,title:clip(title,NT_T),body:tag==='provoc'?body:clip(body,NT_B),tag});if(!syncT)syncT=setTimeout(flush,300)}
 function pushEntry(e,f,ctx){
   const tids=f?f.teams:[myTeam()?.id].filter(Boolean);
   tids.forEach(tid=>{const to=members(tid).map(p=>p.id);if(!to.filter(x=>x!==S.me).length)return;const n=punchFor(e,f,ctx,tid);pushTo(to,n.title,n.body,'serie')});
@@ -2158,14 +2170,14 @@ const act={
   nfsend:()=>{
     const n=ui.nf,my=myTeam();if(!n.opp.length&&!n.link)return;
     const f={id:uid(),name:(n.name||'').trim()||autoName(n),teams:[my.id,...n.opp],mode:n.mode,goal:n.goal,goals:n.mode==='goal'?{...n.goals}:null,dur:n.mode!=='race'&&!n.dur?3*D:n.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};if(REAL)f.code=defiCode();
-    S.fights.push(f);save();pushTo(people(n.opp).map(x=>x.id),`${tname(my.id)} vous défie`,`${meP().name} lance « ${f.name} ». Accepte dans l’app, ou assume d’avoir peur.`,'combat');closeSheet();ui.tab='fights';render();if(n.link){openSheet(()=>shFight(f.id));toast('Défi créé. Envoie le lien à l’autre équipe.');return}toast(`Défi envoyé à ${n.opp.length} équipe${n.opp.length>1?'s':''}. Le chrono attend leur réponse.`);
+    S.fights.push(f);save();pushTo(people(n.opp).map(x=>x.id),`${clip(tname(my.id),20)} vous défie`,`« ${clip(f.name,34)} ». Accepte, ou assume d’avoir peur.`,'combat');closeSheet();ui.tab='fights';render();if(n.link){openSheet(()=>shFight(f.id));toast('Défi créé. Envoie le lien à l’autre équipe.');return}toast(`Défi envoyé à ${n.opp.length} équipe${n.opp.length>1?'s':''}. Le chrono attend leur réponse.`);
   },
   accept:d=>{
     const f=S.fights.find(x=>x.id===d.id),my=myTeam();if(!f||!my)return;
     if(!f.acc.includes(my.id))f.acc.push(my.id);
     const all=f.teams.every(id=>f.acc.includes(id));
     if(all){const cur=mainFight();S.main=cur?cur.id:f.id;f.start=Date.now()}
-    save();pushTo(people(f.teams).map(x=>x.id),all?`Combat ! ${f.name}`:`${tname(my.id)} accepte « ${f.name} »`,all?'Toutes les équipes ont accepté. Le chrono tourne, chaque série compte.':'On attend encore les autres équipes. Ça sent la peur.','combat');closeSheet();render();
+    save();pushTo(people(f.teams).map(x=>x.id),all?'Combat !':`${clip(tname(my.id),18)} accepte`,all?`« ${clip(f.name,40)} » : le chrono tourne.`:'On attend les autres équipes. Ça sent la peur.','combat');closeSheet();render();
     if(all)flash(`<div><p class="k">${esc(f.name)}</p><h1>Combat !</h1><p class="s">Toutes les équipes ont accepté. Le chrono tourne : ${durTxt(f.dur)}.</p></div>`,'',2400);
     else toast('Défi accepté. On attend les autres équipes.');
   },
@@ -2181,6 +2193,7 @@ const act={
   fight:d=>openSheet(()=>shFight(d.id)),
   joinrace:d=>openSheet(()=>shJoin(d.id)),
   enter:d=>{const f=S.fights.find(x=>x.id===d.f);if(!f||f.teams.includes(d.id))return;f.teams.push(d.id);f.acc.push(d.id);save();closeSheet();render();toast(`${tname(d.id)} entre dans la course. Départ de zéro.`,()=>{f.teams=f.teams.filter(x=>x!==d.id);f.acc=f.acc.filter(x=>x!==d.id);save();render()})},
+  fsel:d=>{S.main=d.id;if(REAL)writeLocal();else save();render()},
   follow:d=>{S.main=d.id;save();closeSheet();go('arena');toast('Ce combat est maintenant dans l’arène')},
   taunt:d=>{ui.tt=null;const id=d.id;openSheet(()=>shTaunt(id))},
   lane:d=>openSheet(()=>shLane(d.f,d.id)),
@@ -2206,7 +2219,7 @@ const act={
   dfgo:async()=>{const d=ui.df;let id=null;try{id=await DB.rpc('join_fight',{code:d.code,tid:d.tid})}catch(e){toast(codeErr(e));return}
     if(!id){toast('Ce défi n’est plus disponible');return}
     closeSheet();await resync();useTeam(d.tid);const f=S.fights.find(x=>x.id===id);ui.tab=f&&f.start?'arena':'fights';if(f&&f.start)S.main=id;writeLocal();render();
-    if(!f)return;pushTo(people(f.teams).map(x=>x.id),f.start?`Combat ! ${f.name}`:`${tname(d.tid)} accepte « ${f.name} »`,f.start?`${tname(d.tid)} a accepté. Le chrono tourne, chaque série compte.`:'On attend encore les autres équipes. Ça sent la peur.','combat');
+    if(!f)return;pushTo(people(f.teams).map(x=>x.id),f.start?'Combat !':`${clip(tname(d.tid),18)} accepte`,f.start?`${clip(tname(d.tid),24)} a accepté. Le chrono tourne.`:'On attend les autres équipes. Ça sent la peur.','combat');
     if(f.start)flash(`<div><p class="k">${esc(f.name)}</p><h1>Combat !</h1><p class="s">Le chrono tourne : ${durTxt(f.dur)}.</p></div>`,'',2400);else toast('Défi accepté. On attend les autres équipes.')},
   delteam:d=>{if(REAL)return;const t=team(d.id);if(!t)return;const ms=members(t.id).map(p=>p.id);S.teams=S.teams.filter(x=>x.id!==t.id);S.players.forEach(p=>{if(p.teamId===t.id)p.teamId=null});save();closeSheet();render();
     toast(`${t.name} supprimée`,()=>{S.teams.push(t);S.players.forEach(p=>{if(ms.includes(p.id))p.teamId=t.id});save();render()})},
@@ -2232,7 +2245,7 @@ const act={
   cvmsg:d=>{ui.cv.txt=CV_CALL[+d.i];drawSheet();const i=$('#cvtxt');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},
   cvsend:()=>{const c=ui.cv;const s=cvCreate(c.ch,c.min,(c.txt||'').trim().slice(0,140),S.me);closeSheet();go('arena');toast(`Convocation envoyée à ${cvPeople().length-1} potes. Départ dans ${c.min} min.`);cvAuto()},
   cvopen:()=>openSheet(shConv),
-  cvin:()=>{const s=cvCur();if(!s||s.done)return;s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud pour ${CH[s.ch].short}`,'« Chaud. » Il sera en position au départ.','convoc');cvRefresh();toast('Tu es chaud. Mets-toi en position avant le départ.')},
+  cvin:()=>{const s=cvCur();if(!s||s.done)return;s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud`,`${CH[s.ch].short} : en position au départ.`,'convoc');cvRefresh();toast('Tu es chaud. Mets-toi en position avant le départ.')},
   cvout:()=>{const s=cvCur();if(!s||s.done)return;const x=pick(CV_OUT);s.rsvp[S.me]={v:'out',at:Date.now(),txt:x};save();cvRefresh();toast(`Excuse envoyée : « ${x} »`);pushTo([s.by],`${meP().name} se défile`,`« ${x} »`,'convoc');
     const by=player(s.by);if(!REAL&&by&&s.by!==S.me)setTimeout(()=>notify({title:`${by.name} · ${tname(by.teamId)}`,body:pick(CV_SHAME).replace('{x}',x.replace(/\.$/,'').toLowerCase()),k:'trash'}),3500)},
   cvgo:()=>{const s=cvCur();if(!s)return;if(!s.rsvp[S.me]||s.rsvp[S.me].v!=='in'){s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save()}closeSheet();startChal(s.ch,false,s)},
