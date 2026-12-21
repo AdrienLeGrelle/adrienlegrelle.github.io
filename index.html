@@ -682,7 +682,14 @@ function barW(f,res,r){
 function trackP(f,res,r){
   if(!r) return 0;
   if(f.mode==='goal'||f.mode==='race') return r.prog;
-  const m=Math.max(1,...res.rows.map(x=>x.pts));return r.pts/m*.9;
+  return muscle(r.pts);
+}
+// sans ligne d'arrivée : on part de 58 kg et on monte à chaque série, sans dépendre des autres équipes. Régulier jusqu'à 1 680 pts, puis de plus en plus lent, sans plafond brutal
+function muscle(pts){const x=pts/2400,u=(x-.7)/.3;return u<=0?x:.7+.3*u/(1+u)}
+// kilos apportés par q points ; fait=true si la série est déjà comptée
+function kgGain(f,tid,q,fait){
+  if(!f||f.mode==='race'||f.mode==='goal')return q/(f&&f.mode==='race'?f.goal:2400)*82;
+  const r=calc(f).rows.find(x=>x.id===tid),a=Math.max(0,(r?r.pts:0)-(fait?q:0));return (muscle(a+q)-muscle(a))*82;
 }
 function stageOf(p){let i=0;STAGES.forEach((s,j)=>{if(p>=s.at)i=j});return i}
 function stageFor(f,tid){const res=calc(f);return stageOf(trackP(f,res,res.rows.find(r=>r.id===tid)))}
@@ -977,7 +984,7 @@ function drawDock(){
   const td=dayStart(Date.now()),mine=S.entries.filter(e=>e.pid===S.me&&e.at>=td),tot=k=>mine.filter(e=>e.ex===k).reduce((a,e)=>a+e.qty,0);
   $('#exs').innerHTML=['p','t','c'].map(k=>`<button class="ex" data-act="dex" data-ex="${k}" aria-pressed="${ui.dex===k}"><b>${EX[k].n}</b><small>${fmt(tot(k))} auj.</small></button>`).join('')+`<button class="ex sy" data-act="dexd" aria-pressed="${ui.dex==='d'}"><b>Défis</b><small>${CH[ui.chal].short}</small></button>`+'<button class="ex more" data-act="add" aria-label="Autre quantité ou séance oubliée"><b>+</b><small>Autre</small></button>';
   if(ui.dex==='d'){const c=CH[ui.chal];$('#slabel').textContent=`Glisse : lance ${c.short} · ${PTS[c.id]} pts si tu finis`;$('#thumb').setAttribute('aria-label',`Lancer ${c.n}`);return}
-  const k=ui.dex,mf=mainFight(),g=EX[k].s*PTS[k]/(mf&&mf.mode==='race'?mf.goal:2400)*82;
+  const k=ui.dex,mf=mainFight(),g=kgGain(mf,myTeam().id,EX[k].s*PTS[k]);
   $('#slabel').textContent=`Glisse : ${qtyTxt(k,EX[k].s)}${mf?` · +${kgTxt(g)}`:''}`;
   $('#thumb').setAttribute('aria-label',`Envoyer ${qtyTxt(k,EX[k].s)}`);
 }
@@ -1392,7 +1399,7 @@ function botAdd(force){
   const ctx={lead0:leaderOf(f),st0:stageFor(f,pl.teamId)};
   S.entries.push(e);save();
   ctx.lead1=leaderOf(f);ctx.st1=stageFor(f,pl.teamId);
-  if(ui.tab==='arena'&&!$('#sheet').classList.contains('on')){ui.pump={t:pl.teamId,st:ctx.st1,ex,pts:e.qty*PTS[ex],gain:e.qty*PTS[ex]/(f.mode==='race'?f.goal:2400)*82};render()}
+  if(ui.tab==='arena'&&!$('#sheet').classList.contains('on')){ui.pump={t:pl.teamId,st:ctx.st1,ex,pts:e.qty*PTS[ex],gain:kgGain(f,pl.teamId,e.qty*PTS[ex],true)};render()}
   notify(punchFor(e,f,ctx));checkEnds();
 }
 let botT=null;
@@ -1816,7 +1823,7 @@ function remote(ev){
   const had=!!myTeam(),f0=mainFight(),pumpE=ev.t==='up'&&ev.kind==='entries'&&!old&&ev.data.pid!==S.me?ev.data:null;
   fromDocs();
   if(ev.kind==='music')musicSync();
-  if(pumpE&&ui.tab==='arena'&&!ui.sheet){const f=mainFight()||f0;if(f&&f.teams.includes(pumpE.team))ui.pump={t:pumpE.team,st:stageFor(f,pumpE.team),ex:pumpE.ex,pts:pumpE.qty*PTS[pumpE.ex],gain:pumpE.qty*PTS[pumpE.ex]/(f.mode==='race'?f.goal:2400)*82}}
+  if(pumpE&&ui.tab==='arena'&&!ui.sheet){const f=mainFight()||f0;if(f&&f.teams.includes(pumpE.team))ui.pump={t:pumpE.team,st:stageFor(f,pumpE.team),ex:pumpE.ex,pts:pumpE.qty*PTS[pumpE.ex],gain:kgGain(f,pumpE.team,pumpE.qty*PTS[pumpE.ex],true)}}
   if(['sess','rsvp','res'].includes(ev.kind)){cvNews();syRank();cvAuto()}
   clearTimeout(remote.t);remote.t=setTimeout(()=>{if(SY&&SY.run){if(SY.sid)cvLive();return}if(!myTeam()){if(had)closeSheet();render();return}if(ui.sheet)drawSheet();else render();checkEnds()},120);
 }
@@ -1972,7 +1979,7 @@ function addEntry(ex,qty,at){
   const stA=stB==null?null:stageFor(mf,p.teamId),now=Date.now();
   if(REAL&&now-at<36e5)pushEntry(e,mf&&mf.teams.includes(p.teamId)?mf:null,{lead0,lead1:mf?leaderOf(mf):null,st0:stB,st1:stA});
   ui.combo=ui.combo&&now-ui.combo.t<60e3?{n:ui.combo.n+1,t:now}:{n:1,t:now};
-  ui.pump={t:p.teamId,st:stA??0,ex,pts:qty*PTS[ex],gain:qty*PTS[ex]/(mf&&mf.mode==='race'?mf.goal:2400)*82};
+  ui.pump={t:p.teamId,st:stA??0,ex,pts:qty*PTS[ex],gain:kgGain(mf,p.teamId,qty*PTS[ex],true)};
   render();
   const nb=REAL?people(mf&&mf.teams.includes(p.teamId)?mf.teams:[p.teamId]).filter(x=>x.id!==p.id).length:mf?S.players.filter(x=>x.id!==p.id&&x.teamId&&mf.teams.includes(x.teamId)).length:0;
   toast(`${ui.combo.n>1?`Combo x${ui.combo.n} · `:''}${qtyTxt(ex,qty)} · +${fmt(qty*PTS[ex])} pts.${nb?` ${nb} potes reçoivent ta punchline.`:` ${HYPE[Math.floor(Math.random()*HYPE.length)]}`}`,()=>{S.entries=S.entries.filter(x=>x.id!==e.id);save();render();toast('Entrée retirée')});
