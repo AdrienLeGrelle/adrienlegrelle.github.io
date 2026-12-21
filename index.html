@@ -495,6 +495,15 @@ body.arena #app{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
 .nfc>b{font:400 22px var(--hd);text-transform:uppercase;display:block}
 .nfc p b{font:400 20px var(--hd);letter-spacing:.03em}
 body.gating .top,body.gating .tabs,body.gating .dock{display:none}
+/* notifs pas activées : bandeau au-dessus de tout, sur tous les écrans */
+#nbar{max-width:760px;margin:0 auto 10px;display:flex;align-items:center;gap:12px;background:#ffd36b;color:#0d0d0e;border-radius:14px;padding:10px 12px;font:600 15px/1.25 var(--cd)}
+#nbar[hidden]{display:none}
+#nbar p{margin:0;flex:1}
+#nbar b{display:block;font:400 19px/1.1 var(--hd);text-transform:uppercase}
+#nbar .btn{flex:none;min-height:44px;background:#0d0d0e;color:#ffd36b}
+body.gating.nb .top{display:block;border:0}
+body.gating.nb .top>div{display:none}
+body.gating.nb main{padding-top:0}
 body.gating main{padding-top:calc(20px + env(safe-area-inset-top))}
 .nfc p{margin:6px 0 10px;font:600 16px/1.35 var(--cd)}
 .nfc .btn{width:100%}
@@ -504,7 +513,7 @@ body.offline .top::after{content:'Hors ligne : tes séries partent dès que le r
 </style>
 </head>
 <body>
-<header class="top"><div>
+<header class="top"><section id="nbar" hidden></section><div>
   <div class="logo"><span>ARENA</span></div>
   <button class="who" data-act="who" id="who" aria-label="Changer de joueur"></button>
   <button class="help" data-act="rules" aria-label="Comment ça marche">?</button>
@@ -729,7 +738,17 @@ const icon={
   teams:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.6.3 4.5 2.4 4.5 5.5"/></svg>',
   log:'<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'};
 
+function drawNb(){
+  const st=REAL?notifState():'demo',b=$('#nbar'),h={
+    off:'<p><b>Active les notifs</b>Sinon tu rates les défis et les insultes.</p><button class="btn" data-act="notifon">Activer</button>',
+    install:'<p><b>Pas de notifs ici</b>Bouton Partager <span aria-hidden="true">⬆</span>, puis « Sur l’écran d’accueil ». Ouvre ensuite ARENA depuis l’icône.</p>',
+    denied:'<p><b>Notifs bloquées</b>Réglages du téléphone › Notifications › ARENA, puis autorise-les.</p>'}[st]||'';
+  if(b._h!==h){b._h=h;b.innerHTML=h;b.hidden=!h}
+  document.body.classList.toggle('nb',!!h);
+}
+document.addEventListener('visibilitychange',()=>{if(REAL&&document.visibilityState==='visible'&&S&&($('#hub')||!document.body.classList.contains('gating')))drawNb()});
 function drawTop(){
+  drawNb();
   const p=meP(),t=myTeam();
   $('#who').innerHTML=`${av(p)}<span>${esc(p?.name||'Joueur')}<small>${esc(t?t.name:'Sans équipe')}</small></span>`;
   const inbox=inboxFights().length;
@@ -826,7 +845,7 @@ function vArena(){
   if(!live.length) h+=`<section class="poster"><div class="ph empty"><span class="tag">Aucun combat en cours</span><h1>L’arène est vide</h1><p>Lance un combat contre une ou plusieurs équipes. Le chrono démarre dès qu’elles acceptent.</p><button class="btn" data-act="newfight">Lancer un combat</button></div></section>`;
   else h+=show(mainFight(),live.length-1);
   if(!live.length&&!cvCur())h+='<button class="cvn" data-act="cvnew">Convoquer tout le monde à un défi</button>';
-  h=(REAL?notifCard():'')+cvCard()+h;
+  h=cvCard()+h;
   if(al) h+=`<div style="margin-top:14px">${al}</div>`;
   h+=`<h2>Le vestiaire</h2>${feedList(12)}<button class="btn o w" style="margin-top:14px" data-act="taunt">Envoyer une provocation</button>`;
   return h;
@@ -1879,7 +1898,7 @@ function notifCard(){
   return `<section class="nfc"><b>Active les notifs</b><p>Chaque série, chaque convocation, chaque provocation : tu le sais tout de suite, même téléphone verrouillé.</p><button class="btn" data-act="notifon">Activer les notifs</button></section>`;
 }
 // --- écrans de connexion ---
-function gate(html){document.body.classList.add('gating');$('#app').innerHTML=`<section class="gate"><div class="logo big"><span>ARENA</span></div>${html}</section>`;document.body.classList.remove('arena');$('#tabs').innerHTML='';$('#who').innerHTML=''}
+function gate(html){document.body.classList.add('gating');if(!html.includes('id="hub"')){$('#nbar').hidden=true;$('#nbar')._h=null;document.body.classList.remove('nb')}$('#app').innerHTML=`<section class="gate"><div class="logo big"><span>ARENA</span></div>${html}</section>`;document.body.classList.remove('arena');$('#tabs').innerHTML='';$('#who').innerHTML=''}
 function loginScreen(err){
   const inv=new URLSearchParams(location.search).get('equipe'),df=new URLSearchParams(location.search).get('defi');
   const ios=isIOS&&!standalone();
@@ -1893,6 +1912,7 @@ function loginScreen(err){
 }
 // arrivée sans équipe : rejoindre ou créer, rien d'autre à voir
 function hubScreen(err,force){
+  drawNb();
   if($('#hub')&&!force){if(err===undefined)return}
   const p=meP(),inv=localStorage.getItem('arena-inv')||'';
   gate(`<div id="hub"></div><p class="gk">Salut ${esc(p.name)}</p><h1>Ton équipe</h1><p class="mu">Rejoins celle d’un pote avec son code, ou crée la tienne. Tu pourras en changer ou en avoir plusieurs.</p>
