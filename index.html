@@ -443,6 +443,8 @@ body.arena #app{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
 .cvtx{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:2px solid var(--ln);background:var(--bg);color:var(--ink);font:600 18px/1.3 var(--cd);resize:none}
 .cvtx:focus{border-color:var(--red);outline:none}
 .sy-l{margin:10px 0 0;min-height:22px;font:700 16px/1.2 var(--cd);color:#ffd36b}
+.sy-l.pre{margin-top:26px;min-height:96px;max-width:340px;font-size:30px;line-height:1.1;text-wrap:balance;animation:sytn .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sytn{from{transform:scale(.7) rotate(-3deg);opacity:0}}
 .sy-lc{font:700 14px var(--cd);text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 .nt{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:80;max-width:480px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:22px;background:rgba(38,38,42,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.55);transform:translateY(-130%);transition:transform .45s cubic-bezier(.3,1.3,.5,1);cursor:pointer}
 .nt.on{transform:none}
@@ -1387,8 +1389,8 @@ function botLoop(first){clearTimeout(botT);if(REAL||S.bots===false)return;botT=s
 /* ---------- défis en musique ---------- */
 const unpack=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push({t:a[i],k:a[i+1]?'down':'up'});return r};
 const CH={
-  s:{id:'s',n:'Bring Sally Up',short:'Sally',d:'30 pompes bloquées sur 3 min 30, au rythme de la chanson.',cues:[{t:0,k:'up'},...unpack([8.6,0,10.2,1,14.6,0,16.1,1,20.5,0,22,1,26.4,0,28,1,32.4,0,34,1,38.3,0,39.9,1,44.3,0,45.9,1,50.2,0,51.8,1,62.2,0,63.8,1,68.1,0,69.7,1,74.2,0,75.7,1,80.1,0,81.7,1,86.1,0,87.6,1,98,0,99.5,1,104,0,105.5,1,109.9,0,111.5,1,115.8,0,117.5,1,121.8,0,123.4,1,133.8,0,135.4,1,139.8,0,141.3,1,145.7,0,147.3,1,151.6,0,153.2,1,157.7,0,159.2,1,163.5,0,165.1,1,169.5,0,171.1,1,175.5,0,177,1,181.5,0,183,1,187.3,0,188.9,1,193.3,0,194.9,1,199.4,0,200.9,1,211,0])],end:213.3},
-  v:{id:'v',n:'Quarantaine de pompes',short:'Quarantaine',d:'Le défi viral : 40 pompes en musique, sans t’arrêter.',cues:null}};
+  s:{id:'s',n:'Bring Sally Up',short:'Sally',d:'30 pompes bloquées sur 3 min 30, au rythme de la chanson.',cues:[{t:0,k:'up'},...unpack([8.55,0,10.03,1,14.51,0,15.99,1,20.47,0,21.95,1,26.44,0,27.92,1,32.4,0,33.88,1,38.36,0,39.84,1,44.32,0,45.8,1,50.28,0,51.76,1,62.21,0,63.69,1,68.17,0,69.65,1,74.13,0,75.61,1,80.09,0,81.57,1,86.05,0,87.53,1,97.99,0,99.47,1,103.94,0,105.42,1,109.9,0,111.38,1,115.86,0,117.34,1,121.83,0,123.31,1,133.75,0,135.23,1,139.71,0,141.19,1,145.66,0,147.14,1,151.63,0,153.11,1,157.59,0,159.07,1,163.55,0,165.03,1,169.52,0,171,1,175.48,0,176.96,1,181.45,0,182.93,1,187.41,0,188.89,1,193.37,0,194.85,1,199.34,0,200.82,1,211,0])],bip:5.16,end:213.3},
+  v:{id:'v',n:'Quarantaine de pompes',short:'Quarantaine',d:'Le défi viral : 40 pompes en musique, sans t’arrêter.',cues:null,pas:6/7}};
 ui.chal='s';
 const chCues=id=>(S.cues&&S.cues[id])?unpack(S.cues[id]):CH[id].cues;
 const chEnd=(id,cu)=>CH[id].end||(cu[cu.length-1].t+2);
@@ -1452,7 +1454,7 @@ function syTick(){
   if(!SY||!SY.run)return;
   const el=$('#sally'),t=syNow();
   if(SY.cal){$('#syt').textContent=mmss(t);SY.raf=requestAnimationFrame(syTick);return}
-  if(t<0){const c=Math.ceil(-t);if(SY.cd!==c){SY.cd=c;$('#sytm').textContent=c>59?mmss(c):c;if(c<=5){syTone(500,500,.08,.3);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}if(SY.sid)$('#sylc').textContent=cvLiveTxt()}SY.raf=requestAnimationFrame(syTick);return}
+  if(t<0){syTaunt(true);const c=Math.ceil(-t);if(SY.cd!==c){SY.cd=c;$('#sytm').textContent=c>59?mmss(c):c;if(c<=5){syTone(500,500,.08,.3);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}if(SY.sid)$('#sylc').textContent=cvLiveTxt()}SY.raf=requestAnimationFrame(syTick);return}
   if(SY.audio&&!SY.started){SY.started=true;const a=SY.audio;a.muted=false;try{a.currentTime=Math.max(0,t)}catch(e){}const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}});SY.raf=requestAnimationFrame(syTick);return}
   if(t>=SY.end){finishChal(true);return}
   if(!SY.go){SY.go=1;$('#syk').textContent=CH[SY.id].n}
@@ -1465,9 +1467,13 @@ function syTick(){
   }
   // compte à rebours jusqu'à la première descente
   const fd=cu.find(x=>x.k==='down'),lf=fd?fd.t-t:0;
-  if(lf>0){const n=Math.ceil(lf);if(SY.pr!==n&&!SY.blocked){SY.pr=n;$('#sytm').textContent=n;$('#syk').textContent='Attention, ça commence dans';$('#syof').textContent=n<=3?'Prépare-toi à descendre':'Mets-toi en position';if(n<=3)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
-  else if(SY.pr){SY.pr=0;SY.sec=-1;$('#syk').textContent=CH[SY.id].n;$('#syof').textContent='sur '+mmss(SY.end)}
-  const sec=Math.floor(t);if(lf<=0&&sec!==SY.sec){SY.sec=sec;$('#sytm').textContent=mmss(t)}
+  syTaunt(lf>0);
+  if(lf>0){const bp=CH[SY.id].bip&&SY.audio?CH[SY.id].bip-t:0,n=bp>0?Math.min(5,Math.ceil(bp)):Math.ceil(lf/(SY.audio&&CH[SY.id].pas||1)),pk=(bp>0?'b':'d')+n;if(SY.pr!==pk&&!SY.blocked){SY.pr=pk;$('#sytm').textContent=n;$('#syk').textContent=bp>0?'Attention, la musique part dans':CH[SY.id].bip&&SY.audio?'Première descente dans':'Attention, ça commence dans';$('#syof').textContent=bp<=0&&n<=3?'Prépare-toi à descendre':'Mets-toi en position';if(n<=3)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
+  else{
+    // pendant l'effort : BAS / HAUT en grand, chrono et temps à tenir en petit
+    const ev=cu[i],nx=cu[i+1],dn=ev&&ev.k==='down',hold=nx&&nx.t-ev.t>3?Math.ceil(nx.t-t):0,tx=[i,hold,Math.floor(t)].join();
+    if(SY.pr!==tx){SY.pr=tx;$('#sytm').textContent=dn?'BAS':'HAUT';$('#syk').textContent=hold?(dn?'Tiens en bas : ':'Reste en haut : ')+hold+' s':CH[SY.id].n;$('#syof').textContent=mmss(t)+' sur '+mmss(SY.end)}
+  }
   $('#syb').style.width=(Math.max(0,t)/SY.end*100).toFixed(2)+'%';
   SY.raf=requestAnimationFrame(syTick);
 }
@@ -1512,6 +1518,13 @@ const CV_IN=['Chaud bouillant.','J’arrive, je pose mon kebab.','Je suis né pr
 const CV_OUT=['Pas dispo, je suis aux urgences de la flemme.','Ma mère m’appelle. Depuis 2019.','J’ai piscine.','Je suis au resto. Enfin, je suis le resto.','Je me suis froissé l’ego.','Je suis en réunion avec mon canapé.','Désolé, j’ai poney.','Je viens de manger une raclette, je ne peux plus bouger.','Mon kiné me l’interdit. Mon kiné, c’est moi.','J’ai mal au bras. Celui qui tient la télécommande.','Je garde mon chat. Il est très exigeant.','Trop tôt. Ou trop tard. Bref, non.','Je suis en deuil de ma motivation.','J’ai un rendez-vous chez le psy pour la dernière fois.'];
 const CV_SHAME=['« {x} » ? Personne ne te croit, Flamby.','« {x} ». C’est noté, on le gravera sur ta tombe.','Ah, « {x} ». Moi aussi j’avais des excuses quand j’avais peur.','« {x} »… Dis plutôt que t’as pas de bras.','On a reçu ton excuse : « {x} ». On l’a encadrée aux toilettes.'];
 const CV_CALL=['Qui a des couilles ?','Le dernier paie les croissants.','Ceux qui ne viennent pas sont des Flamby.','Pas d’excuse, pas de pitié.','On verra qui lâche en premier.','Rendez-vous au sol, mesdames.'];
+const SY_PRE=["T’as peur, hein ?", "T’as les boules ?", "Franchement, je pense que tu ne vas pas y arriver.", "T’as l’air tout fébrile aujourd’hui.", "10 dollars que tu n’y arrives pas.", "Tes bras tremblent déjà. Ça n’a pas commencé.", "Il est encore temps d’appeler ta mère.", "Le bouton « J’abandonne » est en haut à droite. Juste au cas où.", "T’es sûr que t’as l’âge pour ça ?", "Respire. Profite. C’est la dernière fois que tu souris.", "J’ai vu des spaghettis plus solides que tes bras.", "Le sol t’attend. Il a l’habitude.", "Même la musique a pitié de toi.", "20 dollars que tu triches sur la dernière.", "Tu transpires déjà ? C’est l’intro.", "On a prévenu les pompiers. On ne sait jamais.", "T’as mis ton plus beau t-shirt pour t’effondrer ?", "Je te donne cinq pompes. Et je suis gentil.", "Ton tapis est plus motivé que toi.", "Fais semblant d’y croire, au moins.", "Ta grand-mère l’a fini hier. Deux fois.", "Si tu pleures, fais-le en rythme.", "Tes potes ont parié contre toi. Moi aussi.", "C’est normal, ce regard de lapin dans les phares ?", "Allez, étonne-moi. Personne n’y croit.", "Tu peux encore dire que t’as mal au poignet.", "Tes pecs ont demandé l’asile politique.", "Le canapé te manque déjà, avoue.", "50 dollars que tu finis sur les genoux.", "Tu fais moins le malin, là."];
+// provocations pendant l'attente du départ : une nouvelle toutes les 2,4 s, sans répétition
+function syTaunt(on){const l=$('#syl');if(!l||!SY)return;
+  if(!on){if(SY.tn){SY.tn=0;l.textContent='';l.className='sy-l'}return}
+  const n=performance.now();if(SY.tn&&n-SY.tn<2400)return;SY.tn=n;
+  if(!SY.tq||!SY.tq.length)SY.tq=[...SY_PRE].sort(()=>Math.random()-.5);
+  l.textContent=SY.tq.pop();l.className='sy-l pre';l.style.animation='none';void l.offsetWidth;l.style.animation=''}
 const CV_DROP=['{n} lâche à {r}. Faible.','{n} vient de s’effondrer à {r}.','{n} a posé le genou à {r}. On a tout vu.','{n} abandonne à {r}. Paix à ses pecs.','{n} : out à {r}. Il appelle sa mère.','{n} s’écrase à {r}. Tu tiens encore, toi.'];
 const CV_MIN=[1,2,5,15,30];
 const cvGet=id=>(S.sess||[]).find(s=>s.id===id);
