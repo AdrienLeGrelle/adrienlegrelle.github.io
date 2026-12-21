@@ -485,6 +485,30 @@ body.arena #app{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
 .sy-rk li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.34);border-radius:12px;padding:7px 12px;font:700 19px/1.1 var(--cd);text-align:left}
 .sy-rk li i{font:400 20px var(--hd);min-width:22px;opacity:.7}.sy-rk li b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sy-rk li.me{box-shadow:inset 0 0 0 2px #ffd36b}.sy-rk li.ko{opacity:.62}.sy-rk li.ko b{text-decoration:line-through}.sy-rk li.ko span{color:#ff8a70}
+.sally .sy-room{display:none}
+.sally.wait .sy-room{display:block;width:min(100%,460px);margin-top:14px}
+.sally.wait .sy-rk,.sally.wait .sy-pb,.sally.wait .sy-of,.sally.wait .sy-lc{display:none}
+.sally.wait .sy-mid{justify-content:flex-start;overflow-y:auto;padding-top:8px}
+.sally.wait .sy-tm{font-size:clamp(76px,min(26vw,15vh),150px)}
+.sally.wait .sy-l.pre{order:5;margin:14px 0 0;min-height:68px;font-size:26px;max-width:460px}
+.sally.wait .sy-l.say{color:#fff}.sy-l.say b{display:block;font:700 15px var(--cd);text-transform:uppercase;letter-spacing:.05em;color:#ffd36b}
+.sally.wait .sy-room{order:6}
+.sally.wait .sy-tap{order:7}
+.sy-hd{order:4;list-style:none;display:none;margin:12px 0 0;padding:0;flex-wrap:wrap;justify-content:center;gap:10px 14px;max-width:460px}
+.sally.wait .sy-hd{display:flex}
+.sy-hd li{width:68px;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 15px/1.1 var(--cd)}
+.sy-hd .av{width:56px;height:56px;font-size:27px;transition:transform .3s}
+.sy-hd li b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sy-hd li small{font:600 12px/1 var(--cd);opacity:.8}
+.sy-hd li.in .av{box-shadow:0 0 0 3px #19c37d}.sy-hd li.in small{color:#4be3a0;opacity:1}
+.sy-hd li.no{opacity:.5}.sy-hd li.no .av{filter:grayscale(1)}
+.sy-hd li.out{opacity:.35}.sy-hd li.out .av{filter:grayscale(1)}.sy-hd li.out b{text-decoration:line-through}
+.sy-hd li.new .av{animation:sytn .4s cubic-bezier(.3,1.6,.5,1)}
+.sy-pf{display:flex;gap:8px}
+.sy-pf input{flex:1;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);padding:0 14px;font-size:16px}
+.sy-pf button{min-height:48px;padding:0 16px;border-radius:12px;background:var(--red);color:#0d0d0e;font:700 18px var(--cd)}
+.sy-ps{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sy-ps button{min-height:44px;padding:6px 14px;border-radius:12px;background:rgba(255,255,255,.1);font:600 16px/1.15 var(--cd);text-align:left}
 .sy-tap{margin:14px 0 0;background:#ffd36b;color:#0d0d0e;border-radius:12px;padding:10px 16px;font:700 19px var(--cd)}
 #boom{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:#ff2a12;color:#0d0d0e;pointer-events:none}
 #boom.on{display:flex;animation:bmi .32s cubic-bezier(.3,1.7,.5,1)}
@@ -1538,8 +1562,8 @@ function startChal(id,cal,sx,auto){
   :`<div class="sy-top"><span><b id="syr">0</b>/${SY.total}</span><button type="button" data-sy="stop" id="systop">${SY.sid&&SY.at>sNow()?'Pas dispo':'J’abandonne'}</button></div>
     <div class="sy-mid">${SY.sid?`<p class="sy-lc" id="sylc">${cvLiveTxt()}</p>`:''}<p class="sy-k" id="syk">${SY.sid&&SY.at>sNow()?'Départ commun dans':esc(c.n)}</p>
       <p class="sy-tm" id="sytm">${SY.sid?'…':SY.audio?'0:00':'3'}</p><p class="sy-of" id="syof">sur ${mmss(SY.end)}</p>
-      <div class="sy-pb"><i id="syb"></i></div>${SY.auto?'<p class="sy-tap" id="sytap">Touche l’écran pour avoir le son</p>':''}<p class="sy-l" id="syl"></p>${SY.sid?'<ol class="sy-rk" id="syrk"></ol>':''}</div>`;
-  el.className='sally on up';document.body.style.overflow='hidden';syRank();
+      <div class="sy-pb"><i id="syb"></i></div>${SY.auto?'<p class="sy-tap" id="sytap">Touche l’écran pour avoir le son</p>':''}<p class="sy-l" id="syl"></p>${SY.sid?`<ul class="sy-hd" id="syhd" aria-label="Qui joue"></ul><div class="sy-room"><form class="sy-pf" data-form="punch"><input type="text" id="sypi" maxlength="80" placeholder="Balance ta punchline" autocomplete="off" enterkeyhint="send" aria-label="Ta punchline"><button type="submit">Envoyer</button></form><div class="sy-ps" id="syps"></div></div><ol class="sy-rk" id="syrk"></ol>`:''}</div>`;
+  el.className='sally on up'+(SY.sid&&SY.at>sNow()?' wait':'');document.body.style.overflow='hidden';syRank();syRoom();syIdeas();
   if(cal){const pad=$('#sypad');
     pad.addEventListener('pointerdown',e=>{e.preventDefault();if(!SY||!SY.audio)return;if(SY.blocked){SY.audio.play();SY.blocked=false}pad.setPointerCapture(e.pointerId);SY.cues.push({t:+SY.audio.currentTime.toFixed(2),k:'down'});SY.reps++;$('#syr').textContent=SY.reps;el.className='sally on down cal';$('#syc').textContent='En bas';try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}});
     const upf=()=>{if(!SY||!SY.audio||SY.cues[SY.cues.length-1].k!=='down')return;SY.cues.push({t:+SY.audio.currentTime.toFixed(2),k:'up'});el.className='sally on up cal';$('#syc').textContent='En haut'};
@@ -1552,7 +1576,7 @@ function syTick(){
   if(SY.cal){$('#syt').textContent=mmss(t);SY.raf=requestAnimationFrame(syTick);return}
   if(t<0){if(SY.sid&&!SY.audio&&t<-1&&AUD[SY.id]){try{SY.out?.disconnect()}catch(e){}syAttach()}syTaunt(true);const c=Math.ceil(-t);if(SY.cd!==c){SY.cd=c;$('#sytm').textContent=c>59?mmss(c):c;if(c<=5){syTone(500,500,.08,.3);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}if(SY.sid)$('#sylc').textContent=cvLiveTxt()}SY.raf=requestAnimationFrame(syTick);return}
   if(SY.audio&&!SY.started){SY.started=true;const a=SY.audio;a.muted=false;try{a.currentTime=Math.max(0,t)}catch(e){}const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}});SY.raf=requestAnimationFrame(syTick);return}
-  if(SY.sid){const b=$('#systop');if(b&&!SY.live){SY.live=1;b.textContent='J’abandonne'}
+  if(SY.sid){const b=$('#systop');if(b&&!SY.live){SY.live=1;b.textContent='J’abandonne';el.classList.remove('wait');document.activeElement?.blur?.();$('#syl').className='sy-l';$('#syl').textContent='';SY.tn=0;SY.say=0}
     // la musique suit l'heure commune, même si un téléphone a ramé
     const a=SY.audio;if(a&&SY.started&&!a.paused&&!SY.blocked&&Math.abs(a.currentTime-t)>.3&&t<(a.duration||1e9)&&performance.now()-(SY.fix||0)>3000){SY.fix=performance.now();try{a.currentTime=t}catch(e){}}}
   if(t>=SY.end){finishChal(true);return}
@@ -1602,12 +1626,14 @@ function finishChal(full){
     <div class="sy-act">${cs?`<button class="btn${full?'':' g'}" data-sy="cvres">${full?`Envoyer ${fmt(PTS[id])} pts et voir le classement`:'Voir le classement'}</button>`:`${full?`<button class="btn" data-sy="send">Envoyer ${fmt(PTS[id])} pts</button>`:''}<button class="btn g" data-sy="again">Recommencer</button>`}<button class="lnk" data-sy="close">${full?'Fermer sans envoyer':'Fermer'}</button></div></div>`;
   syRank();
 }
+$('#sally').addEventListener('submit',e=>{if(e.target.dataset.form!=='punch')return;e.preventDefault();e.stopPropagation();const i=$('#sypi');syPunch(i.value);i.value=''});
 $('#sally').addEventListener('click',e=>{syUnlock();
   const b=e.target.closest('[data-sy]');if(!b)return;const k=b.dataset.sy,id=SY?.id;
   if(k==='stop'){if(!SY||!SY.run)return;
     if(SY.sid&&syNow()<0){stopChal(true);act.cvout();return}
     if(SY.sid&&!SY.sure){SY.sure=1;b.textContent='Sûr ? Touche encore';setTimeout(()=>{if(SY&&SY.run&&b.isConnected){SY.sure=0;b.textContent='J’abandonne'}},3000);return}
     finishChal(false)}
+  else if(k==='idea')syPunch(b.textContent);
   else if(k==='again')startChal(id);
   else if(k==='close')stopChal(true);
   else if(k==='cvres'){const d=SY.done;if(d){const sid=SY.sid;stopChal(true);addEntry(id,1,Date.now());cvResolve(cvGet(sid));openSheet(shConv)}else{stopChal(true);openSheet(shConv)}}
@@ -1626,7 +1652,7 @@ const SY_PRE=["T’as peur, hein ?", "T’as les boules ?", "Franchement, je pen
 // provocations pendant l'attente du départ : une nouvelle toutes les 2,4 s, sans répétition
 function syTaunt(on){const l=$('#syl');if(!l||!SY)return;
   if(!on){if(SY.tn){SY.tn=0;l.textContent='';l.className='sy-l'}return}
-  const n=performance.now();if(SY.tn&&n-SY.tn<2400)return;SY.tn=n;
+  const n=performance.now();if(SY.say>n||SY.tn&&n-SY.tn<2400)return;SY.tn=n;
   if(!SY.tq||!SY.tq.length)SY.tq=[...SY_PRE].sort(()=>Math.random()-.5);
   l.textContent=SY.tq.pop();l.className='sy-l pre';l.style.animation='none';void l.offsetWidth;l.style.animation=''}
 const CV_DROP=['{n} lâche à {r}. Faible.','{n} vient de s’effondrer à {r}.','{n} a posé le genou à {r}. On a tout vu.','{n} abandonne à {r}. Paix à ses pecs.','{n} : out à {r}. Il appelle sa mère.','{n} s’écrase à {r}. Tu tiens encore, toi.'];
@@ -1681,6 +1707,22 @@ function boomNext(){const x=bmQ.shift(),el=$('#boom');if(!x){bmT=null;el.classNa
   el.innerHTML=`<b>${esc(x.n)}</b><em>abandonne</em><span>${esc(x.s)}</span>`;el.className='';void el.offsetWidth;el.className='on';
   thump();try{navigator.vibrate&&navigator.vibrate([80,60,80,60,200])}catch(e){}
   bmT=setTimeout(boomNext,2300)}
+// salle d'attente : les têtes de ceux qui jouent, et les punchlines de chacun en grand
+function syRoom(){
+  const el=$('#syhd'),s=SY&&SY.run&&cvGet(SY.sid);if(!el||!s||sNow()>=s.at)return;
+  const o={in:0,no:1,out:2},first=!SY.rm,old=SY.rm||{};SY.rm={};
+  const l=cvPeople(s).map(p=>({p,r:s.rsvp[p.id],k:s.rsvp[p.id]?.v||'no'})).sort((a,b)=>o[a.k]-o[b.k]||(b.p.id===s.by)-(a.p.id===s.by));
+  const h=l.map(({p,r,k})=>{const key=k+'|'+(r?.txt||'')+'|'+(r?.pt||''),ch=!first&&old[p.id]!==key;SY.rm[p.id]=key;
+    if(ch&&r&&p.id!==S.me)sySayIt(k==='out'?`${p.name} se défile`:p.name,r.txt||'Chaud.');
+    return `<li class="${k}${ch&&k==='in'?' new':''}">${av(p)}<b>${p.id===S.me?'Toi':esc(p.name)}</b><small>${k==='in'?p.id===s.by?'organise':'chaud':k==='out'?'se défile':'pas encore là'}</small></li>`}).join('');
+  if(el._h!==h){el._h=h;el.innerHTML=h}
+  const n=l.filter(x=>x.k==='in').length,k=$('#syk');if(k)k.textContent=n<2?'On attend les autres · départ dans':`${n} chauds · départ dans`;
+}
+function sySayIt(n,t){const l=$('#syl');if(!l||!SY)return;SY.say=performance.now()+4500;SY.tn=1;l.innerHTML=`<b>${esc(n)}</b>« ${esc(t)} »`;l.className='sy-l pre say';l.style.animation='none';void l.offsetWidth;l.style.animation='';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+function syIdeas(){const el=$('#syps');if(el)el.innerHTML=[...SY_PRE].filter(x=>x.length<=52).sort(()=>Math.random()-.5).slice(0,3).map(x=>`<button type="button" data-sy="idea">${esc(x)}</button>`).join('')}
+function syPunch(t){t=(t||'').trim().slice(0,80);const s=SY&&SY.run&&cvGet(SY.sid);if(!t||!s||sNow()>=s.at)return;
+  if(SY.pt&&Date.now()-SY.pt<1500){toast('Doucement, laisse-les encaisser.');return}SY.pt=Date.now();
+  s.rsvp[S.me]={...(s.rsvp[S.me]||{at:Date.now()}),v:'in',txt:t,pt:SY.pt};save();sySayIt('Toi',t);syRoom();syIdeas()}
 // un pote vient de lâcher : tout le monde le voit en plein écran
 function cvNews(){
   const s=(SY&&cvGet(SY.sid))||cvCur();if(!REAL||!s||sNow()<s.at)return;
@@ -1699,13 +1741,13 @@ async function majAuto(){
 // convocation reçue : on entre directement dans le défi, départ à la même seconde pour tous
 function cvAuto(){
   if(!REAL||SY||document.visibilityState!=='visible'||!myTeam())return;
-  const ok=x=>{const l=x.at-sNow();return !x.cancel&&!x.done&&!x.seen&&!x.res[S.me]&&l>-5500&&l<=125e3&&x.rsvp[S.me]?.v!=='out'&&chCues(x.ch)};
+  const ok=x=>{const l=x.at-sNow();return !x.cancel&&!x.done&&!x.seen&&!x.res[S.me]&&l>-5500&&(l<=125e3||x.rsvp[S.me]?.v==='in')&&x.rsvp[S.me]?.v!=='out'&&chCues(x.ch)};
   let s=cvCur();if(!s||!ok(s)){const o=(S.sess||[]).find(x=>ok(x)&&(x.teams||[]).some(t=>inTeam(S.me,t)));if(!o)return;if(!o.teams.includes(S.cur))useTeam(o.teams.find(t=>inTeam(S.me,t)));s=cvGet(o.id);if(!s)return}
   if(!s.rsvp[S.me]){s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud`,`${CH[s.ch].short} : en position, prêt à partir.`,'convoc')}
   closeSheet();startChal(s.ch,false,s,!navigator.userActivation?.isActive);
 }
 function cvLive(){const s=cvGet(SY.sid);if(!s)return;
-  if(REAL){cvNews();syRank();$('#sylc')&&($('#sylc').textContent=cvLiveTxt());Object.entries(s.res||{}).forEach(([id,x])=>{if(id===S.me||SY.ann[id]||x.full)return;SY.ann[id]=x.reps;const p=player(id);$('#syl').textContent=pick(CV_DROP).replace('{n}',p?.name||'?').replace('{r}',x.reps);$('#sylc').textContent=cvLiveTxt();try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}});return}
+  if(REAL){cvNews();syRank();syRoom();$('#sylc')&&($('#sylc').textContent=cvLiveTxt());Object.entries(s.res||{}).forEach(([id,x])=>{if(id===S.me||SY.ann[id]||x.full)return;SY.ann[id]=x.reps;const p=player(id);$('#syl').textContent=pick(CV_DROP).replace('{n}',p?.name||'?').replace('{r}',x.reps);$('#sylc').textContent=cvLiveTxt();try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}});return}
   Object.keys(s.rsvp).forEach(id=>{if(id===S.me||s.rsvp[id].v!=='in'||SY.ann[id])return;const f=s.plan[id];if(f==null)return;const r=Math.max(1,Math.round(f*SY.total));
     if(SY.reps>=r){SY.ann[id]=r;const p=player(id);$('#syl').textContent=pick(CV_DROP).replace('{n}',p?.name||'?').replace('{r}',r);$('#sylc').textContent=cvLiveTxt();try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}}})}
 function cvResolve(s){
@@ -1905,7 +1947,7 @@ function remote(ev){
   fromDocs();
   if(ev.kind==='music')musicSync();
   if(pumpE&&ui.tab==='arena'&&!ui.sheet){const f=mainFight()||f0;if(f&&f.teams.includes(pumpE.team))ui.pump={t:pumpE.team,st:stageFor(f,pumpE.team),ex:pumpE.ex,pts:pumpE.qty*PTS[pumpE.ex],gain:kgGain(f,pumpE.team,pumpE.qty*PTS[pumpE.ex],true)}}
-  if(['sess','rsvp','res'].includes(ev.kind)){cvGone();cvNews();syRank();cvAuto()}
+  if(['sess','rsvp','res'].includes(ev.kind)){cvGone();cvNews();syRank();syRoom();cvAuto()}
   clearTimeout(remote.t);remote.t=setTimeout(()=>{if(SY&&SY.run){if(SY.sid)cvLive();return}if(!myTeam()){if(had)closeSheet();render();return}if(ui.sheet)drawSheet();else render();checkEnds()},120);
 }
 async function resync(){try{let rows,u,i=0;do{u=UPN;rows=await DB.load()}while(u!==UPN&&++i<3);if(syncT)flush();SYNC=new Map(rows.map(r=>[dkey(r.kind,r.id),r]));PEND.forEach((r,k)=>{if(r.del)SYNC.delete(k);else SYNC.set(k,r)});fromDocs();render();cvGone();cvNews();musicSync();netOk(true)}catch(e){netOk(false)}}
@@ -2245,7 +2287,7 @@ const act={
   cvmsg:d=>{ui.cv.txt=CV_CALL[+d.i];drawSheet();const i=$('#cvtxt');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},
   cvsend:()=>{const c=ui.cv;const s=cvCreate(c.ch,c.min,(c.txt||'').trim().slice(0,140),S.me);closeSheet();go('arena');toast(`Convocation envoyée à ${cvPeople().length-1} potes. Départ dans ${c.min} min.`);cvAuto()},
   cvopen:()=>openSheet(shConv),
-  cvin:()=>{const s=cvCur();if(!s||s.done)return;s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud`,`${CH[s.ch].short} : en position au départ.`,'convoc');cvRefresh();toast('Tu es chaud. Mets-toi en position avant le départ.')},
+  cvin:()=>{const s=cvCur();if(!s||s.done)return;s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save();pushTo([s.by],`${meP().name} est chaud`,`${CH[s.ch].short} : en position au départ.`,'convoc');closeSheet();startChal(s.ch,false,s)},
   cvout:()=>{const s=cvCur();if(!s||s.done)return;const x=pick(CV_OUT);s.rsvp[S.me]={v:'out',at:Date.now(),txt:x};save();cvRefresh();toast(`Excuse envoyée : « ${x} »`);pushTo([s.by],`${meP().name} se défile`,`« ${x} »`,'convoc');
     const by=player(s.by);if(!REAL&&by&&s.by!==S.me)setTimeout(()=>notify({title:`${by.name} · ${tname(by.teamId)}`,body:pick(CV_SHAME).replace('{x}',x.replace(/\.$/,'').toLowerCase()),k:'trash'}),3500)},
   cvgo:()=>{const s=cvCur();if(!s)return;if(!s.rsvp[S.me]||s.rsvp[S.me].v!=='in'){s.rsvp[S.me]={v:'in',at:Date.now(),txt:'Chaud.'};save()}closeSheet();startChal(s.ch,false,s)},
