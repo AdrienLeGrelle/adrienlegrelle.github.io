@@ -1045,7 +1045,7 @@ function show(f){
   const sh=ldShare(res),big=r=>f.mode==='lead'?[Math.round(sh[rows.indexOf(r)]*100),'%']:f.mode==='goal'?[Math.round(r.prog*100),'%']:f.mode==='exo'?[r.wins,'/3']:[r.pts,''];
   const unit=f.mode==='goal'?'de l’objectif':f.mode==='exo'?'manches':f.mode==='lead'?'du temps premier':'pts';
   // le premier monte jusqu'en haut, puis ce sont les autres qui descendent : l'écart affiché est le vrai
-  const hv=x=>f.mode==='goal'?x.prog:f.mode==='exo'?x.wins+x.pts/1e6:f.mode==='lead'?x.ldt:x.pts,hm=Math.max({goal:.25,exo:1,lead:6e5}[f.mode]||500,...rows.map(hv)),hh=x=>Math.max(0,Math.min(1,hv(x)/hm));
+  const hv=x=>f.mode==='goal'?x.prog:f.mode==='exo'?x.wins+x.pts/1e6:f.mode==='lead'?x.ldt:x.pts,hm=Math.max({goal:.25,exo:1,lead:6e5}[f.mode]||500,...rows.map(hv)),htop=Math.max(0,...rows.map(hv)),hh=x=>{if(!htop)return 0;const q=Math.max(0,hv(x))/htop;return Math.min(1,htop/hm)*Math.max(.12,1-(1-q)*5)};
   const col=(r,i)=>{const t=team(r.id),[v,u]=big(r);
     return `<div class="pc r${i+1} ${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" aria-label="${i+1}e : ${esc(tname(r.id))}, détail de l’équipe" style="--c:${esc(t?.color||'#666')}">
       <i class="sp" data-mv="flexGrow" data-k="s${f.id+r.id}" style="flex-grow:${(1-hh(r)).toFixed(4)}"></i>
@@ -2356,7 +2356,7 @@ async function copy(txt,ok){
 
 const act={
   tab:d=>go(d.k),
-  dex:d=>{ui.dex=d.ex;drawDock()},
+  dex:d=>{ui.dex=d.ex;drawDock();if(d.ex==='w')openSheet(shChaise)},
   chz:d=>chzGo(+d.m),
   chzko:()=>chzFail(),
   chzx:()=>chzStop(),
