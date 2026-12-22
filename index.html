@@ -765,7 +765,7 @@ const EMB={
   sommet:'M1 28 L11 9 L16 17 L21 6 L31 28 Z',
   etoile:'M16 2 L19.5 12 L30 12 L21.5 18.5 L25 29 L16 22.5 L7 29 L10.5 18.5 L2 12 L12.5 12 Z',
   bouclier:'M16 2 L28 6 V15 C28 23 22 28 16 30 C10 28 4 23 4 15 V6 Z'};
-const TAUNTS=["On arrive. Cachez vos points.", "Vous êtes où ? On vous cherche en bas du classement.", "On a gagné pendant votre sieste.", "Vous voulez une avance ? Une longue ? Très longue ?", "On vous garde la dernière place au chaud.", "Vos bras sont en option ?", "Respirez, c’est bientôt fini pour vous.", "On s’entraîne d’une main. Et vous ?", "Votre équipe, c’est un club de sieste ?", "Appelez des renforts. Ou vos mamans.", "Même vos canapés parient sur nous.", "On vous entend souffler d’ici."];
+const TAUNTS=["On arrive. Cachez vos points.","Vous êtes où ? On vous cherche.","On a marqué pendant votre sieste.","Vous voulez une petite avance ?","On vous garde une place juste derrière.","On s’échauffe à peine. Et vous ?","Faites une série, on s’ennuie.","Profitez de la vue, on passe devant.","C’est bien, continuez. On adore les courses serrées.","Appelez des renforts, ce sera plus drôle.","Même vos canapés parient sur nous.","On vous entend souffler d’ici."];
 const HYPE=['Machine.','Ça sent le fauve.','Les bras ont parlé.','Bloc encaissé.','La tour monte.','Respect.','Ils vont le sentir passer.'];
 const FNAMES=['La Grande Mêlée','Guerre des Bras','La Nuit des Pompes','Règlement de comptes','Opération Gros Bras','La Tour Infernale','Le Bal des Costauds','Sueur et Gloire','Le Choc des Biceps','Tempête de Fonte'];
 
@@ -958,7 +958,7 @@ function fitArena(){const fb=$('.fsel [aria-pressed=true]');if(fb)fb.parentNode.
 addEventListener('resize',()=>fitArena());document.fonts?.ready.then(()=>fitArena());
 function drawNb(){
   const st=REAL?notifState():'demo',b=$('#nbar'),h={
-    off:'<p><b>Active les notifs</b>Sinon tu rates les défis et les insultes.</p><button class="btn" data-act="notifon">Activer</button>',
+    off:'<p><b>Active les notifs</b>Sinon tu rates les défis et les piques.</p><button class="btn" data-act="notifon">Activer</button>',
     install:'<p><b>Pas de notifs ici</b>Bouton Partager <span aria-hidden="true">⬆</span>, puis « Sur l’écran d’accueil ». Ouvre ensuite ARENA depuis l’icône.</p>',
     denied:'<p><b>Notifs bloquées</b>Réglages du téléphone › Notifications › ARENA, puis autorise-les.</p>'}[st]||'';
   if(b._h!==h){b._h=h;b.innerHTML=h;b.hidden=!h}
@@ -1462,62 +1462,62 @@ function shRotate(){
 // vraies expressions de chez eux : Québec, Belgique, Nord, Marseille, Suisse romande
 const PL={
  rival:[
-  '{n} : {q}. Toi, ton seul effort du jour, c’est de lire ça. 📱',
-  '{n} : {q}. Ton canapé a pris ta forme. 🛋️',
+  '{n} : {q}. Pose le téléphone, c’est ton tour. 📱',
+  '{n} : {q}. Ton canapé peut t’attendre cinq minutes. 🛋️',
   '{n} : {q}. Même ta grand-mère s’échauffe. 👵',
-  '{n} : {q}. Tes bras servent juste à tenir le téléphone. 📱',
-  '{n} : {q}. Toi, tu transpires en ouvrant le frigo. 🥵',
-  '{n} : {q}. Tes abdos sont portés disparus. 🔎',
+  '{n} : {q}. Tu réponds quand tu veux. Enfin, vite. ⏱️',
+  '{n} : {q}. Le frigo peut attendre, le classement non. 🧊',
+  '{n} : {q}. On n’a pas encore vu ta série du jour. 🔎',
   '{n} : {q}. Tu commences lundi ? Lundi de quelle année ? 📅',
   '{n} : {q}. Ton six-pack est au frais, à côté du beurre. 🍺',
   '{n} : {q}. Ton dernier sport, c’était courir après le bus. 🚌',
-  '{n} : {q}. Les fourmis soulèvent plus lourd que toi. 🐜',
-  '{n} : {q}. Tu fais une pompe, on appelle les pompiers. 🚒',
-  '{n} : {q}. Toi, tu es essoufflé en mettant tes chaussettes. 🧦',
-  '{n} : {q}. Ton tapis de sport croit que tu as déménagé. 📦',
+  '{n} : {q}. À toi de montrer ce que tu as. 💪',
+  '{n} : {q}. Ça chauffe, on a prévenu les pompiers. 🚒',
+  '{n} : {q}. Mets tes baskets, on t’attend. 👟',
+  '{n} : {q}. Ton tapis de sport demande de tes nouvelles. 📦',
   '{n} : {q}. Ton record, c’est trois épisodes d’affilée. 📺',
-  '{n} : {q}. Tu as des bras ? On attend les preuves. 🔍',
+  '{n} : {q}. Une petite série pour répondre ? 😏',
   '{n} : {q}. Ton seul muscle, c’est le pouce. 👍',
-  '{n} : {q}. Il te faut un GPS pour voir le classement. 🗺️',
-  '{n} : {q}. Ta motivation a pris sa retraite. 👴',
+  '{n} : {q}. Va jeter un œil au classement. 👀',
+  '{n} : {q}. Ta motivation est en pause café ? ☕',
   '{n} : {q}. Toi, tu fais une pause entre deux siestes. 😴',
-  '{n} : {q}. Même ton ombre a honte de te suivre. 👤',
+  '{n} : {q}. Ton ombre, elle, s’échauffe déjà. 👤',
   '{n} : {q}. Ton jogging n’a jamais couru. 👖',
   '{n} : {q}. Ta salle de sport t’envoie des cartes postales. 💌',
-  '{n} : {q}. Toi, tu perds au bras de fer contre un yaourt. 🥛',
-  '{n} : {q}. Tu es fort aussi. En excuses. 🥇',
-  '{n} : {q}. Le livreur de pizza bouge plus que toi. 🍕',
+  '{n} : {q}. Finis ton yaourt et viens. 🥛',
+  '{n} : {q}. Garde ton excuse pour demain. 😉',
+  '{n} : {q}. Une série, et la pizza est méritée. 🍕',
   '{n} : {q}. Ton pyjama est devenu ta deuxième peau. 🩳',
   '{n} : {q}. Tu ouvres un bocal, c’est ta séance. 🥒',
-  '{n} : {q}. Ton cardio s’arrête au premier étage. 🫀',
+  '{n} : {q}. Prends l’escalier, ça compte presque. 🪜',
   '{n} : {q}. À ce rythme, ton chat te dépasse. 🐈',
   '{n} : {q}. Tes biceps sont partis en vacances. Sans toi. 🧳',
-  '{n} : {q}. Toi, tu fais des pompes en rêve. Et tu les rates. 💤',
+  '{n} : {q}. Les pompes en rêve ne comptent pas. 💤',
   '{t} : +{p} pts. Et vous, vous faites la vaisselle ? 🍽️'],
  mate:[
   '{n} : {q} pour l’équipe. Toi, tu portes les gourdes ? 🎒',
   '{n} : {q}. L’équipe a lancé un avis de recherche : toi. 🚨',
   '{n} : {q}. Et toi, tu fais les encouragements ? 📣',
   '{n} bosse pour deux : {q}. Devine qui est le deuxième. 👀',
-  '{n} : {q}. On hésite à te remplacer par une plante. 🪴',
+  '{n} : {q}. L’équipe compte sur toi. La plante aussi. 🪴',
   '{n} : {q}. C’est un sport d’équipe, pas un film. Bouge ! 🍿',
   '{n} : {q}. Tu es dans l’équipe ou tu visites ? 📸',
   '{n} a chauffé la place : {q}. À toi ! 🔥',
-  '{n} : {q}. L’équipe vote pour savoir si on te garde. 🗳️',
-  '{n} : {q}. Allez, une série, et on te rend ton maillot. 👕',
-  '{n} : {q}. Ton équipe avance. Toi, tu fais le frein à main. 🚗',
-  '{n} : {q}. Même le remplaçant a un remplaçant pour toi. 🪑'],
+  '{n} : {q}. L’équipe vote : c’est ton tour. 🗳️',
+  '{n} : {q}. Allez, une série et on est bien. 👕',
+  '{n} : {q}. Ton équipe avance. Desserre le frein à main. 🚗',
+  '{n} : {q}. Quitte le banc, on a besoin de toi. 🪑'],
  flip:[
   '{n} vous passe devant sans mettre le clignotant. 🚗',
   'Première place perdue. Dernière vue avec {n}. 🕵️',
   '{n} vous double. Faites coucou. 👋',
   'Vous n’êtes plus premiers. Sortez les mouchoirs. 😭',
-  '{n} vous a dépassés. Des escargots font mieux que vous. 🐌',
+  '{n} vous a dépassés. Une série et ça repart. 🐌',
   'Votre couronne est partie avec {n}. 👑',
-  '{n} vous est passé dessus comme un camion. 🚛',
+  '{n} vous double tranquillement. Klaxonnez. 🚛',
   'Pendant votre sieste, {n} a pris votre place. 😴',
   'Premiers, c’était bien. Ça a duré le temps d’un pet. 💨',
-  '{n} a volé votre place, et votre dignité. 🥷'],
+  '{n} vous a piqué la place en douce. 🥷'],
  retake:[
   '{n} vous remet premiers. Le trône était encore chaud. 👑',
   '{n} reprend la tête. {t} pleure sous la douche. 🚿',
@@ -1527,20 +1527,20 @@ const PL={
   '{t} y a cru cinq minutes. Merci {n}. ⏱️'],
  close:[
   '{t} à {g} pts. Vous sentez le souffle dans votre cou ? 😮‍💨',
-  '{t} à {g} pts. Ils voient déjà vos fesses. 🍑',
+  '{t} à {g} pts. Ils voient déjà vos baskets. 👟',
   '{t} à {g} pts. Regardez derrière. Non, plus près. 👀',
-  '{t} à {g} pts. C’est le moment de paniquer. 🚨',
+  '{t} à {g} pts. C’est le moment d’accélérer. 🚨',
   '{t} à {g} pts. Une série, ou vous faites coucou. 👋',
   '{t} à {g} pts. Ils ont mis le clignotant. 🚗'],
  stage:[
   'Stade {s}. Ils passent les portes de profil maintenant. 🚪',
   'Stade {s}. Leurs t-shirts demandent de l’aide. 👕',
-  'Stade {s}. Et toi, toujours en taille allumette ? 🥢',
+  'Stade {s}. À vous de grandir un peu. 📈',
   'Stade {s}. Ils ouvrent les bocaux avec les yeux. 🥒',
   'Stade {s}. Les miroirs les draguent. 🪞'],
  night:[
   '{h}. {n} : {q}. Même les hiboux trouvent ça bizarre. 🦉',
-  '{h}. {n} pompe. Toi, tu baves sur l’oreiller. 🛏️',
+  '{h}. {n} pompe. Toi, tu fais de beaux rêves. 🛏️',
   '{h}. {n} : {q}. Les voisins du dessous adorent. 🔨',
   '{h}. {n} : {q}. Le marchand de sable a démissionné. 🌙',
   '{h}. {n} : {q}. Dors bien, ta place s’en va. 😏'],
@@ -1550,55 +1550,55 @@ const PL={
   '{h}. {n} : {q}. Ta couette te retient en otage. 🛏️',
   '{h}. {n} a déjà fini. Toi, tu cherches le café. ☕'],
  sally:[
-  '{n} a fini Sally. Toi, tu lâches avant le refrain. 🎵',
+  '{n} a fini Sally. Tu tiens jusqu’au refrain ? 🎵',
   '{n} a fini Sally. Sally demande une pause. 🥵',
-  '{n} a fini Sally. Toi, tu descends et tu y restes. 🫠',
+  '{n} a fini Sally. À toi de descendre. Et de remonter. 🫠',
   '{n} a fini Sally. À toi, si tu retrouves tes bras. 🔎',
-  '{n} a fini Sally. Toi, tu as fini le paquet de chips. 🥔',
-  '{n} a fini Sally. Ne la rappelle pas, elle t’a oublié. 📵',
-  '{n} a fini Sally. Trois minutes trente. Toi, trente secondes. ⏱️'],
+  '{n} a fini Sally. Pose les chips et essaie. 🥔',
+  '{n} a fini Sally. Elle attend ton appel. ☎️',
+  '{n} a fini Sally. Trois minutes trente. Tu fais mieux ? ⏱️'],
  viral:[
   '{n} a fini la Quarantaine. Toi, tu es encore en confinement. 🛋️',
   '{n} a fini la Quarantaine. Toi, la quarantaine de siestes. 😴',
-  '{n} a fini la Quarantaine. Tu fais semblant d’avoir mal ? 🤕',
-  '{n} a fini la Quarantaine. Quarante pompes. Compte sur tes doigts. ✋',
+  '{n} a fini la Quarantaine. Tu tentes ? 😏',
+  '{n} a fini la Quarantaine. Quarante pompes, pas une de moins. ✋',
   '{n} a fini la Quarantaine. Ton canapé, lui, t’applaudit. 👏',
-  '{n} a fini la Quarantaine. Toi, tu tousses déjà. 🤧'],
+  '{n} a fini la Quarantaine. C’est contagieux, à toi. 😄'],
  trash:[
-  'J’ai fait {q}. Tu as fait quoi, à part respirer ? 😮‍💨',
-  'Tu dors ou tu es en panne ? 🔌',
+  'J’ai fait {q}. Et toi, quoi de beau ? 😏',
+  'Tu dors ou tu te réserves pour la fin ? 😴',
   'Je t’attends. Prends ton temps, comme d’habitude. ⏳',
-  'Tu veux que je t’envoie un tuto « avoir des bras » ? 📺',
+  'Je t’envoie ma playlist pour t’y mettre ? 🎧',
   '{q}. Ça, c’était mon échauffement. 🔥',
   'Tu es où ? Le classement te cherche en bas. 👇',
-  'Je garde ta place au chaud. La dernière. 🪑',
-  'Ton téléphone est plus musclé que toi. 📱',
-  'Appelle ta mère, dis-lui que tu perds. ☎️',
+  'Je te garde une place derrière moi. 🪑',
+  'Pose ton téléphone et montre-moi ça. 📱',
+  'Je te préviens, je suis en forme aujourd’hui. ☀️',
   '{q}. Tu peux applaudir, ça te fera bouger les bras. 👏',
   'Même ton chat mise sur moi. 🐈',
   'Je te laisse gagner ? Non, je déconne. 😂',
-  'Tes excuses sont plus travaillées que tes pecs. 🤥',
-  'Tu as perdu tes bras ? Regarde sous le canapé. 🛋️',
+  'C’est quoi l’excuse du jour ? 😄',
+  'Si tu cherches ta motivation, regarde sous le canapé. 🛋️',
   'J’ai fait {q}. Sans me décoiffer. 😎',
-  'Tu es à une sieste de la médaille du rien. 🥇',
-  'On t’a vu forcer pour ouvrir une bouteille d’eau. 💧',
-  'Si la flemme était un sport, tu serais en équipe de France. 🏅',
-  'Allez, une pompe. Une seule. On croit presque en toi. 🙏',
-  'Ton canapé t’a déclaré à charge. 📄',
+  'Belle sieste ? Allez, on s’y remet. 🥇',
+  'Bois un coup d’eau et viens me battre. 💧',
+  'La flemme n’est pas encore un sport olympique. 🏅',
+  'Allez, une série. Je sais que tu peux. 🙏',
+  'Ton canapé te laisse sortir, j’ai demandé. 📄',
   'Continue de lire, moi je m’entraîne. 📖',
-  'Il est lourd, le sol, quand on ne sait pas remonter ? 🫠',
-  'Elle est où ta grande gueule, là ? 🤐',
-  'Bouge ton gros cul du canapé. 🍑']};
+  'Le plus dur, c’est la première. Après, ça va. 🫠',
+  'On ne t’entend plus, tu t’échauffes ? 🤐',
+  'Allez, debout, on n’attend que toi. 🙌']};
 const OBJ=['une endive','un flan','un spaghetti trop cuit','un Playmobil','une biscotte','un yaourt périmé','une limace','un sachet de thé','une méduse','une chips molle','un poulet de batterie','une tranche de jambon','un moineau','un cornichon','une serpillière','une crêpe','un Flamby','un ver de terre','une nouille','un hamster','une chaussette orpheline','un pigeon','une raclette froide','un coton-tige','une saucisse cocktail','un marshmallow','une huître','un bigoudi','une tong','un éclair au café','un pain de mie','un concombre','une méduse échouée','un pouf','une guimauve','un ours en peluche'];
-const ETAT=['sous Lexomil','en arrêt maladie','en deuil','en fin de garantie','sous perfusion','en préretraite','en burn-out','en PLS','après une gastro','sous anesthésie générale','en soins palliatifs','en liquidation judiciaire','en garde à vue','en mode avion','en EHPAD','après trois divorces','en promo chez Lidl','au fond d’une piscine','un lendemain de mariage','en fin de soldes','sous la pluie','dans un Tupperware','en pleine crise de la quarantaine','au bord de la syncope','le jour de son enterrement','pendant une coupure de courant','en convalescence','à la sortie du sauna','en salle d’attente','en cure thermale'];
+const ETAT=['en mode avion','en promo','en fin de soldes','sous la pluie','dans un Tupperware','en vacances','au fond d’une piscine','un lundi matin','un lendemain de mariage','à la sortie du sauna','en salle d’attente','en cure thermale'];
 const insult=()=>OBJ[Math.floor(Math.random()*OBJ.length)]+' '+ETAT[Math.floor(Math.random()*ETAT.length)];
 const OBE='🥬 🍮 🍝 🧸 🍞 🥛 🐌 🫖 🪼 🥔 🐔 🥓 🐦 🥒 🧽 🥞 🍮 🪱 🍜 🐹 🧦 🐦 🧀 👂 🌭 🍡 🦪 🌀 🩴 🍰 🍞 🥒 🪼 🛋️ 🍡 🧸'.split(' ');
 const plSeen=[];
 const NT_T=32,NT_B=80;
 const clip=(x,n)=>{x=String(x??'');if(x.length<=n)return x;const c=x.slice(0,n-1),i=c.lastIndexOf(' ');return (i>n*.6?c.slice(0,i):c).replace(/[\s,:·«]+$/,'')+'…'};
-// un emoji violent devant le titre de chaque notif, selon ce qui se passe
-const EMO={rival:'🔪🪓🥊💀👊🩸',gen:'🔪🪓🥊💀👊🩸',mate:'💪🔥🦍🥊',genmate:'💪🔥🦍🥊',flip:'☠️⚰️💣🪦',retake:'👑🔥💥',close:'🚨🧨🩸',stage:'🦍💉💥',night:'🧛🔪💀',morning:'🔪💣🥊',sally:'💀🩸🔥',viral:'☣️🩸🔥',trash:'🖕🔪🪓☠️👊',convoc:'💣🚨🥊🧨',combat:'⚔️💣🩸🥊',provoc:'🖕🔪👊☠️',msg:'💬',ko:'💀⚰️🪦🩸',peur:'🐔🪦💀'};
-const emo=k=>pick(EMO[k]?.match(/\p{Extended_Pictographic}\uFE0F?/gu)||['💀']);
+// un emoji devant le titre de chaque notif, selon ce qui se passe
+const EMO={rival:'💪🔥🥊⚡👊',gen:'💪🔥🥊⚡👊',mate:'💪🔥🦍🥊',genmate:'💪🔥🦍🥊',flip:'🚨👀😱🏃',retake:'👑🔥💥',close:'🚨👀🔥',stage:'🦍📈💥',night:'🌙🦉😴',morning:'☀️⏰💪',sally:'🎵🔥💪',viral:'🏁🔥💪',trash:'😏😜😎👊',convoc:'🚨📣🥊',combat:'⚔️🥊🔥',provoc:'😏😜😎👊',msg:'💬',ko:'😅🫠🛏️',peur:'🐔🙈'};
+const emo=k=>pick(EMO[k]?.match(/\p{Extended_Pictographic}\uFE0F?/gu)||['🔥']);
 function pickPL(k,v){
   // une notif de téléphone montre environ 2 lignes : on ne tire que des phrases qui tiennent, noms compris
   const mk=x=>{const g=o=>x.replace(/\{(\w)\}/g,(_,c)=>c==='x'?o:c==='X'?o[0].toUpperCase()+o.slice(1):v[c]??'')+(/\{x\}/i.test(x)?' '+OBE[OBJ.findIndex(b=>o.startsWith(b))]:''),y=g(insult());return /\{x\}/i.test(x)&&y.length>NT_B?g(pick(OBJ)):y};
@@ -1619,7 +1619,7 @@ function punchFor(e,f,ctx,viewTid){
     else if(!mate&&a&&b&&b.pts>=a.pts&&b.pts-a.pts<120){k='close';v.g=fmt(b.pts-a.pts)}
   }
   if((k==='rival'||k==='mate')&&Math.random()<.5){if(hr>=22||hr<5)k='night';else if(hr>=5&&hr<9)k='morning'}
-  if(k==='rival'&&Math.random()<.45)k='trash';
+  if(k==='rival'&&Math.random()<.3)k='trash';
   if((k==='sally'||k==='viral')&&ctx.lead0===my?.id&&ctx.lead1===e.team)k='flip';
   const title=k==='trash'?`${v.n} · ${v.t}`:k==='flip'?`${clip(v.t,18)} passe devant`:k==='retake'?`${clip(v.m,16)} reprend la tête`:`${clip(v.t,19)} · +${v.p} pts`;
   return {title:`${emo(k)} ${title}`,body:pickPL(k,v),k};
@@ -1796,18 +1796,18 @@ $('#sally').addEventListener('click',e=>{syUnlock();
 
 /* ---------- convocations : un défi, tout le monde, même heure ---------- */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const CV_IN=['Chaud bouillant.','J’arrive, je pose mon kebab.','Je suis né prêt.','Je m’échauffe les pecs devant le miroir.','Présent. Préparez les cercueils.','Ok, mais si je meurs, c’est toi qui préviens ma mère.','J’enlève le t-shirt et j’arrive.','Go. J’ai rien mangé depuis midi, ça va être drôle.','Je suis là. Sally n’a qu’à bien se tenir.','Je vais vous humilier en musique.','Chaud. Plus chaud que ton ex.','J’en suis, et je finis devant toi.','J’arrive, je finis mon verre.','Je suis déjà au sol. Par habitude.'];
-const CV_OUT=['Pas dispo, je suis aux urgences de la flemme.','Ma mère m’appelle. Depuis 2019.','J’ai piscine.','Je suis au resto. Enfin, je suis le resto.','Je me suis froissé l’ego.','Je suis en réunion avec mon canapé.','Désolé, j’ai poney.','Je viens de manger une raclette, je ne peux plus bouger.','Mon kiné me l’interdit. Mon kiné, c’est moi.','J’ai mal au bras. Celui qui tient la télécommande.','Je garde mon chat. Il est très exigeant.','Trop tôt. Ou trop tard. Bref, non.','Je suis en deuil de ma motivation.','Je dois regarder sécher la peinture.'];
-const CV_SHAME=["« {x} » ? Personne ne te croit.", "« {x} ». Même ton chien a ri.", "Ah, « {x} ». Et la semaine dernière, c’était quoi ?", "« {x} »… Dis juste que tu as peur, on gagnera du temps.", "« {x} » ? On l’encadre aux toilettes."];
+const CV_IN=['Chaud bouillant.','J’arrive, je pose mon kebab.','Je suis né prêt.','Je m’échauffe les pecs devant le miroir.','Présent. Préparez les serviettes.','Ok, mais on y va doucement. Non, je rigole.','J’enlève le t-shirt et j’arrive.','Go. J’ai rien mangé depuis midi, ça va être drôle.','Je suis là. Sally n’a qu’à bien se tenir.','Je vais vous battre en musique.','Chaud comme une baraque à frites.','J’en suis, et je finis devant toi.','J’arrive, je finis mon verre.','Je suis déjà au sol. Par habitude.'];
+const CV_OUT=['Pas dispo, je suis aux urgences de la flemme.','Ma mère m’appelle. Depuis 2019.','J’ai piscine.','Je suis au resto. Enfin, je suis le resto.','Je me suis froissé l’ego.','Je suis en réunion avec mon canapé.','Désolé, j’ai poney.','Je viens de manger une raclette, je ne peux plus bouger.','Mon kiné me l’interdit. Mon kiné, c’est moi.','J’ai mal au bras. Celui qui tient la télécommande.','Je garde mon chat. Il est très exigeant.','Trop tôt. Ou trop tard. Bref, non.','Ma motivation est partie sans moi.','Je dois regarder sécher la peinture.'];
+const CV_SHAME=["« {x} » ? On fait semblant d’y croire.","« {x} ». Même ton chien a souri.","Ah, « {x} ». Et la semaine dernière, c’était quoi ?","« {x} » ? Allez, la prochaine, tu viens.","« {x} » ? On l’encadre, celle-là."];
 const CV_CALL=["Tout le monde au sol. Même toi, là-bas.", "Le dernier paie sa tournée.", "Ceux qui ne viennent pas font la vaisselle.", "Pas d’excuse, même les bonnes.", "On va voir qui a vraiment des bras.", "Le premier qui lâche offre les pizzas."];
-const SY_PRE=["T’as peur, hein ?", "T’as les boules ?", "Franchement, je pense que tu ne vas pas y arriver.", "T’as l’air tout fébrile aujourd’hui.", "10 dollars que tu n’y arrives pas.", "Tes bras tremblent déjà. Ça n’a pas commencé.", "Il est encore temps d’appeler ta mère.", "Respire. Profite. Ça ne va pas durer.", "J’ai vu des spaghettis plus solides que toi.", "Le sol t’attend. Il a l’habitude.", "20 dollars que tu triches sur la dernière.", "Tu transpires déjà ? C’est l’intro.", "Ton canapé te manque, avoue.", "Tes potes ont parié contre toi. Moi aussi.", "Tu fais moins le malin, là.", "Souris, c’est ta dernière bonne minute.", "On a prévenu les pompiers, au cas où.", "Tu tiens dix secondes, je t’offre un café.", "Tes bras viennent de demander un congé.", "C’est toi, le bruit de porte qui grince ?", "Tu as signé une décharge, au moins ?", "Fais semblant d’avoir une crampe, vite.", "Même la musique a pitié de toi.", "Regarde les autres. Eux, ils ont des bras.", "Dis au revoir à tes pecs. Enfin, à l’idée.", "Tu viens pour perdre ? Bien organisé.", "Le tapis a plus de motivation que toi.", "Le bouton « J’abandonne » est en haut à droite."];
+const SY_PRE=["Prêt ? Le sol, lui, est prêt.","T’as les boules ?","Je te sens en forme. Enfin, presque.","10 dollars que tu n’y arrives pas.","20 dollars que tu triches sur la dernière.","Respire. Profite. Ça ne va pas durer.","Le sol t’attend. Il a l’habitude.","Tu transpires déjà ? C’est l’intro.","Ton canapé te manque, avoue.","Tes potes ont parié contre toi. Moi aussi.","Souris, c’est le meilleur moment.","Tu tiens jusqu’au bout, je t’offre un café.","Tes bras viennent de demander un congé.","C’est toi, le bruit de porte qui grince ?","Pas le droit à la crampe avant le refrain.","Regarde les autres. Ils ont peur aussi.","Dis à tes pecs que ça va aller.","Le premier qui lâche paie les pizzas.","Allez, montre-nous ça."];
 // provocations pendant l'attente du départ : une nouvelle toutes les 2,4 s, sans répétition
 const SY_FIX='Tes potes ont parié contre toi. Moi aussi.';
 function syTaunt(on){const l=$('#syl');if(!l||!SY)return;
   if(!on){if(SY.tn){SY.tn=0;l.textContent='';l.className='sy-l';delete l.dataset.fix}return}
   const n=performance.now();if(SY.say>n||SY.tn&&l.dataset.fix)return;SY.tn=n;l.dataset.fix=1;
   l.textContent=SY_FIX;l.className='sy-l pre';l.style.animation='none';void l.offsetWidth;l.style.animation=''}
-const CV_DROP=["{n} s’écroule à {r}. On a senti le sol bouger.", "{n} lâche à {r}. Le tapis fait un câlin.", "{n} abandonne à {r}. On a tout vu.", "{n} : fini à {r}. Quelqu’un a une civière ?", "{n} s’arrête à {r}. Ses bras ont démissionné.", "{n} tombe à {r}. Tu tiens encore, toi."];
+const CV_DROP=["{n} s’arrête à {r}. Bien essayé.","{n} lâche à {r}. Le tapis fait un câlin.","{n} abandonne à {r}. On a tout vu.","{n} : fini à {r}. Quelqu’un a un coussin ?","{n} s’arrête à {r}. Ses bras ont pris une pause.","{n} tombe à {r}. Tu tiens encore, toi."];
 const CV_MIN=[1,2,5,15,30];
 const cvGet=id=>(S.sess||[]).find(s=>s.id===id);
 // un défi enlevé ou supprimé ne fait pas réapparaître les résultats d'avant
@@ -1845,7 +1845,7 @@ function cvGone(){const s=SY&&SY.run&&SY.sid&&cvGet(SY.sid);if(!s||!s.cancel)ret
 function cvRefresh(){if(ui.sheet===shConv||ui.sheet===shConvNew)drawSheet();else if(ui.tab==='arena'&&!ui.sheet)render()}
 function cvLiveTxt(){const s=SY&&cvGet(SY.sid);if(!s)return'';const ins=Object.keys(s.rsvp).filter(id=>s.rsvp[id].v==='in'&&id!==S.me),still=ins.filter(id=>!SY.ann[id]).length;
   return `En lice : toi${still?` + ${still}`:', seul'}${Object.keys(SY.ann).length?` · ${Object.keys(SY.ann).length} à terre`:''}`}
-const CV_SHAME_KO=["Le sol a gagné.", "Les bras ont démissionné.", "On va en parler longtemps.", "Le tapis fait un câlin.", "Applaudissez. Non, en fait."];
+const CV_SHAME_KO=["Le sol a gagné.","Les bras ont pris une pause.","La prochaine sera la bonne.","Le tapis fait un câlin.","On applaudit quand même."];
 // classement en direct : ceux qui tiennent, puis les tombés, du plus tenace au plus fragile
 function syRank(){
   const el=$('#syrk'),s=SY&&cvGet(SY.sid);if(!el||!s)return;
@@ -1928,7 +1928,7 @@ function cvTick(){
   const me=s.rsvp[S.me],left=s.at-now,mine=SY&&SY.sid===s.id;
   if(!s.done&&me&&me.v==='in'&&!mine){
     if(left<=62e3&&left>50e3&&s.at-s.created>90e3&&!s.rem.m){s.rem.m=1;ch=true;notify({title:`${CH[s.ch].n} dans 1 minute`,body:'Pose le téléphone devant toi, volume à fond. Touche ici pour te mettre en position.',k:'cv',act:()=>openSheet(shConv)})}
-    if(left<=16e3&&left>0&&!s.rem.s){s.rem.s=1;ch=true;notify({title:'15 secondes.',body:`Si t’es pas en position, t’es ${insult()}. Touche ici.`,k:'cv',act:()=>{const x=cvCur();if(x)startChal(x.ch,false,x)}})}}
+    if(left<=16e3&&left>0&&!s.rem.s){s.rem.s=1;ch=true;notify({title:'15 secondes.',body:`Mets-toi en position, ça part. Touche ici.`,k:'cv',act:()=>{const x=cvCur();if(x)startChal(x.ch,false,x)}})}}
   if(!s.done&&!mine&&s.rsvp[S.me]?.v!=='in'&&!s.q.length&&left<=0&&!s.rem.go){s.rem.go=1;ch=true}
   if(!s.done&&now>=s.at+cvLen(s)+2500&&!mine)cvResolve(s);
   const st=cvState(s);if(st!==st0){s._st=st;ch=true}
@@ -2161,7 +2161,7 @@ async function notifOn(){
 function notifCard(){
   const st=notifState();if(st==='demo'||st==='on'||st==='none')return '';
   if(st==='install')return `<section class="nfc"><b>Pour recevoir les notifs</b><p>Ajoute ARENA à l’écran d’accueil : bouton Partager <span aria-hidden="true">⬆</span>, puis « Sur l’écran d’accueil ». Ensuite ouvre l’app depuis l’icône.</p></section>`;
-  if(st==='denied')return `<section class="nfc"><b>Notifs bloquées</b><p>Réglages du téléphone › Notifications › ARENA, et autorise-les. Sinon tu rates toutes les insultes.</p></section>`;
+  if(st==='denied')return `<section class="nfc"><b>Notifs bloquées</b><p>Réglages du téléphone › Notifications › ARENA, et autorise-les. Sinon tu rates les défis et les piques.</p></section>`;
   return `<section class="nfc"><b>Active les notifs</b><p>Chaque série, chaque convocation, chaque provocation : tu le sais tout de suite, même téléphone verrouillé.</p><button class="btn" data-act="notifon">Activer les notifs</button></section>`;
 }
 // --- écrans de connexion ---
@@ -2451,7 +2451,7 @@ const act={
   lanetaunt:d=>{ui.tt={to:d.id,text:TAUNTS[0]};const id=d.f;openSheet(()=>shTaunt(id))},
   ttto:d=>{ui.tt.to=d.id;drawSheet()},
   ttpick:d=>{ui.tt.text=TAUNTS[+d.i];drawSheet()},
-  copyinv:()=>{const t=myTeam();copy(`${meP().name} t’invite chez ${t.name} dans ARENA. Pompes, tractions, chaise : on va écraser les autres équipes.\n\n1. Ouvre ARENA, onglet Équipes\n2. Tape le code : ${t.code}\n\nPas de code, pas de gloire.`,'Invitation copiée. Colle-la sur le groupe.')},
+  copyinv:()=>{const t=myTeam();copy(`${meP().name} t’invite chez ${t.name} dans ARENA. Pompes, tractions, chaise : on va battre les autres équipes.\n\n1. Ouvre ARENA, onglet Équipes\n2. Tape le code : ${t.code}\n\nPas de code, pas de gloire.`,'Invitation copiée. Colle-la sur le groupe.')},
   copycode:()=>copy(myTeam().code,'Code copié'),
   share:async()=>{const tx=invText();if(navigator.share){try{await navigator.share({text:tx});return}catch(e){if(e.name==='AbortError')return}}copy(tx,'Invitation copiée, colle-la où tu veux')},
   newteam:d=>{ui.te={name:'',color:(REAL&&!S.teams.length?COLORS[Math.floor(Math.random()*COLORS.length)]:COLORS.find(c=>!S.teams.some(t=>t.color===c)))||COLORS[0],emb:'flamme',join:!myTeam(),race:d&&d.race||null};openSheet(()=>shTeam(null))},
