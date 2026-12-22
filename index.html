@@ -668,6 +668,26 @@ body.arena .stage{height:max(376px,calc(100dvh - 118px - var(--ch,250px)))}
 .fsel{gap:0;padding-bottom:0}.fsel button,.fsel button[aria-pressed=true]{min-height:0;height:40px;border:5px solid transparent;border-radius:15px;background-clip:padding-box;padding:0 10px;max-width:44vw;font-size:13px}
 .fc{padding:12px 14px;margin-bottom:8px}.fc h3{font-size:17px;margin-bottom:2px}.fc .gt{font-size:14px;margin:0 0 8px}.fc .bdg{width:24px;height:24px}.fc .row{margin-top:8px}.fc .btn{min-height:40px}
 .stage .phd{min-height:132px}.stage .pc.r1 .phd .bdg{width:46px;height:46px}.stage .crown{font-size:18px}.stage .but{padding-top:4px}
+.av.pho{background-color:var(--s2);background-size:cover;background-position:center;background-origin:border-box;border:2px solid var(--c)}
+.phv{display:grid;place-items:center;margin:20px 0 24px}.phv img,.phv .av{width:168px;height:168px;border-radius:50%;object-fit:cover;font-size:70px}.phv .av.pho{border-width:4px}.phv.sm{margin:4px 0 12px;justify-content:start}.phv.sm .av{width:84px;height:84px;border-width:3px}
+.phv~.btn{display:flex;align-items:center;justify-content:center;margin-top:10px;cursor:pointer}.phl{background:none;color:var(--mu);font-weight:500}.sheet.lock .x,.sheet.lock .gr{display:none}.sheet.lock .bk{background:rgba(0,0,0,.93)}.sheet.lock .pn{padding-top:24px}
+.mep{display:inline-flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:16px;color:var(--mu);font-size:14px}.mep .av{width:84px;height:84px;font-size:36px}.mep .av.pho{border-width:3px}
+.sheet.full .bk{background:var(--s1);animation:bkin .25s ease-out}
+.sheet.full .pn{top:var(--vt,0px);bottom:auto;height:var(--vh,100dvh);max-height:none;border-radius:0;padding:env(safe-area-inset-top) 0 0;display:flex;flex-direction:column;overflow:hidden;animation:chin .32s cubic-bezier(.2,.85,.25,1);transition:height .26s cubic-bezier(.2,.8,.2,1)}
+.sheet.full .gr{display:none}.sheet.full .x{top:calc(env(safe-area-inset-top) + 12px)}
+.sheet.off{pointer-events:none}.sheet.off .pn{animation:chout .21s ease-in forwards}.sheet.off .bk{animation:bkout .21s ease-in forwards}
+@keyframes chin{from{transform:translateY(100%)}}@keyframes chout{to{transform:translateY(100%)}}@keyframes bkin{from{opacity:0}}@keyframes bkout{to{opacity:0}}
+.cht{flex:none;padding:14px 16px 12px;border-bottom:1px solid var(--ln)}.cht h1{font-size:19px!important;margin:0;padding-right:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cht small{color:var(--mu);font-size:13px}.cht .dur{margin-top:8px}.cht .durb{height:5px}
+.chw{flex:1;min-height:0;position:relative;display:flex}
+.sheet .chl{flex:1;margin:0;max-height:none;min-height:0;padding:0 12px;display:flex;flex-direction:column-reverse;overflow-anchor:none}#chi{padding:8px 0 10px}
+#chi>.in{animation:msgin .26s cubic-bezier(.2,.9,.3,1.1)}@keyframes msgin{from{opacity:0;transform:translateY(22px) scale(.96)}}
+.chm{margin-top:10px}.chm.sm{margin-top:2px}.chm p{white-space:pre-wrap}.chm:not(.me).dn p{border-bottom-left-radius:6px}.chm.me.dn p{border-bottom-right-radius:6px}
+.chday{text-align:center;color:var(--mu);font-size:12px;font-weight:600;margin:16px 0 4px}.chday::first-letter{text-transform:uppercase}
+.chv{display:flex;align-items:center;gap:3px;min-height:20px;justify-content:flex-end;margin:4px 0 0;padding:0 2px;color:var(--mu);font-size:12px}.chv .av{width:18px;height:18px;font-size:9px}.chv .av.pho{border-width:1px}.chv i{font-style:normal}
+.chdn{position:absolute;right:14px;bottom:10px;width:40px;height:40px;border-radius:50%;background:#3a3a3c;color:var(--ink);display:grid;place-items:center;opacity:0;transform:scale(.7);pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 4px 14px rgba(0,0,0,.4)}.chdn.on{opacity:1;transform:none;pointer-events:auto}.chdn.n{background:var(--red)}.chdn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sheet .chf{flex:none;align-items:flex-end;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);background:var(--s1)}.sheet.kb .chf{padding-bottom:8px}
+.chf textarea{flex:1;min-width:0;min-height:44px;height:44px;max-height:118px;border:0;border-radius:22px;background:var(--s2);color:var(--ink);padding:11px 16px;font-family:inherit;font-size:16px;line-height:22px;resize:none;outline:none;overflow-y:auto;scrollbar-width:none}
+.chend{flex:none;text-align:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
 .hist{padding:8px 16px 0}.hist h2{margin:0 0 2px;font-size:18px}
 </style>
 </head>
@@ -911,7 +931,11 @@ const qtyTxt=(ex,q)=>`${fmt(q)} ${q>1?EX[ex].many:EX[ex].one}`;
 
 /* ---------- briques ---------- */
 const badge=(t,c='')=>t?`<span class="bdg ${c}" style="--c:${esc(t.color)}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${esc(EMB[t.emb]||EMB.etoile)}"/></svg></span>`:'';
-const av=p=>`<span class="av" style="--c:${esc(team(p?.teamId)?.color||'#666')}">${esc((p?.name||'?')[0].toUpperCase())}</span>`;
+// photo de profil : une seule règle de style par joueur, pour ne pas recopier l'image à chaque tête affichée
+const phOk=p=>typeof p?.photo==='string'&&p.photo.length<6e4&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo)&&/^[\w-]+$/.test(p.id);
+let phCss='';
+function photoCss(){const c=S.players.filter(phOk).map(p=>`.av.ph-${p.id}{background-image:url(${p.photo})}`).join('');if(c===phCss)return;phCss=c;let e=$('#phcss');if(!e){e=document.createElement('style');e.id='phcss';document.head.append(e)}e.textContent=c}
+const av=p=>phOk(p)?`<span class="av pho ph-${p.id}" style="--c:${esc(team(p.teamId)?.color||'#666')}"></span>`:`<span class="av" style="--c:${esc(team(p?.teamId)?.color||'#666')}">${esc((p?.name||'?')[0].toUpperCase())}</span>`;
 const icon={me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   arena:'<svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 1-4.5 4.3 1 6.2L12 16.6 6.5 19.5l1-6.2L3 9l6-1z"/></svg>',
   fights:'<svg viewBox="0 0 24 24"><path d="M4 4l9 9M4 4v4M4 4h4M20 4l-9 9M20 4v4M20 4h-4M7 17l-3 3M17 17l3 3M9 15l-2 2 0 0M15 15l2 2"/></svg>',
@@ -1023,7 +1047,7 @@ function show(f){
   return `<section class="show"><div class="stage"><div class="rh">${fightSel(f)}</div><div class="but"><b>${goalTxt(f)}</b><small>${isFinite(res.end)&&!res.done?`Fin dans <span data-end="${res.end}">${left(res.end-Date.now())}</span>`:'Sans limite de temps'}</small></div>
     ${pod}</div>${rest}${ldBar(f,res,true)}
     <div class="pf"><button class="btn o" data-act="taunt" data-id="${f.id}">Provoquer</button><button class="btn g cbub" data-act="chat" data-id="${f.id}" aria-label="Discussion${un?`, ${un} nouveau${un>1?'x':''} message${un>1?'s':''}`:''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-5 0-9 3.1-9 7 0 2.2 1.300 4.200 3.300 5.500L5.500 20l4-2.300c.8.200 1.600.3 2.500.3 5 0 9-3.100 9-7s-4-7-9-7z"/></svg>${un?`<span class="dot">${un}</span>`:''}</button><button class="btn g" data-act="fight" data-id="${f.id}">Plus d’infos</button></div>
-    <div class="hist"><h2>Dernières séries</h2>${serList(f,ui.hn||15,true)}</div></section>`;
+    <div class="hist"><h2>Dernières séries</h2>${serList(f,ui.hn||15,true)}${tid&&fT(f).includes(tid)?quitCell(f):''}</div></section>`;
 }
 function vArena(){
   const t=myTeam();
@@ -1051,27 +1075,67 @@ function feedList(n){
 function chMsgs(f){const s=new Set(),t=f.teams;
   return S.feed.filter(x=>x.f?x.f===f.id:x.at>=(f.start||0)&&x.at<=calc(f).end&&t.includes(x.team||player(x.from)?.teamId)&&t.includes(x.to)).sort((a,b)=>a.at-b.at).filter(x=>{const k=x.g||x.id;if(s.has(k))return false;s.add(k);return true}).slice(-80)}
 const chSeen=f=>{try{return +localStorage.getItem('arena-chat-'+f.id)||0}catch(e){return 0}};
-function chNew(f){const t=chSeen(f);return Math.min(99,chMsgs(f).filter(x=>x.from!==S.me&&x.at>t).length)}
-function chList(f){const l=chMsgs(f);if(!l.length)return '<p class="mu che">Personne n’a encore parlé. Lance les hostilités.</p>';
-  let prev=null;return l.map(x=>{const me=x.from===S.me,p=player(x.from),same=prev&&prev.from===x.from&&x.at-prev.at<3e5;prev=x;
-    return `<div class="chm${me?' me':''}${same?' sm':''}">${me?'':same?'<span class="av0"></span>':av(p)}<div>${same?'':`<small>${me?'':esc(p?.name||'?')+' · '}${ago(x.at)}</small>`}<p>${esc(x.text)}</p></div></div>`}).join('')}
+function chNew(f){const t=Math.max(chSeen(f),vuOf(meP(),f));return Math.min(99,chMsgs(f).filter(x=>x.from!==S.me&&x.at>t).length)}
+// jusqu'où chacun a lu : la date du dernier message affiché, notée dans sa fiche
+const vuOf=(p,f)=>+(p?.vu||{})[f.id]||0;
+function chRead(f){const m=chMsgs(f),t=m.length?m[m.length-1].at:0,p=meP();if(!t||document.visibilityState!=='visible')return;
+  if(t>chSeen(f)){try{localStorage.setItem('arena-chat-'+f.id,t)}catch(e){}if(ui.tab==='arena')document.querySelector('.cbub .dot')?.remove()}
+  if(REAL&&p&&t>vuOf(p,f)){const lv=liveFights().map(x=>x.id);p.vu={...Object.fromEntries(Object.entries(p.vu||{}).filter(([k])=>lv.includes(k))),[f.id]:t};save()}}
+function chItems(f){const l=chMsgs(f),o=people(fT(f)).filter(p=>p.id!==S.me),out=[],at={};
+  if(!l.length)return [{k:'vide',h:'<p class="mu che">Personne n’a encore parlé. Lance les hostilités.</p>'}];
+  // chaque tête se pose sous le dernier message lu, comme sur Insta
+  o.forEach(p=>{const v=vuOf(p,f);let m=null;for(const x of l){if(x.at<=v)m=x;else break}if(m&&m.from!==p.id)(at[m.id]=at[m.id]||[]).push(p)});
+  let day=0;
+  l.forEach((x,i)=>{const me=x.from===S.me,p=player(x.from),a=l[i-1],b=l[i+1],d=dayStart(x.at),nd=d!==day,up=!nd&&a&&a.from===x.from&&x.at-a.at<3e5,dn=b&&b.from===x.from&&b.at-x.at<3e5&&dayStart(b.at)===d;
+    if(nd){day=d;out.push({k:'j'+d,h:`<p class="chday">${dayLabel(x.at)}</p>`})}
+    out.push({k:x.id,me,n:x.at,h:`<div class="chm${me?' me':''}${up?' sm':''}${dn?' dn':''}">${me?'':dn?'<span class="av0"></span>':av(p)}<div>${up?'':`<small>${me?'':esc(p?.name||'?')+' · '}${TF.format(x.at)}</small>`}<p>${esc(x.text)}</p></div></div>`});
+    const h=at[x.id]||[];
+    if(h.length)out.push({k:'v'+x.id,h:`<div class="chv" role="img" aria-label="Vu par ${h.map(q=>esc(q.name)).join(', ')}">${h.slice(0,9).map(av).join('')}${h.length>9?`<i>+${h.length-9}</i>`:''}</div>`})});
+  return out}
+// on ne touche qu'aux lignes qui changent : rien ne clignote, et le nouveau message monte tout seul
+function chDraw(f,first){const box=$('#chi');if(!box)return;const old=new Map([...box.children].map(n=>[n.dataset.k,n])),it=chItems(f);let cur=box.firstElementChild;
+  it.forEach(x=>{let n=old.get(x.k);
+    if(n){old.delete(x.k);if(n._h!==x.h){n.innerHTML=x.h;n._h=x.h}}
+    else{n=document.createElement('div');n.dataset.k=x.k;n._h=x.h;n.innerHTML=x.h;if(!first)n.className='in'}
+    if(n===cur)cur=cur.nextElementSibling;else box.insertBefore(n,cur)});
+  old.forEach(n=>n.remove())}
 // les dernières séries du combat, regroupées quand le même joueur enchaîne
 function serList(f,n,more){const g=[],end=calc(f).end;S.entries.filter(e=>fT(f).includes(e.team)&&e.at>=f.start&&e.at<=end).sort((a,b)=>b.at-a.at).forEach(e=>{const l=g[g.length-1];if(l&&l.pid===e.pid&&l.ex===e.ex&&l.team===e.team&&l.first-e.at<18e5){l.qty+=e.qty;l.first=e.at}else g.push({...e,first:e.at})});
   return g.length?`<ul class="feed">${g.slice(0,n).map(x=>{const p=player(x.pid);return `<li>${av(p)}<p><b>${esc(p?.name||'?')}</b> ${qtyTxt(x.ex,x.qty)} <span class="mu">+${fmt(x.qty*PTS[x.ex])} pts pour ${esc(tname(x.team))}</span></p><time>${ago(x.at)}</time></li>`}).join('')}</ul>${more&&g.length>n?'<button class="btn g" style="width:100%;margin-top:12px" data-act="hmore">Voir plus</button>':''}`:'<p class="mu">Aucune série pour l’instant.</p>'}
 const quitCell=f=>`<div class="list" style="margin-top:22px"><button class="cell red" data-act="askquit" data-id="${f.id}"><span>${f.by===myTeam()?.id?'Quitter ou supprimer le combat':'Quitter le combat'}</span></button></div>`;
 function shChat(id){const f=S.fights.find(x=>x.id===id);if(!f)return '<h1>Combat introuvable</h1>';
-  const st=status(f),my=myTeam()?.id,ok=st==='live'&&fT(f).includes(my);
-  return `<h1>${esc(f.name)}</h1>${f.start?`<div id="chd">${durBar(f,calc(f))}</div>`:''}
-  <div class="chl" id="chl" role="log" aria-label="Messages">${chList(f)}</div>
-  ${ok?`<form data-form="chat" data-id="${f.id}" class="chf"><input type="text" id="chin" maxlength="200" placeholder="Message" aria-label="Ton message" autocomplete="off" enterkeyhint="send"><button class="btn" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button></form>`:'<p class="mu" style="text-align:center">Ce combat est terminé.</p>'}
-  <h2 class="chh">Dernières séries</h2><div id="chs">${serList(f,8)}</div>${ok?quitCell(f):''}`}
-// on ne redessine que les listes : le message en cours d'écriture et le clavier restent en place
+  const st=status(f),ok=st==='live'&&fT(f).includes(myTeam()?.id),n=people(fT(f)).length;
+  return `<header class="cht"><h1>${esc(f.name)}</h1><small>${n} joueur${n>1?'s':''}</small>${f.start?`<div id="chd">${durBar(f,calc(f))}</div>`:''}</header>
+  <div class="chw"><div class="chl" id="chl" role="log" aria-label="Messages"><div id="chi"></div></div><button type="button" class="chdn" data-act="chdown" aria-label="Derniers messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button></div>
+  ${ok?`<form data-form="chat" data-id="${f.id}" class="chf"><textarea id="chin" rows="1" maxlength="200" placeholder="Message" aria-label="Ton message" autocomplete="off" enterkeyhint="send"></textarea><button class="btn" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button></form>`:'<p class="mu chend">Ce combat est terminé.</p>'}`}
 function chUpd(id,first){const f=S.fights.find(x=>x.id===id),l=$('#chl');if(!f||!l)return;
-  if(!first&&$('#chin')&&(status(f)!=='live'||!fT(f).includes(myTeam()?.id))){pn._f=null;drawSheet();return}
-  const low=first||l.scrollHeight-l.scrollTop-l.clientHeight<60;if(!first){l.innerHTML=chList(f);$('#chs').innerHTML=serList(f,8);$('#chd').innerHTML=durBar(f,calc(f))}
-  if(low)l.scrollTop=l.scrollHeight;
-  const m=chMsgs(f),t=m.length?m[m.length-1].at:0;if(t>chSeen(f)){try{localStorage.setItem('arena-chat-'+f.id,t)}catch(e){}if(ui.tab==='arena')document.querySelector('.cbub .dot')?.remove()}}
-function openChat(id){const fn=()=>shChat(id);fn.upd=x=>chUpd(id,x);openSheet(fn)}
+  if(!first&&$('#chin')&&(status(f)!=='live'||!fT(f).includes(myTeam()?.id))){pn._f=null;drawSheet();chUpd(id,true);return}
+  const low=first||l.scrollTop>-80,top=l.scrollTop,h=l.scrollHeight;chDraw(f,first);
+  if(!first){const d=$('#chd');if(d)d.innerHTML=durBar(f,calc(f))}
+  if(low){l.scrollTop=0;chRead(f)}else{l.scrollTop=top-(l.scrollHeight-h);const m=chMsgs(f);if(m.length&&m[m.length-1].at>chSeen(f))$('.chdn').classList.add('n')}
+  if(first){l.addEventListener('scroll',()=>{const y=-l.scrollTop,b=$('.chdn');b.classList.toggle('on',y>160);if(y<80){b.classList.remove('n');const g=S.fights.find(x=>x.id===id);if(g&&ui.sheet?.full)chRead(g)}},{passive:true});
+    // toucher le bouton Envoyer ne ferme pas le clavier
+    const b=$('.chf .btn');if(b)['pointerdown','mousedown'].forEach(k=>b.addEventListener(k,e=>e.preventDefault()))}}
+function openChat(id){const fn=()=>shChat(id);fn.upd=x=>chUpd(id,x);fn.full=true;openSheet(fn)}
+// ---------- la barre de texte suit le clavier ----------
+const vv=window.visualViewport;let chBase=0,chHold=0,chKb=0;
+const chSet=(h,kb)=>{sheetEl.style.setProperty('--vh',Math.round(h)+'px');sheetEl.classList.toggle('kb',kb)};
+function chFit(){if(!sheetEl.classList.contains('full'))return;if(vv&&vv.scale>1.01)return;
+  const h=vv?vv.height:innerHeight,w=innerWidth;if(chFit.w!==w||document.activeElement?.id!=='chin'&&h>=innerHeight-1){chFit.w=w;chBase=innerHeight}chBase=Math.max(chBase,h);
+  const kb=chBase-h>120;sheetEl.style.setProperty('--vt',Math.round(vv?vv.offsetTop:0)+'px');
+  if(Date.now()<chHold&&(kb?0:1)===(document.activeElement?.id==='chin'?1:0))return; // le téléphone n'a pas encore annoncé le clavier
+  if(kb){chKb=chBase-h;try{localStorage.setItem('arena-kb-'+w,Math.round(chKb))}catch(e){}}
+  chSet(h,kb)}
+if(vv){vv.addEventListener('resize',chFit);vv.addEventListener('scroll',chFit)}else addEventListener('resize',chFit);
+// on connaît déjà la hauteur du clavier de la fois d'avant : la barre part en même temps que lui
+document.addEventListener('focusin',e=>{if(e.target.id!=='chin'||!matchMedia('(pointer:coarse)').matches)return;const k=+localStorage.getItem('arena-kb-'+innerWidth)||0;
+  if(k>120&&!sheetEl.classList.contains('kb')){chHold=Date.now()+450;chSet(chBase-k,true)}setTimeout(chFit,480);setTimeout(chFit,900)});
+document.addEventListener('focusout',e=>{if(e.target.id!=='chin')return;setTimeout(()=>{if(document.activeElement?.id==='chin'||!sheetEl.classList.contains('kb'))return;chHold=Date.now()+450;chSet(chBase,false);setTimeout(chFit,480)},40)});
+// premier toucher : on place le curseur sans que le téléphone fasse défiler la page
+document.addEventListener('touchend',e=>{if(e.target.id==='chin'&&document.activeElement!==e.target){e.preventDefault();e.target.focus({preventScroll:true})}},{passive:false});
+const chGrow=()=>{const i=$('#chin');if(!i)return;i.style.height='auto';i.style.height=Math.min(118,i.scrollHeight)+'px'};
+document.addEventListener('input',e=>{if(e.target.id==='chin')chGrow()});
+document.addEventListener('keydown',e=>{if(e.target.id==='chin'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}});
 function shQuit(id){const f=S.fights.find(x=>x.id===id),my=myTeam();if(!f||!my)return '';const n=fT(f).length,own=f.by===my.id;
   return `<h1>${n>2?'Quitter le combat ?':'Arrêter le combat ?'}</h1><p class="mu">${n>2?`${esc(my.name)} sort du combat, pour toute l’équipe. Les autres continuent sans vous.`:'Vous n’êtes que deux équipes : si tu quittes, le combat s’arrête pour tout le monde.'} Vos séries restent dans vos statistiques.</p>
   <div class="sticky row"><button class="btn" style="flex:1" data-act="quit" data-id="${f.id}">${n>2?'Quitter':'Arrêter le combat'}</button><button class="btn g" data-act="close">Rester</button></div>
@@ -1156,7 +1220,7 @@ function vLog(){
   const days={},dc={};es.forEach(e=>{const h=Math.floor(e.at/H);const k=dc[h]??(dc[h]=dayStart(e.at));(days[k]=days[k]||[]).push(e)});
   let streak=0,sd=dayStart(Date.now());if(!days[sd])sd=dayStart(sd-1);while(days[sd]){streak++;sd=dayStart(sd-1)}
   const tog=(act,on,label)=>`<div class="cell"><span>${label}</span><button class="tgl" role="switch" data-act="${act}" aria-checked="${on}" aria-label="${label}"></button></div>`;
-  let h=`<div class="hero"><span class="num">${fmt(pts)}</span><p class="mu">points gagnés par ${esc(me?.name||'toi')}</p></div>
+  let h=`<div class="hero">${REAL?`<button class="mep" data-act="photo">${av(me)}<span>${phOk(me)?'Changer ma photo':'Ajouter ma photo'}</span></button>`:''}<span class="num">${fmt(pts)}</span><p class="mu">points gagnés par ${esc(me?.name||'toi')}</p></div>
     <div class="list"><div class="cell"><span>Pompes</span><em>${fmt(sum('p'))}</em></div><div class="cell"><span>Tractions</span><em>${fmt(sum('t'))}</em></div><div class="cell"><span>Montées de corde</span><em>${fmt(sum('c'))}</em></div><div class="cell"><span>Jours d’affilée</span><em>${streak}</em></div></div>
     <div class="list">${cell('add','Ajouter une séance oubliée')}${cell('hist','Mon historique')}${cell('board','Classement des joueurs')}</div>
     <div class="list">${REAL?(notifState()==='on'?'<div class="cell"><span>Notifications</span><em>Activées</em></div>':cell(notifState()==='off'?'notifon':'who','Notifications','À activer')):''}${tog('snd',!!S.snd,'Sons')}${cell('rules','Comment ça marche')}${cell('who',REAL?'Mon compte':'Changer de joueur',REAL?'':esc(me?.name||''))}</div>`;
@@ -1224,12 +1288,17 @@ function drawDock(){
 
 /* ---------- feuilles ---------- */
 const sheetEl=$('#sheet'),pn=$('#pn');
-function openSheet(fn){ui.sheet=fn;pn._f=null;drawSheet();sheetEl.classList.add('on');if(fn.upd)fn.upd(true);document.body.style.overflow='hidden'}
+let offT=0,pageY=0;
+function openSheet(fn){clearTimeout(offT);sheetEl.classList.remove('off');const was=sheetEl.classList.contains('full');sheetEl.classList.toggle('full',!!fn.full);sheetEl.classList.toggle('lock',!!fn.lock);if(fn.full&&!was){pageY=scrollY;chBase=0;chHold=0;chSet(vv?vv.height:innerHeight,false);chFit()}ui.sheet=fn;pn._f=null;drawSheet();sheetEl.classList.add('on');if(fn.upd)fn.upd(true);document.body.style.overflow='hidden'}
 function drawSheet(){if(!ui.sheet)return;if(ui.sheet.upd&&pn._f===ui.sheet&&sheetEl.classList.contains('on')){ui.sheet.upd();return}const y=pn._f===ui.sheet?pn.scrollTop:0;pn.innerHTML=`<div class="gr"></div><button class="x" data-act="close" aria-label="Fermer">×</button>${ui.sheet()}`;pn._f=ui.sheet;pn.scrollTop=y}
-function closeSheet(){const ch=ui.sheet?.upd;ui.sheet=null;pn._f=null;if(ch&&ui.tab==='arena')setTimeout(()=>{if(!ui.sheet)render()},0);sheetEl.classList.remove('on');document.body.style.overflow=''}
+function closeSheet(){const ch=ui.sheet?.upd;ui.sheet=null;pn._f=null;if(ch&&ui.tab==='arena')setTimeout(()=>{if(!ui.sheet)render()},0);const full=sheetEl.classList.contains('full'),fin=()=>{offT=0;sheetEl.classList.remove('on','off','full','kb','lock');document.body.style.overflow='';if(full&&Math.abs(scrollY-pageY)>2)scrollTo(0,pageY)};
+  if(full&&sheetEl.contains(document.activeElement))document.activeElement.blur();
+  clearTimeout(offT);if(full&&sheetEl.classList.contains('on')&&!pn.style.transform&&!matchMedia('(prefers-reduced-motion:reduce)').matches){sheetEl.classList.add('off');offT=setTimeout(fin,210)}else fin()}
 {let sy=null,dy=0;
-  pn.addEventListener('touchstart',e=>{sy=pn.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
+  pn.addEventListener('touchstart',e=>{sy=ui.sheet?.lock?null:pn.scrollTop<=0&&!e.target.closest('.chw,.chf')?e.touches[0].clientY:null;dy=0},{passive:true});
   pn.addEventListener('touchmove',e=>{if(sy==null)return;dy=e.touches[0].clientY-sy;if(dy>0)pn.style.transform=`translateY(${dy}px)`;else{sy=null;pn.style.transform=''}},{passive:true});
+  // dans la discussion, seul le fil des messages défile : la page derrière et la barre ne bougent pas
+  pn.addEventListener('touchmove',e=>{if(!sheetEl.classList.contains('full'))return;const l=e.target.closest('#chl,#chin');if(!l||l.scrollHeight<=l.clientHeight+1)e.preventDefault()},{passive:false});
   pn.addEventListener('touchend',()=>{if(sy==null)return;sy=null;pn.style.transition='transform .2s ease-out';
     if(dy>110){pn.style.transform='translateY(100%)';setTimeout(()=>{closeSheet();pn.style.transition='';pn.style.transform=''},200)}
     else{pn.style.transform='';setTimeout(()=>pn.style.transition='',220)}});
@@ -1358,7 +1427,7 @@ function shTeam(id){
 function shPlayer(id){
   const p=player(id);if(!p)return '';
   if(REAL){const cl=circle(),es=S.entries.filter(e=>e.pid===id&&cl.includes(e.team)),sum=k=>es.filter(e=>e.ex===k).reduce((a,e)=>a+e.qty,0);
-    return `<h1>${esc(p.name)}</h1><p class="mu">${esc(cl.filter(t=>inTeam(id,t)).map(tname).join(', ')||'A quitté l’équipe')}</p>
+    return `${phOk(p)?`<div class="phv sm">${av(p)}</div>`:''}<h1>${esc(p.name)}</h1><p class="mu">${esc(cl.filter(t=>inTeam(id,t)).map(tname).join(', ')||'A quitté l’équipe')}</p>
     <div class="kpi"><div class="big"><b>${fmt(es.reduce((a,e)=>a+e.qty*PTS[e.ex],0))}</b><span>points</span></div><div><b>${fmt(sum('p'))}</b><span>pompes</span></div><div><b>${fmt(sum('t'))}</b><span>tractions</span></div><div><b>${fmt(sum('c'))}</b><span>cordes</span></div></div>`}
   return `<h1>${esc(p.name)}</h1><p class="mu">${esc(team(p.teamId)?.name||'Sans équipe')}. Ses points déjà marqués restent à l’équipe pour laquelle il les a faits.</p>
   <label class="f">Changer d’équipe</label><div class="chips">${S.teams.map(t=>`<button class="chip" data-act="move" data-id="${p.id}" data-t="${t.id}" aria-pressed="${p.teamId===t.id}">${badge(t)}${esc(t.name)}</button>`).join('')}<button class="chip" data-act="move" data-id="${p.id}" data-t="" aria-pressed="${!p.teamId}">Sans équipe</button></div>
@@ -1801,7 +1870,7 @@ function cvNews(){
 }
 // une app restée ouverte se recharge toute seule quand une nouvelle version est en ligne (jamais pendant un défi ou une saisie)
 async function majAuto(){
-  const libre=()=>document.visibilityState==='visible'&&!SY&&!$('#sheet').classList.contains('on')&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')&&!(S?.sess||[]).some(x=>!x.done&&Math.abs(x.at-sNow())<15e3);
+  const libre=()=>document.visibilityState==='visible'&&!SY&&(!$('#sheet').classList.contains('on')||ui.sheet?.lock&&!ui.ph)&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')&&!(S?.sess||[]).some(x=>!x.done&&Math.abs(x.at-sNow())<15e3);
   if(majAuto.on||!libre())return;majAuto.on=1;
   try{const h=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),lm=Date.parse(h.headers.get('last-modified')||''),me=Date.parse(document.lastModified);
     if(h.ok&&lm&&me&&lm-me>2000&&sessionStorage.getItem('maj')!==String(lm)&&libre()){sessionStorage.setItem('maj',lm);await fetch(location.pathname,{cache:'reload'});if(syncT)await flush();if(libre())location.reload()}
@@ -1967,8 +2036,24 @@ function fromDocs(){
   n.sess=ss;S=n;ver++;CACHE.clear();
   // l'équipe affichée pour chacun : la mienne d'abord, puis celles que j'affronte
   const pref=[...new Set([S.cur,...(mainFight()?.teams||[]),...S.teams.map(t=>t.id)])].filter(Boolean);
-  S.players.forEach(p=>{p.teamId=pref.find(t=>inTeam(p.id,t))||null});
+  S.players.forEach(p=>{p.teamId=pref.find(t=>inTeam(p.id,t))||null});photoCss();
 }
+function shPhoto(){const p=meP(),d=ui.ph;if(!p)return '';
+  const pick=(cls,cam,l)=>`<label class="btn w ${cls}">${l}<input type="file" accept="image/*" ${cam?'capture="user"':''} data-photo hidden></label>`;
+  return `<h1>${d?'Ça te va ?':phOk(p)?'Ta photo':'Prends-toi en photo'}</h1><p class="mu">${d?'':phOk(p)?'Tes potes la voient dans la discussion et dans les équipes.':'Il faut une photo de toi pour continuer. Tes potes la verront dans la discussion et dans les équipes.'}</p>
+  <div class="phv">${d?`<img src="${d}" alt="Ta photo">`:av(p)}</div>
+  ${d?`<button class="btn w" data-act="phok">C’est bon</button>${pick('g',true,'Reprendre')}`:`${pick('',true,'Prendre une photo')}${pick('phl',false,phOk(p)?'Choisir dans mes photos':'L’appareil photo ne marche pas ?')}`}`}
+// la feuille n'est pas redessinée pendant que l'appareil photo est ouvert
+function openPhoto(){ui.ph=null;const f=()=>shPhoto();f.upd=()=>{};f.lock=!phOk(meP());openSheet(f)}
+// obligatoire : sans photo, on ne va pas plus loin (un défi Bring Sally Up qui démarre passe quand même avant)
+function photoAsk(){
+  if(!REAL||!BOOT||!S||!myTeam()||!meP()||phOk(meP())||ui.sheet||SY||!S.seen||document.visibilityState!=='visible'||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||$('#flash').classList.contains('on')||(S.sess||[]).some(x=>!x.done&&!x.cancel&&Math.abs(x.at-sNow())<18e4))return;
+  openPhoto()}
+setInterval(photoAsk,2500);
+document.addEventListener('change',e=>{const el=e.target.closest('input[data-photo]');if(!el||!el.files[0])return;const u=URL.createObjectURL(el.files[0]),im=new Image();
+  im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,(w-m)/2,(h-m)*.4,m,m,0,0,160,160);URL.revokeObjectURL(u);
+    const d=c.toDataURL('image/jpeg',.76);ui.ph=d;if(!ui.sheet||pn._f!==ui.sheet||!$('.phv')){const f=()=>shPhoto();f.upd=()=>{};f.lock=!phOk(meP());openSheet(f)}else{pn._f=null;drawSheet()}};
+  im.onerror=()=>{URL.revokeObjectURL(u);toast('Photo illisible. Essaie avec une autre.')};im.src=u});
 // ce que j'ai le droit d'écrire (le serveur vérifie pareil)
 function canPut(r){const d=r.data||{},m=S.me,k=r.kind;
   return k==='players'?r.id===m:k==='entries'||k==='rsvp'||k==='res'?d.pid===m:k==='feed'?d.from===m:k==='teams'?inTeam(m,r.id):k==='fights'||k==='sess'?(d.teams||[]).some(t=>inTeam(m,t)):k==='cues'||k==='music'?r.id.includes('~'):false}
@@ -1998,7 +2083,7 @@ async function flush(){
     const x=todo.filter(r=>r.del);if(x.length){await DB.del(x);x.forEach(fin)}
     netOk(true)}
   catch(e){ko=true;netOk(false);if(!syncT)syncT=setTimeout(flush,4000)}
-  UPN++;if(ko)return;if(lost)resync();
+  UPN++;if(ko)return;if(ui.sheet?.full)drawSheet();if(lost)resync();
   if(pushQ.length){const q=pushQ;pushQ=[];DB.push(q)}
 }
 function netOk(ok){document.body.classList.toggle('offline',!ok)}
@@ -2109,6 +2194,7 @@ async function enter(){
   await afterTeam();
   audLoad().then(musicSync);
   if('serviceWorker' in navigator&&!window.ARENA_MOCK)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  setTimeout(photoAsk,500);
   setTimeout(majAuto,4000);setInterval(majAuto,6e4);document.addEventListener('visibilitychange',majAuto);
   setInterval(()=>{if(document.visibilityState==='visible'&&!syncT&&!(SY&&SY.run))resync()},60000);
   setInterval(()=>{if(!LIVE&&!window.ARENA_MOCK&&document.visibilityState==='visible'&&!syncT&&!(SY&&SY.run))resync()},15000);
@@ -2241,11 +2327,11 @@ const act={
   chgo:d=>{ui.chal=d.id;ui.dex='d';closeSheet();drawDock();startChal(d.id)},
   chcal:d=>{closeSheet();startChal(d.id,true)},
   chreset:d=>{if(S.cues)delete S.cues[d.id];save();drawSheet()},
-  close:()=>closeSheet(),
+  close:()=>{if(!ui.sheet?.lock)closeSheet()},
   unflash:(d,el,e)=>{if(e.target.closest('.btn')&&!el.classList.contains('btn'))return;$('#flash').classList.remove('on')},
   rules:()=>openSheet(shRules),
   codesheet:()=>openSheet(shCode),joinsheet:()=>openSheet(shJoinTeam),board:()=>openSheet(shBoard),hist:()=>openSheet(shHist),nfmore:()=>{ui.nf.more=!ui.nf.more;drawSheet()},
-  seen:()=>{S.seen=true;save();closeSheet()},
+  seen:()=>{S.seen=true;save();closeSheet();setTimeout(photoAsk,500)},
   who:()=>openSheet(REAL?shMe:shWho),
   notifon:()=>notifOn(),
   lgoogle:async()=>{try{const r=await DB.google();if(r&&r.error)throw r.error}catch(e){loginScreen('Connexion Google impossible pour l’instant. Essaie le code par mail.')}},
@@ -2306,6 +2392,9 @@ const act={
   fsel:d=>{S.main=d.id;if(REAL)writeLocal();else save();render()},
   follow:d=>{S.main=d.id;save();closeSheet();go('arena');toast('Affiché sur l’accueil')},
   chat:d=>openChat(d.id),
+  photo:()=>openPhoto(),
+  phok:()=>{const p=meP();if(!p||!ui.ph)return;p.photo=ui.ph;ui.ph=null;save();photoCss();closeSheet();render();toast('Photo enregistrée')},
+  chdown:()=>$('#chl')?.scrollTo({top:0,behavior:'smooth'}),
   hmore:()=>{ui.hn=(ui.hn||15)+30;render()},
   askquit:d=>openSheet(()=>shQuit(d.id)),
   quit:d=>{const f=S.fights.find(x=>x.id===d.id),my=myTeam();if(!f||!my||!fT(f).includes(my.id))return;const o=f.out,l=fT(f).filter(t=>t!==my.id),to=people(l).map(x=>x.id),end=l.length<2;
@@ -2380,7 +2469,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('pointerdown',e=>{const k=e.target.closest('.pk');if(k){k.classList.add('down');const up=()=>{k.classList.remove('down');removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointerup',up);addEventListener('pointercancel',up)}},{passive:true});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if($('#flash').classList.contains('on'))$('#flash').classList.remove('on');else if(ui.sheet)closeSheet()}
+  if(e.key==='Escape'){if($('#flash').classList.contains('on'))$('#flash').classList.remove('on');else if(ui.sheet&&!ui.sheet.lock)closeSheet()}
   if(e.key==='Enter'&&e.target.matches('article[data-act]'))e.target.click();
 });
 document.addEventListener('input',e=>{
@@ -2416,7 +2505,7 @@ document.addEventListener('submit',e=>{
   if(k==='chat'){
     const f=S.fights.find(x=>x.id===fm.dataset.id),el=$('#chin'),txt=el.value.trim().slice(0,200),my=myTeam(),p=meP();if(!txt||!f||!my||status(f)!=='live'||!fT(f).includes(my.id)||Date.now()-(ui.chT||0)<500)return;ui.chT=Date.now();
     const g=uid(),at=Date.now(),l=fT(f).filter(t=>t!==my.id);(l.length?l:[my.id]).forEach(to=>S.feed.push({id:uid(),at,from:p.id,...(REAL?{team:my.id}:{}),to,text:txt,f:f.id,g}));
-    el.value='';save();pushTo(people(fT(f)).map(x=>x.id),`${p.name} · ${my.name}`,txt,'msg');chUpd(f.id);const b=$('#chl');b.scrollTop=b.scrollHeight;el.focus();return;
+    el.value='';chGrow();save();pushTo(people(fT(f)).map(x=>x.id),`${p.name} · ${my.name}`,txt,'msg');$('#chl').scrollTop=0;chUpd(f.id);el.focus({preventScroll:true});return;
   }
   if(k==='taunt'){
     const my=meP(),txt=($('#ttcustom').value.trim()||ui.tt.text).slice(0,120);if(!ui.tt.to)return;
