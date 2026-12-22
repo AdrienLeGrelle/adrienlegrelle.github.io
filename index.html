@@ -652,7 +652,7 @@ body.arena #app>.show{background:#000}
 .lds{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;background:var(--s2)}.lds i{flex:1 1 0;min-width:0}
 .pn .ldb{padding:18px 0 0}
 .ldl{list-style:none;margin:10px 0 0;padding:0}.ldl li{display:flex;align-items:center;gap:12px;padding:7px 0}.ldl span:not(.bdg){flex:1;min-width:0}.ldl small{display:block;color:var(--mu);font-size:13px}.ldl b{font-variant-numeric:tabular-nums}.ldl .bdg{width:30px;height:30px}
-body.arena .stage{height:max(376px,calc(100dvh - 118px - var(--ch,250px)))}
+body.arena .stage{height:max(376px,calc(var(--ah,480px) - 118px))}
 .dur{margin:12px 0 0}.dur p{display:flex;justify-content:space-between;gap:12px;margin:0 0 7px;font-size:13px;color:var(--mu)}.dur p b{color:var(--ink);font-variant-numeric:tabular-nums}.durb{height:8px;border-radius:4px;background:#48484a;overflow:hidden}.durb i{display:block;height:100%;border-radius:4px;background:var(--red)}.dur0{font-size:13px;margin:10px 0 0}
 .show>.pf .btn.cbub{flex:0 0 54px;padding:0;position:relative;overflow:visible;display:grid;place-items:center}.cbub svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .cbub .dot{top:-5px;left:auto;right:-5px;color:#fff}
@@ -688,6 +688,17 @@ body.arena .stage{height:max(376px,calc(100dvh - 118px - var(--ch,250px)))}
 .sheet .chf{flex:none;align-items:flex-end;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);background:var(--s1)}.sheet.kb .chf{padding-bottom:8px}
 .chf textarea{flex:1;min-width:0;min-height:44px;height:44px;max-height:118px;border:0;border-radius:22px;background:var(--s2);color:var(--ink);padding:11px 16px;font-family:inherit;font-size:16px;line-height:22px;resize:none;outline:none;overflow-y:auto;scrollbar-width:none}
 .chend{flex:none;text-align:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+html{height:100%;overflow:hidden;background:#000}
+body{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+/* app installée sur iPhone : au départ, iOS oublie la hauteur de la barre d'état en bas de l'écran */
+@media (display-mode:standalone){html{height:auto;min-height:calc(100% + env(safe-area-inset-top));overflow:visible}body,.sheet,.sally{height:100vh}.sheet,.sally{bottom:auto}}
+.top,.dock,.tabs{position:relative;flex:none;left:auto;right:auto;bottom:auto;-webkit-backdrop-filter:none;backdrop-filter:none}.top{background:#000}.dock,.tabs{background:#161618}
+#app,body.arena #app{flex:1 1 0;min-height:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding-bottom:28px}
+.tabs{padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - 12px))}.tabs button{min-height:50px;padding:7px 0 3px}
+.bdg.pho{background-size:cover!important;background-position:center!important;background-color:var(--s2);border:2px solid var(--c);background-origin:border-box}.mep .bdg{width:84px;height:84px}.mep .bdg.pho{width:132px;height:132px;border-width:3px}
+.stage .tph .phd{min-height:158px}.stage .tph .pc .phd .bdg.pho{width:52px;height:52px}.stage .tph .pc.r1 .phd .bdg.pho{width:72px;height:72px;border-width:3px}
+.phv.eq img,.phv.eq .bdg{width:200px;height:200px;border-radius:24%}
+body.arena .stage{height:max(390px,calc(var(--ah,480px) - 118px))}
 .hist{padding:8px 16px 0}.hist h2{margin:0 0 2px;font-size:18px}
 </style>
 </head>
@@ -930,11 +941,11 @@ function dayLabel(t){
 const qtyTxt=(ex,q)=>`${fmt(q)} ${q>1?EX[ex].many:EX[ex].one}`;
 
 /* ---------- briques ---------- */
-const badge=(t,c='')=>t?`<span class="bdg ${c}" style="--c:${esc(t.color)}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${esc(EMB[t.emb]||EMB.etoile)}"/></svg></span>`:'';
+const badge=(t,c='')=>phOk(t)?`<span class="bdg pho tp-${t.id} ${c}" style="--c:${esc(t.color)}"></span>`:t?`<span class="bdg ${c}" style="--c:${esc(t.color)}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${esc(EMB[t.emb]||EMB.etoile)}"/></svg></span>`:'';
 // photo de profil : une seule règle de style par joueur, pour ne pas recopier l'image à chaque tête affichée
 const phOk=p=>typeof p?.photo==='string'&&p.photo.length<6e4&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo)&&/^[\w-]+$/.test(p.id);
 let phCss='';
-function photoCss(){const c=S.players.filter(phOk).map(p=>`.av.ph-${p.id}{background-image:url(${p.photo})}`).join('');if(c===phCss)return;phCss=c;let e=$('#phcss');if(!e){e=document.createElement('style');e.id='phcss';document.head.append(e)}e.textContent=c}
+function photoCss(){const c=S.players.filter(phOk).map(p=>`.av.ph-${p.id}{background-image:url(${p.photo})}`).join('')+S.teams.filter(phOk).map(t=>`.bdg.tp-${t.id}{background-image:url(${t.photo})!important}`).join('');if(c===phCss)return;phCss=c;let e=$('#phcss');if(!e){e=document.createElement('style');e.id='phcss';document.head.append(e)}e.textContent=c}
 const av=p=>phOk(p)?`<span class="av pho ph-${p.id}" style="--c:${esc(team(p.teamId)?.color||'#666')}"></span>`:`<span class="av" style="--c:${esc(team(p?.teamId)?.color||'#666')}">${esc((p?.name||'?')[0].toUpperCase())}</span>`;
 const icon={me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   arena:'<svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 1-4.5 4.3 1 6.2L12 16.6 6.5 19.5l1-6.2L3 9l6-1z"/></svg>',
@@ -943,7 +954,7 @@ const icon={me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="
   log:'<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'};
 
 // place prise par les barres fixes, pour que le podium remplisse exactement le reste
-function fitArena(){const fb=$('.fsel [aria-pressed=true]');if(fb)fb.parentNode.scrollLeft=fb.offsetLeft-(fb.parentNode.clientWidth-fb.offsetWidth)/2;const d=$('#dock').getBoundingClientRect();if(d.height)document.documentElement.style.setProperty('--ch',Math.floor($('.top').offsetHeight+innerHeight-d.top)+'px')}
+function fitArena(){const fb=$('.fsel [aria-pressed=true]');if(fb)fb.parentNode.scrollLeft=fb.offsetLeft-(fb.parentNode.clientWidth-fb.offsetWidth)/2;const h=$('#app').clientHeight;if(h)document.documentElement.style.setProperty('--ah',h+'px')}
 addEventListener('resize',()=>fitArena());document.fonts?.ready.then(()=>fitArena());
 function drawNb(){
   const st=REAL?notifState():'demo',b=$('#nbar'),h={
@@ -1042,7 +1053,7 @@ function show(f){
       <div class="pb" data-mv="flexGrow" data-k="${f.id+r.id}" style="flex-grow:${hh(r).toFixed(4)}"><span class="bn"><b class="sc" style="--L:${Math.max(3,String(fmt(v)).length+(u?1:0))}" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}</span><small>${unit}</small></div></div>`};
   const un=chNew(f);
   const top=n>=3?[1,0,2]:n===2?[1,0]:[0];
-  const pod=`<div class="podium n${Math.min(n,3)}">${top.map(k=>col(rows[k],k)).join('')}</div>`,rest=(n>3?`<ol class="rest">${rows.slice(3).map((r,k)=>{const i=k+3,t=team(r.id),[v,u]=big(r);
+  const pod=`<div class="podium n${Math.min(n,3)}${rows.some(x=>phOk(team(x.id)))?' tph':''}">${top.map(k=>col(rows[k],k)).join('')}</div>`,rest=(n>3?`<ol class="rest">${rows.slice(3).map((r,k)=>{const i=k+3,t=team(r.id),[v,u]=big(r);
     return `<li class="${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" style="--c:${esc(t?.color||'#666')}"><span class="lp">${i+1}</span>${badge(t)}<span class="ln2">${esc(tname(r.id))}${r.id===tid?'<em class="you">Toi</em>':''}</span><b class="bn"><b class="sc" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}<small>${unit}</small></b></li>`}).join('')}</ol>`:'');
   return `<section class="show"><div class="stage"><div class="rh">${fightSel(f)}</div><div class="but"><b>${goalTxt(f)}</b><small>${isFinite(res.end)&&!res.done?`Fin dans <span data-end="${res.end}">${left(res.end-Date.now())}</span>`:'Sans limite de temps'}</small></div>
     ${pod}</div>${rest}${ldBar(f,res,true)}
@@ -1117,6 +1128,9 @@ function chUpd(id,first){const f=S.fights.find(x=>x.id===id),l=$('#chl');if(!f||
     // toucher le bouton Envoyer ne ferme pas le clavier
     const b=$('.chf .btn');if(b)['pointerdown','mousedown'].forEach(k=>b.addEventListener(k,e=>e.preventDefault()))}}
 function openChat(id){const fn=()=>shChat(id);fn.upd=x=>chUpd(id,x);fn.full=true;openSheet(fn)}
+// la page elle-même ne défile jamais : si le clavier l'a décalée, on la remet en place
+const pageFix=()=>{if((scrollY||scrollX)&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))scrollTo(0,0)};
+document.addEventListener('focusout',()=>setTimeout(pageFix,80));
 // ---------- la barre de texte suit le clavier ----------
 const vv=window.visualViewport;let chBase=0,chHold=0,chKb=0;
 const chSet=(h,kb)=>{sheetEl.style.setProperty('--vh',Math.round(h)+'px');sheetEl.classList.toggle('kb',kb)};
@@ -1126,7 +1140,7 @@ function chFit(){if(!sheetEl.classList.contains('full'))return;if(vv&&vv.scale>1
   if(Date.now()<chHold&&(kb?0:1)===(document.activeElement?.id==='chin'?1:0))return; // le téléphone n'a pas encore annoncé le clavier
   if(kb){chKb=chBase-h;try{localStorage.setItem('arena-kb-'+w,Math.round(chKb))}catch(e){}}
   chSet(h,kb)}
-if(vv){vv.addEventListener('resize',chFit);vv.addEventListener('scroll',chFit)}else addEventListener('resize',chFit);
+if(vv){vv.addEventListener('resize',chFit);vv.addEventListener('resize',pageFix);vv.addEventListener('scroll',chFit)}else addEventListener('resize',chFit);
 // on connaît déjà la hauteur du clavier de la fois d'avant : la barre part en même temps que lui
 document.addEventListener('focusin',e=>{if(e.target.id!=='chin'||!matchMedia('(pointer:coarse)').matches)return;const k=+localStorage.getItem('arena-kb-'+innerWidth)||0;
   if(k>120&&!sheetEl.classList.contains('kb')){chHold=Date.now()+450;chSet(chBase-k,true)}setTimeout(chFit,480);setTimeout(chFit,900)});
@@ -1182,7 +1196,7 @@ const waLink=()=>'https://wa.me/?text='+encodeURIComponent(invText());
 function vMyTeams(){
   const t=myTeam(),ms=members(t.id),all=myTeams();
   return `${all.length>1?`<p class="lh">Tu joues pour</p><div class="chips" style="margin-bottom:14px">${teamChips('usteam',t.id)}</div>`:''}
-    <div class="hero">${badge(t)}<h1>${esc(t.name)}</h1></div>
+    <div class="hero">${REAL?`<button class="mep" data-act="tphoto" data-id="${t.id}">${badge(t)}<span>${phOk(t)?'Changer la photo d’équipe':'Choisir une photo d’équipe'}</span></button>`:badge(t)}<h1>${esc(t.name)}</h1></div>
     <button class="btn gb" data-act="share">Inviter un pote</button>
     <p class="lh">Joueurs</p><div class="list">${ms.map(p=>`<button class="cell" data-act="player" data-id="${p.id}">${av(p)}<span>${esc(p.name)}${p.id===S.me?' (toi)':''}</span><i>›</i></button>`).join('')}</div>
     <div class="list">${cell('copycode','Code de l’équipe',esc(t.code))}${cell('editteam','Modifier l’équipe','',`data-id="${t.id}"`)}</div>
@@ -1262,7 +1276,7 @@ function render(){
   app.querySelectorAll('.sc[data-n]').forEach(e=>{const k=e.dataset.k,to=+e.dataset.n,fr=on[k];if(!e.dataset.n||fr==null||fr===to)return;
     const tn=e.firstChild,t0=performance.now();(function step(t){const q=Math.min(1,(t-t0)/450),v=fr+(to-fr)*(1-(1-q)**3);tn.nodeValue=fmt(v);if(q<1&&tn.isConnected)requestAnimationFrame(step)})(t0)});
 }
-function go(tab){ui.tab=tab;render();scrollTo(0,0);try{history.replaceState(null,'','#'+tab)}catch(e){}}
+function go(tab){ui.tab=tab;render();$('#app').scrollTop=0;try{history.replaceState(null,'','#'+tab)}catch(e){}}
 
 /* ---------- glissière ---------- */
 ui.dex='p';
@@ -1288,10 +1302,10 @@ function drawDock(){
 
 /* ---------- feuilles ---------- */
 const sheetEl=$('#sheet'),pn=$('#pn');
-let offT=0,pageY=0;
-function openSheet(fn){clearTimeout(offT);sheetEl.classList.remove('off');const was=sheetEl.classList.contains('full');sheetEl.classList.toggle('full',!!fn.full);sheetEl.classList.toggle('lock',!!fn.lock);if(fn.full&&!was){pageY=scrollY;chBase=0;chHold=0;chSet(vv?vv.height:innerHeight,false);chFit()}ui.sheet=fn;pn._f=null;drawSheet();sheetEl.classList.add('on');if(fn.upd)fn.upd(true);document.body.style.overflow='hidden'}
+let offT=0;
+function openSheet(fn){clearTimeout(offT);sheetEl.classList.remove('off');const was=sheetEl.classList.contains('full');sheetEl.classList.toggle('full',!!fn.full);sheetEl.classList.toggle('lock',!!fn.lock);if(fn.full&&!was){chBase=0;chHold=0;chSet(vv?vv.height:innerHeight,false);chFit()}ui.sheet=fn;pn._f=null;drawSheet();sheetEl.classList.add('on');if(fn.upd)fn.upd(true);document.body.style.overflow='hidden'}
 function drawSheet(){if(!ui.sheet)return;if(ui.sheet.upd&&pn._f===ui.sheet&&sheetEl.classList.contains('on')){ui.sheet.upd();return}const y=pn._f===ui.sheet?pn.scrollTop:0;pn.innerHTML=`<div class="gr"></div><button class="x" data-act="close" aria-label="Fermer">×</button>${ui.sheet()}`;pn._f=ui.sheet;pn.scrollTop=y}
-function closeSheet(){const ch=ui.sheet?.upd;ui.sheet=null;pn._f=null;if(ch&&ui.tab==='arena')setTimeout(()=>{if(!ui.sheet)render()},0);const full=sheetEl.classList.contains('full'),fin=()=>{offT=0;sheetEl.classList.remove('on','off','full','kb','lock');document.body.style.overflow='';if(full&&Math.abs(scrollY-pageY)>2)scrollTo(0,pageY)};
+function closeSheet(){const ch=ui.sheet?.upd;ui.sheet=null;pn._f=null;if(ch&&ui.tab==='arena')setTimeout(()=>{if(!ui.sheet)render()},0);const full=sheetEl.classList.contains('full'),fin=()=>{offT=0;sheetEl.classList.remove('on','off','full','kb','lock');document.body.style.overflow='';pageFix()};
   if(full&&sheetEl.contains(document.activeElement))document.activeElement.blur();
   clearTimeout(offT);if(full&&sheetEl.classList.contains('on')&&!pn.style.transform&&!matchMedia('(prefers-reduced-motion:reduce)').matches){sheetEl.classList.add('off');offT=setTimeout(fin,210)}else fin()}
 {let sy=null,dy=0;
@@ -2038,21 +2052,25 @@ function fromDocs(){
   const pref=[...new Set([S.cur,...(mainFight()?.teams||[]),...S.teams.map(t=>t.id)])].filter(Boolean);
   S.players.forEach(p=>{p.teamId=pref.find(t=>inTeam(p.id,t))||null});photoCss();
 }
+function shTeamPhoto(){const t=team(ui.pht),d=ui.ph;if(!t)return '';const pick=(cls,l)=>`<label class="btn w ${cls}">${l}<input type="file" accept="image/*" data-photo hidden></label>`;
+  return `<h1>${d?'Ça te va ?':'Photo d’équipe'}</h1><p class="mu">${d?'':`Elle s’affiche sur le podium à la place du logo, pour tout le monde.`}</p><div class="phv eq">${d?`<img src="${d}" alt="Photo d’équipe">`:badge(t)}</div>
+  ${d?`<button class="btn w" data-act="phok">C’est bon</button>${pick('g','En choisir une autre')}`:`${pick('','Choisir une photo')}${phOk(t)?'<button class="btn w phl" data-act="tphdel">Remettre le logo</button>':''}`}`}
+function openTeamPhoto(id){ui.ph=null;ui.pht=id;const f=()=>shTeamPhoto();f.upd=()=>{};openSheet(f)}
 function shPhoto(){const p=meP(),d=ui.ph;if(!p)return '';
   const pick=(cls,cam,l)=>`<label class="btn w ${cls}">${l}<input type="file" accept="image/*" ${cam?'capture="user"':''} data-photo hidden></label>`;
   return `<h1>${d?'Ça te va ?':phOk(p)?'Ta photo':'Prends-toi en photo'}</h1><p class="mu">${d?'':phOk(p)?'Tes potes la voient dans la discussion et dans les équipes.':'Il faut une photo de toi pour continuer. Tes potes la verront dans la discussion et dans les équipes.'}</p>
   <div class="phv">${d?`<img src="${d}" alt="Ta photo">`:av(p)}</div>
   ${d?`<button class="btn w" data-act="phok">C’est bon</button>${pick('g',true,'Reprendre')}`:`${pick('',true,'Prendre une photo')}${pick('phl',false,phOk(p)?'Choisir dans mes photos':'L’appareil photo ne marche pas ?')}`}`}
 // la feuille n'est pas redessinée pendant que l'appareil photo est ouvert
-function openPhoto(){ui.ph=null;const f=()=>shPhoto();f.upd=()=>{};f.lock=!phOk(meP());openSheet(f)}
+function openPhoto(){ui.ph=null;ui.pht=null;const f=()=>shPhoto();f.upd=()=>{};f.lock=!phOk(meP());openSheet(f)}
 // obligatoire : sans photo, on ne va pas plus loin (un défi Bring Sally Up qui démarre passe quand même avant)
 function photoAsk(){
   if(!REAL||!BOOT||!S||!myTeam()||!meP()||phOk(meP())||ui.sheet||SY||!S.seen||document.visibilityState!=='visible'||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||$('#flash').classList.contains('on')||(S.sess||[]).some(x=>!x.done&&!x.cancel&&Math.abs(x.at-sNow())<18e4))return;
   openPhoto()}
 setInterval(photoAsk,2500);
 document.addEventListener('change',e=>{const el=e.target.closest('input[data-photo]');if(!el||!el.files[0])return;const u=URL.createObjectURL(el.files[0]),im=new Image();
-  im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,(w-m)/2,(h-m)*.4,m,m,0,0,160,160);URL.revokeObjectURL(u);
-    const d=c.toDataURL('image/jpeg',.76);ui.ph=d;if(!ui.sheet||pn._f!==ui.sheet||!$('.phv')){const f=()=>shPhoto();f.upd=()=>{};f.lock=!phOk(meP());openSheet(f)}else{pn._f=null;drawSheet()}};
+  im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h),c=document.createElement('canvas'),z=ui.pht?240:160;c.width=c.height=z;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,(w-m)/2,(h-m)*(ui.pht?.5:.4),m,m,0,0,z,z);URL.revokeObjectURL(u);
+    const d=c.toDataURL('image/jpeg',.76);ui.ph=d;if(!ui.sheet||pn._f!==ui.sheet||!$('.phv')){const eq=!!ui.pht,f=()=>eq?shTeamPhoto():shPhoto();f.upd=()=>{};f.lock=!eq&&!phOk(meP());openSheet(f)}else{pn._f=null;drawSheet()}};
   im.onerror=()=>{URL.revokeObjectURL(u);toast('Photo illisible. Essaie avec une autre.')};im.src=u});
 // ce que j'ai le droit d'écrire (le serveur vérifie pareil)
 function canPut(r){const d=r.data||{},m=S.me,k=r.kind;
@@ -2393,7 +2411,9 @@ const act={
   follow:d=>{S.main=d.id;save();closeSheet();go('arena');toast('Affiché sur l’accueil')},
   chat:d=>openChat(d.id),
   photo:()=>openPhoto(),
-  phok:()=>{const p=meP();if(!p||!ui.ph)return;p.photo=ui.ph;ui.ph=null;save();photoCss();closeSheet();render();toast('Photo enregistrée')},
+  tphoto:d=>openTeamPhoto(d.id),
+  tphdel:()=>{const t=team(ui.pht);if(!t)return;const o=t.photo,id=t.id;delete t.photo;save();photoCss();closeSheet();render();toast('Logo remis',()=>{const q=team(id);if(q){q.photo=o;save();photoCss();render()}})},
+  phok:()=>{const p=ui.pht?team(ui.pht):meP();if(!p||!ui.ph)return;p.photo=ui.ph;ui.ph=null;save();photoCss();closeSheet();render();toast('Photo enregistrée')},
   chdown:()=>$('#chl')?.scrollTo({top:0,behavior:'smooth'}),
   hmore:()=>{ui.hn=(ui.hn||15)+30;render()},
   askquit:d=>openSheet(()=>shQuit(d.id)),
