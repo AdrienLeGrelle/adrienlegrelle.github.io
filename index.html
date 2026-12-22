@@ -1885,7 +1885,7 @@ function cvNews(){
 }
 // une app restée ouverte se recharge toute seule quand une nouvelle version est en ligne (jamais pendant un défi ou une saisie)
 async function majAuto(){
-  const libre=()=>document.visibilityState==='visible'&&!SY&&(!$('#sheet').classList.contains('on')||ui.sheet?.lock&&!ui.ph)&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')&&!(S?.sess||[]).some(x=>!x.done&&Math.abs(x.at-sNow())<15e3);
+  const libre=()=>document.visibilityState==='visible'&&!SY&&!$('#chzo')&&(!$('#sheet').classList.contains('on')||ui.sheet?.lock&&!ui.ph)&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')&&!(S?.sess||[]).some(x=>!x.done&&Math.abs(x.at-sNow())<15e3);
   if(majAuto.on||!libre())return;majAuto.on=1;
   try{const h=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),lm=Date.parse(h.headers.get('last-modified')||''),me=Date.parse(document.lastModified);
     if(h.ok&&lm&&me&&lm-me>2000&&sessionStorage.getItem('maj')!==String(lm)&&libre()){sessionStorage.setItem('maj',lm);await fetch(location.pathname,{cache:'reload'});if(syncT)await flush();if(libre())location.reload()}
@@ -2066,7 +2066,7 @@ function shPhoto(){const p=meP(),d=ui.ph;if(!p)return '';
 function openPhoto(){ui.ph=null;ui.pht=null;const f=()=>shPhoto();f.upd=()=>{};f.lock=!phOk(meP());openSheet(f)}
 // obligatoire : sans photo, on ne va pas plus loin (un défi Bring Sally Up qui démarre passe quand même avant)
 function photoAsk(){
-  if(!REAL||!BOOT||!S||!myTeam()||!meP()||phOk(meP())||ui.sheet||SY||!S.seen||document.visibilityState!=='visible'||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||$('#flash').classList.contains('on')||(S.sess||[]).some(x=>!x.done&&!x.cancel&&Math.abs(x.at-sNow())<18e4))return;
+  if(!REAL||!BOOT||!S||!myTeam()||!meP()||phOk(meP())||ui.sheet||SY||$('#chzo')||!S.seen||document.visibilityState!=='visible'||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||$('#flash').classList.contains('on')||(S.sess||[]).some(x=>!x.done&&!x.cancel&&Math.abs(x.at-sNow())<18e4))return;
   openPhoto()}
 setInterval(photoAsk,2500);
 document.addEventListener('change',e=>{const el=e.target.closest('input[data-photo]');if(!el||!el.files[0])return;const u=URL.createObjectURL(el.files[0]),im=new Image();
@@ -2274,15 +2274,19 @@ function chzStop(){clearInterval(CZ.iv);CZ.iv=null;const o=$('#chzo');if(o)o.rem
 function chzDraw(){const o=$('#chzo');if(!o)return;const now=Date.now();
   if(now<CZ.t0){o.innerHTML=`<p class="sy-k" style="text-align:center;margin-top:28vh">Chaise ${CZ.c.m} min · ${CZ.c.pts} pts</p><h1 style="text-align:center">${Math.ceil((CZ.t0-now)/1000)}</h1><p class="mu" style="text-align:center">Mets-toi en position</p><button class="btn g" style="margin-top:auto" data-act="chzx">Annuler</button>`;return}
   const left=Math.max(0,CZ.t0+CZ.c.m*6e4-now),sec=Math.ceil(left/1000);
-  if(!left){chzStop();if(navigator.vibrate)navigator.vibrate([80,60,80]);addEntry('w',CZ.c.pts,Date.now());return}
+  if(!left){chzStop();if(navigator.vibrate)navigator.vibrate([80,60,80]);chzAsk();return}
   o.innerHTML=`<p class="sy-k" style="text-align:center;margin-top:22vh">Tiens bon</p><h1 style="text-align:center">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</h1><div style="height:8px;border-radius:4px;background:#2c2c2e;overflow:hidden;margin:18px 0"><i style="display:block;height:100%;width:${100-left/(CZ.c.m*600)}%;background:var(--red)"></i></div><p class="mu" style="text-align:center">${CZ.c.pts} pts si tu tiens jusqu’à 0</p><button class="btn g" style="margin-top:auto" data-act="chzko">J’ai lâché</button>`}
-function chzGo(m){const c=CHZ.find(x=>x.m===m);if(!c)return;closeSheet();chzStop();CZ.c=c;CZ.t0=Date.now()+5000;
+function chzGo(m){const c=CHZ.find(x=>x.m===m);if(!c)return;closeSheet();chzStop();CZ.c=c;CZ.fin=0;CZ.t0=Date.now()+5000;
   const o=document.createElement('div');o.id='chzo';o.className='sally';o.style.display='flex';document.body.appendChild(o);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>CZ.wl=w).catch(()=>{})}catch(e){}
   chzDraw();CZ.iv=setInterval(chzDraw,250)}
-function chzFail(){const now=Date.now(),held=Math.max(0,Math.round((now-CZ.t0)/1000));chzStop();
+// au bout du temps : c'est le joueur qui dit s'il a réussi, rien n'est compté avant
+function chzAsk(){CZ.fin=CZ.t0+CZ.c.m*6e4;
   const o=document.createElement('div');o.id='chzo';o.className='sally';o.style.display='flex';document.body.appendChild(o);
-  o.innerHTML=`<p class="sy-k" style="text-align:center;margin-top:24vh">Tu as lâché</p><h1 style="text-align:center">0 pt</h1><p class="mu" style="text-align:center">${now<CZ.t0?'Même pas commencé.':`Tenu ${Math.floor(held/60)?Math.floor(held/60)+' min ':''}${held%60} s sur ${CZ.c.m} min. C’est tout ou rien.`}</p><button class="btn" style="margin-top:auto" data-act="chzre">Recommencer</button><button class="btn g" style="margin-top:10px" data-act="chzx">Fermer</button>`}
+  o.innerHTML=`<p class="sy-k" style="text-align:center;margin-top:24vh">Temps écoulé</p><h1 style="text-align:center;margin-top:26px">Réussi ?</h1><p class="mu" style="text-align:center">Tu as tenu ${CZ.c.m} min sans lâcher ?</p><button class="btn" style="margin-top:auto" data-act="chzok">Oui, +${CZ.c.pts} pts</button><button class="btn g" style="margin-top:10px" data-act="chzko">Non, j’ai lâché</button>`}
+function chzFail(){const fin=CZ.fin,now=Date.now(),held=Math.max(0,Math.round((now-CZ.t0)/1000));chzStop();
+  const o=document.createElement('div');o.id='chzo';o.className='sally';o.style.display='flex';document.body.appendChild(o);
+  o.innerHTML=`<p class="sy-k" style="text-align:center;margin-top:24vh">Tu as lâché</p><h1 style="text-align:center">0 pt</h1><p class="mu" style="text-align:center">${fin?'C’est tout ou rien.':now<CZ.t0?'Même pas commencé.':`Tenu ${Math.floor(held/60)?Math.floor(held/60)+' min ':''}${held%60} s sur ${CZ.c.m} min. C’est tout ou rien.`}</p><button class="btn" style="margin-top:auto" data-act="chzre">Recommencer</button><button class="btn g" style="margin-top:10px" data-act="chzx">Fermer</button>`}
 function addEntry(ex,qty,at){
   const p=meP();if(!p?.teamId){toast('Rejoins une équipe d’abord');return}
   const mf=mainFight(),stB=mf&&mf.teams.includes(p.teamId)?stageFor(mf,p.teamId):null;
@@ -2358,6 +2362,7 @@ const act={
   tab:d=>go(d.k),
   dex:d=>{ui.dex=d.ex;drawDock();if(d.ex==='w')openSheet(shChaise)},
   chz:d=>chzGo(+d.m),
+  chzok:()=>{const at=CZ.fin;if(!at)return;CZ.fin=0;chzStop();addEntry('w',CZ.c.pts,at)},
   chzko:()=>chzFail(),
   chzx:()=>chzStop(),
   chzre:()=>{chzStop();chzGo(CZ.c.m)},
