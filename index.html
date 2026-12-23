@@ -787,7 +787,7 @@ const PRE=[
   {k:'race',ic:'🏁',n:'Premier à 2 000',d:'La première équipe à 2 000 points gagne.',set:{mode:'race',goal:2000,dur:7*D}},
   {k:'h24',ic:'⏱️',n:'24 h chrono',d:'Le plus de points en 24 heures.',set:{mode:'pts',dur:D}},
   {k:'tank',ic:'🐢',n:'Défi Tortank',d:'5 trophées à rafler en 3 jours.',set:{mode:'tank',dur:3*D}},
-  {k:'pomp',ic:'💪',n:'100 % pompes',d:'La première équipe à 1 000 pompes.',set:{mode:'race',only:'p',goal:1000,dur:7*D}},
+  {k:'pomp',ic:'💪',n:'100 % pompes',d:'Au temps, ou premier au score choisi.',set:{mode:'pts',only:'p',goal:1000,dur:D},duo:1},
   {k:'trac',ic:'🧗',n:'100 % tractions',d:'La première équipe à 200 tractions.',set:{mode:'race',only:'t',goal:200,dur:7*D}},
   {k:'h1',ic:'⚡',n:'Sprint d’1 h',d:'Une heure, le plus de points possible.',set:{mode:'pts',dur:H}},
   {k:'lead',ic:'👑',n:'Rester premier',d:'Le plus de temps en tête sur 3 jours.',set:{mode:'lead',dur:3*D}},
@@ -1426,10 +1426,11 @@ function shNewFight(){
   if(!my) return `<h1>Il te faut une équipe</h1><p class="mu">Crée ou rejoins une équipe pour lancer un combat.</p><div class="sticky"><button class="btn w" data-act="newteam">Créer une équipe</button></div>`;
   const others=S.teams.filter(t=>t.id!==my.id),sel=others.filter(t=>n.opp.includes(t.id)),cnt=sel.length+1+(n.link?1:0),go=sel.length||n.link;
   const pr=PRE.find(x=>x.k===n.pre),court=pr&&!n.more;
-  return `<h1>${pr?`${pr.ic} ${pr.n}`:'Nouveau combat'}</h1>${court?`<p class="mu">${n.mode==='tank'?MODES.tank.d:pr.d}</p>`:''}${court&&n.mode==='tank'?`<ul class="tro">${TRO.map(t=>`<li><i>🏆</i><span><b>${t.n}</b><small>${t.d}</small></span></li>`).join('')}</ul>`:''}<label class="f">Contre qui ?</label><div class="chips">${REAL?`<button class="chip" data-act="nflink" aria-pressed="${n.link}">Inviter par lien</button>`:''}${others.map(t=>`<button class="chip" data-act="nfopp" data-id="${t.id}" aria-pressed="${n.opp.includes(t.id)}">${badge(t)}${esc(t.name)}</button>`).join('')}${others.length>1?`<button class="chip" data-act="nfall">${sel.length===others.length?'Aucune':'Toutes'}</button>`:''}</div>
+  return `<h1>${pr?`${pr.ic} ${pr.n}`:'Nouveau combat'}</h1>${court&&!pr.duo?`<p class="mu">${n.mode==='tank'?MODES.tank.d:pr.d}</p>`:''}${court&&n.mode==='tank'?`<ul class="tro">${TRO.map(t=>`<li><i>🏆</i><span><b>${t.n}</b><small>${t.d}</small></span></li>`).join('')}</ul>`:''}<label class="f">Contre qui ?</label><div class="chips">${REAL?`<button class="chip" data-act="nflink" aria-pressed="${n.link}">Inviter par lien</button>`:''}${others.map(t=>`<button class="chip" data-act="nfopp" data-id="${t.id}" aria-pressed="${n.opp.includes(t.id)}">${badge(t)}${esc(t.name)}</button>`).join('')}${others.length>1?`<button class="chip" data-act="nfall">${sel.length===others.length?'Aucune':'Toutes'}</button>`:''}</div>
   ${REAL||others.length?'':'<p class="mu" style="margin-top:8px">Aucune autre équipe pour l’instant.</p>'}
-  ${court?'':`<label class="f">On joue à quoi ?</label><div class="opt">${(n.more?Object.keys(MODES):['race','pts','lead',...(['goal','exo','tank'].includes(n.mode)?[n.mode]:[])]).map(k=>`<button data-act="nfmode" data-k="${k}" aria-pressed="${n.mode===k}"><b>${k==='race'?`Premier à ${fmt(n.goal)} ${uL(n)}`:MODES[k].n}</b><span>${MODES[k].d}</span></button>`).join('')}</div>
-  ${n.mode==='race'||n.mode==='pts'?`<label class="f">On compte quoi ?</label><div class="chips">${[['','Tout'],['p','Pompes'],['t','Tractions']].map(([k,l])=>`<button class="chip" data-act="nfonly" data-k="${k}" aria-pressed="${(n.only||'')===k}">${l}</button>`).join('')}</div>`:''}
+  ${court&&pr.duo?`<label class="f">Comment on gagne ?</label><div class="opt">${[['pts','Au temps',`Le plus de ${uL(n)} à la fin gagne.`],['race','Premier à…',`La première équipe au nombre de ${uL(n)} choisi gagne.`]].map(([k,l,d])=>`<button data-act="nfduo" data-k="${k}" aria-pressed="${n.mode===k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>`:''}
+  ${court&&!pr.duo?'':`${court?'':`<label class="f">On joue à quoi ?</label><div class="opt">${(n.more?Object.keys(MODES):['race','pts','lead',...(['goal','exo','tank'].includes(n.mode)?[n.mode]:[])]).map(k=>`<button data-act="nfmode" data-k="${k}" aria-pressed="${n.mode===k}"><b>${k==='race'?`Premier à ${fmt(n.goal)} ${uL(n)}`:MODES[k].n}</b><span>${MODES[k].d}</span></button>`).join('')}</div>
+  ${n.mode==='race'||n.mode==='pts'?`<label class="f">On compte quoi ?</label><div class="chips">${[['','Tout'],['p','Pompes'],['t','Tractions']].map(([k,l])=>`<button class="chip" data-act="nfonly" data-k="${k}" aria-pressed="${(n.only||'')===k}">${l}</button>`).join('')}</div>`:''}`}
   ${n.mode==='goal'?`<label class="f">Objectif par équipe</label><div class="step3">${['p','t','w'].map(k=>`<div><input type="number" id="g${k}" inputmode="numeric" min="${EX[k].s}" step="${EX[k].s}" value="${n.goals[k]}" data-goal="${k}" aria-label="${EX[k].n}"><small class="mu">${EX[k].many}</small></div>`).join('')}</div>`:''}
   ${n.mode==='race'?`<label class="f">Score à atteindre</label><div class="chips">${(GOALX[n.only]||GOALS).map(g=>`<button class="chip" data-act="nfgoal" data-g="${g}" aria-pressed="${n.goal===g}">${fmt(g)}</button>`).join('')}</div>`:''}
   ${n.mode!=='race'||n.more?`<label class="f">${n.mode==='race'?'Limite de temps':'Pendant combien de temps ?'}</label><div class="chips">${(n.mode==='race'?[[0,'Sans limite'],...DURS]:DURS).map(([ms,l])=>`<button class="chip" data-act="nfdur" data-ms="${ms}" aria-pressed="${n.dur===ms}">${l}</button>`).join('')}</div>`:''}
@@ -2530,6 +2531,8 @@ const act={
   nfall:()=>{const others=S.teams.filter(t=>t.id!==myTeam()?.id).map(t=>t.id);ui.nf.opp=ui.nf.opp.length===others.length?[]:others;if(ui.nf.auto)ui.nf.name=autoName(ui.nf);drawSheet()},
   nfonly:d=>{const n=ui.nf;n.only=d.k||undefined;n.goal={p:1000,t:200}[d.k]||2000;drawSheet()},
   nfmode:d=>{ui.nf.mode=d.k;if(d.k!=='race'&&d.k!=='pts'&&ui.nf.only){ui.nf.only=undefined;ui.nf.goal=2000}if(d.k!=='race'&&!ui.nf.dur)ui.nf.dur=3*D;drawSheet()},
+  // 100 % pompes : au temps (24 h au départ) ou premier au score (une semaine au plus)
+  nfduo:d=>{const n=ui.nf;if(n.mode===d.k)return;n.mode=d.k;n.dur=d.k==='race'?7*D:D;drawSheet()},
   nfgoal:d=>{ui.nf.goal=+d.g;drawSheet()},
   nfnow:d=>{ui.nf.now=!!d.n;drawSheet()},
   nfdur:d=>{ui.nf.dur=+d.ms;drawSheet()},
