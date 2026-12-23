@@ -694,9 +694,12 @@ body{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;overflow:hid
 .top,.dock,.tabs{position:relative;flex:none;left:auto;right:auto;bottom:auto;-webkit-backdrop-filter:none;backdrop-filter:none}.top{position:sticky;top:0;background:#000}.dock,.tabs{background:#161618}
 #app,body.arena #app{flex:1 1 0;min-height:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding-bottom:28px}
 .tabs{padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - 12px))}.tabs button{min-height:50px;padding:7px 0 3px}
-.bdg.pho{background-size:cover!important;background-position:center!important;background-color:var(--s2);border:2px solid var(--c);background-origin:border-box}.mep .bdg{width:84px;height:84px}.mep .bdg.pho{width:132px;height:132px;border-width:3px}
+.bdg.pho{background-size:cover!important;background-position:center!important;background-color:var(--s2);border:0}.mep .bdg{width:84px;height:84px}.mep .bdg.pho{width:132px;height:132px;border-width:3px}
 .stage .tph .phd{min-height:158px}.stage .tph .pc .phd .bdg.pho{width:52px;height:52px}.stage .tph .pc.r1 .phd .bdg.pho{width:72px;height:72px;border-width:3px}
 .phv.eq img,.phv.eq .bdg{width:200px;height:200px;border-radius:24%}
+.pre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pre button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px;border-radius:16px;background:var(--s1)}.pre button:active{background:var(--s2)}.pre i{font-style:normal;font-size:26px;line-height:1.2}.pre b{font:700 17px/1.2 var(--hd)}.pre span{color:var(--mu);font-size:14px;line-height:1.3}
+#app h2:first-child{margin-top:8px}
+.tro{list-style:none;margin:0;padding:6px 16px}.pn .tro{padding:6px 0}.tro li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:.5px solid var(--ln)}.tro i{font-style:normal;font-size:22px}.tro li>span:not(.bdg){flex:1}.tro b{display:block;font:700 16px/1.25 var(--hd)}.tro small{color:var(--mu);font-size:13px}.tro em{font-style:normal;color:var(--mu);font-variant-numeric:tabular-nums}.tro .bdg{width:30px;height:30px}.tro .ok b{color:#ffd36b}
 #tbtn{display:flex;gap:8px;flex:none}.rnd.plus{background:var(--red);color:#fff}
 .inv2{background:var(--s2);border-radius:16px;padding:16px;text-align:center;margin:14px 0 18px}.inv2 .code{font-size:clamp(30px,9.5vw,42px);margin:4px 0 14px}.inv2 .row{flex-wrap:nowrap;gap:8px}.inv2 .btn{flex:1;padding:0 8px;font-size:16px}.inv2 .btn.g{background:#48484a}
 .lnk.bk2{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--mu);margin:-8px 0 2px;padding-right:20px}
@@ -763,8 +766,29 @@ const MODES={
   lead:{n:'Rester premier',d:'L’équipe restée première le plus longtemps gagne.'},
   goal:{n:'Objectif',d:'Première équipe à finir les trois objectifs.'},
   exo:{n:'Par exercice',d:'Pompes, tractions, chaise : le plus d’exercices gagnés.'}};
+MODES.tank={n:'Défi Tortank',d:'Cinq trophées à rafler. L’équipe qui en a le plus à la fin gagne.'};
+// combat sur un seul exercice (« only ») : on compte les répétitions, pas les points
+const vF=(f,e)=>!f.only?ptE(e):e.ex===f.only?e.qty:f.only==='p'&&DPO[e.ex]?e.qty*DPO[e.ex]:0;
+const uF=f=>f.only?EX[f.only].many:'pts',uL=f=>f.only?EX[f.only].many:'points';
+// les trophées du Défi Tortank : la première équipe qui y arrive le garde
+const TRO=[
+  {k:'pts',n:'1 000 points',d:'Première équipe à y arriver',m:1000,v:x=>x.pts},
+  {k:'pom',n:'1 000 pompes',d:'Première équipe à y arriver',m:1000,v:x=>pompes(x)},
+  {k:'sui',n:'150 pompes d’affilée',d:'Un seul joueur, en 10 minutes',m:150,v:x=>x.sui},
+  {k:'tra',n:'100 tractions',d:'Première équipe à y arriver',m:100,v:x=>x.t},
+  {k:'sal',n:'Bring Sally Up',d:'Premier joueur qui va au bout',m:1,v:x=>x.s}];
 const DURS=[[H,'1 h'],[D,'24 h'],[3*D,'3 jours'],[7*D,'1 semaine'],[14*D,'2 semaines']];
-const GOALS=[500,1000,2000,5000,10000];
+const GOALS=[500,1000,2000,5000,10000],GOALX={p:[200,500,1000,2000,5000],t:[50,100,200,500,1000]};
+// les combats tout prêts de la page Combats
+const PRE=[
+  {k:'race',ic:'🏁',n:'Premier à 2 000',d:'La première équipe à 2 000 points gagne.',set:{mode:'race',goal:2000,dur:7*D}},
+  {k:'h24',ic:'⏱️',n:'24 h chrono',d:'Le plus de points en 24 heures.',set:{mode:'pts',dur:D}},
+  {k:'tank',ic:'🐢',n:'Défi Tortank',d:'5 trophées à rafler en 3 jours.',set:{mode:'tank',dur:3*D}},
+  {k:'pomp',ic:'💪',n:'100 % pompes',d:'La première équipe à 1 000 pompes.',set:{mode:'race',only:'p',goal:1000,dur:7*D}},
+  {k:'trac',ic:'🧗',n:'100 % tractions',d:'La première équipe à 200 tractions.',set:{mode:'race',only:'t',goal:200,dur:7*D}},
+  {k:'h1',ic:'⚡',n:'Sprint d’1 h',d:'Une heure, le plus de points possible.',set:{mode:'pts',dur:H}},
+  {k:'lead',ic:'👑',n:'Rester premier',d:'Le plus de temps en tête sur 3 jours.',set:{mode:'lead',dur:3*D}},
+  {k:'libre',ic:'🎛️',n:'Sur mesure',d:'Tu règles tout toi-même.'}];
 const STAGES=[
   {n:'Crevette',at:0,l:'Des bras de spaghetti. Tout le monde commence quelque part.'},
   {n:'Shaker de whey',at:.12,l:'Premier shaker. Il le secoue plus fort que ses haltères.'},
@@ -872,7 +896,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(
 const fEnd=f=>f.dur?f.start+f.dur:Infinity;
 function cmp(f,winner){
   if(f.mode==='goal'||f.mode==='race') return (a,b)=>(b.id===winner)-(a.id===winner)||b.prog-a.prog||b.pts-a.pts;
-  if(f.mode==='exo') return (a,b)=>b.wins-a.wins||b.pts-a.pts;
+  if(f.mode==='exo'||f.mode==='tank') return (a,b)=>b.wins-a.wins||b.pts-a.pts;
   if(f.mode==='lead') return (a,b)=>b.ldt-a.ldt||b.pts-a.pts;
   return (a,b)=>b.pts-a.pts;
 }
@@ -883,16 +907,20 @@ function calc(f){
 }
 function calc0(f){
   const now=Date.now(),end=fEnd(f),lim=Math.min(end,now),st={};
-  fT(f).forEach(id=>st[id]={id,p:0,t:0,c:0,w:0,s:0,v:0,pts:0,prog:0,wins:0,ld:0,by:{}});
+  fT(f).forEach(id=>st[id]={id,p:0,t:0,c:0,w:0,s:0,v:0,pts:0,prog:0,wins:0,sui:0,ld:0,by:{}});const tro={},run={};let plein=false;
   let winner=null,doneAt=null,ld=null,since=0;const lc=[],all=Object.values(st);
   // qui est premier à cet instant, selon la règle du combat ; à égalité, celui qui y était garde la place
-  const val=x=>f.mode==='goal'?['p','t','w'].reduce((a,k)=>a+Math.min(1,x[k]/f.goals[k]),0)*1e7+x.pts:f.mode==='exo'?['p','t','w'].filter(k=>x[k]>0&&all.every(y=>y===x||y[k]<x[k])).length*1e7+x.pts:x.pts;
-  const es=S.entries.filter(e=>st[e.team]&&e.at>=t0F(f,e.team)&&e.at<=lim).sort((a,b)=>a.at-b.at);
+  const val=x=>f.mode==='goal'?['p','t','w'].reduce((a,k)=>a+Math.min(1,x[k]/f.goals[k]),0)*1e7+x.pts:f.mode==='exo'?['p','t','w'].filter(k=>x[k]>0&&all.every(y=>y===x||y[k]<x[k])).length*1e7+x.pts:f.mode==='tank'?x.wins*1e7+x.pts:x.pts;
+  const es=S.entries.filter(e=>st[e.team]&&e.at>=t0F(f,e.team)&&e.at<=lim&&(!f.only||vF(f,e)>0)).sort((a,b)=>a.at-b.at);
   for(const e of es){
-    const s=st[e.team];s[e.ex]+=e.qty;s.pts+=ptE(e);s.by[e.pid]=(s.by[e.pid]||0)+ptE(e);s.last=e.at;
+    const s=st[e.team];s[e.ex]+=e.qty;s.pts+=vF(f,e);s.by[e.pid]=(s.by[e.pid]||0)+vF(f,e);s.last=e.at;
+    if(f.mode==='tank'){
+      const q=e.ex==='p'?e.qty:(DPO[e.ex]||0)*e.qty;if(q){const k=e.team+e.pid,l=run[k]=(run[k]||[]).filter(x=>e.at-x.at<=6e5);l.push({at:e.at,q});s.sui=Math.max(s.sui,l.reduce((a,x)=>a+x.q,0))}
+      TRO.forEach(t=>{if(!tro[t.k]&&t.v(s)>=t.m){tro[t.k]={team:s.id,pid:e.pid,at:e.at};s.wins++}});plein=TRO.every(t=>tro[t.k])}
     let b=ld?st[ld]:s;for(const x of f.mode==='exo'?all:[s])if(val(x)>val(b))b=x;
     if(b.id!==ld){if(ld)st[ld].ld+=e.at-since;ld=b.id;since=e.at;lc.push({at:e.at,id:ld})}
     if(f.mode==='goal'&&['p','t','w'].every(k=>s[k]>=f.goals[k])){winner=s.id;doneAt=e.at;break}
+    if(plein){doneAt=e.at;break}
     if(f.mode==='race'&&s.pts>=f.goal){winner=s.id;doneAt=e.at;break}
   }
   const rows=Object.values(st);
@@ -901,10 +929,10 @@ function calc0(f){
   if(f.mode==='exo') ['p','t','w'].forEach(k=>{const m=Math.max(...rows.map(s=>s[k]));const top=rows.filter(s=>s[k]===m);if(m>0&&top.length===1)top[0].wins++});
   const stop=doneAt||lim;rows.forEach(x=>x.ldt=x.ld+(x.id===ld?Math.max(0,stop-since):0));
   const c=cmp(f,winner);rows.sort((a,b)=>c(a,b)||(b.id===ld)-(a.id===ld));
-  const done=!!winner||now>=end;
+  const done=!!winner||plein||now>=end;
   if(done&&!winner&&rows.length>1&&c(rows[0],rows[1])<0) winner=rows[0].id;
   if(done&&rows.length===1) winner=rows[0].id;
-  return {rows,done,winner,end:doneAt||end,cmp:c,lc,cur:ld,since};
+  return {rows,done,winner,end:doneAt||end,cmp:c,lc,cur:ld,since,tro};
 }
 // temps passé premier : un compteur qui tourne pour l'équipe en tête
 const ldNow=(res,x)=>x.ld+(x.id===res.cur?Math.max(0,Math.min(Date.now(),res.end)-res.since):0);
@@ -928,15 +956,17 @@ function status(f){
   return calc(f).done?'done':'live';
 }
 function score(f,r){
+  if(f.mode==='tank') return [r.wins+'/'+TRO.length,'trophée'+(r.wins>1?'s':'')];
   if(f.mode==='race') return [fmt(r.pts),'/ '+fmt(f.goal)];
   if(f.mode==='goal') return [Math.round(r.prog*100)+' %',fmt(r.pts)+' pts'];
   if(f.mode==='lead') return [clock(r.ldt),fmt(r.pts)+' pts'];
   if(f.mode==='exo') return [r.wins+(r.wins>1?' exos':' exo'),fmt(r.pts)+' pts'];
-  return [fmt(r.pts),'pts'];
+  return [fmt(r.pts),uF(f)];
 }
 function barW(f,res,r){
   if(f.mode==='goal'||f.mode==='race') return r.prog*100;
   if(f.mode==='lead')return r.ldt/Math.max(1,...res.rows.map(x=>x.ldt))*100;
+  if(f.mode==='tank')return r.wins/TRO.length*100;
   const m=Math.max(1,...res.rows.map(x=>x.pts));return r.pts/m*100;
 }
 function trackP(f,res,r){
@@ -1012,9 +1042,10 @@ document.addEventListener('visibilitychange',()=>{if(REAL&&document.visibilitySt
 function drawTop(){
   drawNb();
   const inbox=inboxFights().length,k=ui.tab,mf=k==='arena'&&mainFight();
-  $('#ttl').textContent=k==='fights'?'Combats':k==='teams'?'Équipe':k==='log'?'Moi':mf&&liveFights().length<2?mf.name:'Combat';$('#ttl').style.fontSize=$('#ttl').textContent.length>13?'21px':'';
-  $('#bak').hidden=k!=='fights';
-  $('#tbtn').innerHTML=k==='arena'&&myTeam()?`<button class="rnd plus" data-act="plus" aria-label="${mf?'Inviter, partager le code':'Nouveau combat'}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="rnd" data-act="tab" data-k="fights" aria-label="Tous les combats"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>${inbox?`<span class="dot">${inbox}</span>`:''}</button>`:'';
+  const lv=liveFights().length;
+  $('#ttl').textContent=k==='fights'?'Combats':k==='teams'?'Équipe':k==='log'?'Moi':mf&&liveFights().length<2?mf.name:lv?'En cours':'Combats';$('#ttl').style.fontSize=$('#ttl').textContent.length>13?'21px':'';
+  $('#bak').hidden=!(k==='arena'&&lv);$('#bak').dataset.k='fights';$('#bak').setAttribute('aria-label',`Tous les combats${inbox?`, ${inbox} à accepter`:''}`);$('#bak').innerHTML=`<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${inbox?`<span class="dot">${inbox}</span>`:''}`;
+  $('#tbtn').innerHTML=mf?`<button class="rnd plus" data-act="plus" aria-label="Inviter, partager le code"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`:'';
   const nv=liveFights().reduce((a,f)=>a+chNew(f),0);
   $('#tabs').innerHTML=[['arena','Combat','fights'],['conv','Conv','conv'],['teams','Équipe','teams'],['log','Moi','me']].map(([t,n,ic])=>
     t==='conv'?`<button data-act="conv" aria-label="Conversation${nv?`, ${nv} nouveau${nv>1?'x':''} message${nv>1?'s':''}`:''}">${icon[ic]}${n}${nv?`<span class="dot">${Math.min(99,nv)}</span>`:''}</button>`:`<button data-act="tab" data-k="${t}" ${k===t||(t==='arena'&&k==='fights')?'aria-current="page"':''}>${icon[ic]}${n}</button>`).join('');
@@ -1036,12 +1067,14 @@ function gapMsg(f,res,tid){
     const rest=['p','t','w'].map(k=>[k,Math.max(0,f.goals[k]-me[k])]).filter(x=>x[1]>0).map(([k,v])=>k==='w'?`${fmt(v)} pts de chaise`:qtyTxt(k,v));
     return `<p class="gap ${i===0?'up':''}">${i===0?'Vous êtes les plus avancés. ':''}Encore <b>${rest.join(', ')||'rien'}</b> pour finir.</p>`;
   }
+  if(f.mode==='tank'){const l=TRO.filter(t=>!res.tro[t.k]);return `<p class="gap ${i===0?'up':''}">${l.length?`Encore <b>${l.length} trophée${l.length>1?'s':''}</b> à prendre : ${l.map(t=>t.n).join(', ')}.`:'Tous les trophées sont pris.'}</p>`}
+  const U=uF(f),soit=d=>f.only?'':`, soit ${fmt(Math.ceil(d/50)*50)} pompes`;
   if(f.mode==='race'){
     const rest=Math.max(0,f.goal-me.pts),st=stageOf(me.prog),nx=STAGES[st+1];
-    const next=nx?`<br><span class="mu">Prochain stade, ${nx.n}, dans ${fmt(Math.max(1,Math.ceil(nx.at*f.goal-me.pts)))} pts.</span>`:'';
-    if(i===0) return `<p class="gap up">En tête${res.rows[1]?` avec <b>${fmt(me.pts-res.rows[1].pts)} pts</b> d’avance`:''}. Encore <b>${fmt(rest)} pts</b> avant la ligne.${next}</p>`;
+    const next=nx?`<br><span class="mu">Prochain stade, ${nx.n}, dans ${fmt(Math.max(1,Math.ceil(nx.at*f.goal-me.pts)))} ${U}.</span>`:'';
+    if(i===0) return `<p class="gap up">En tête${res.rows[1]?` avec <b>${fmt(me.pts-res.rows[1].pts)} ${U}</b> d’avance`:''}. Encore <b>${fmt(rest)} ${U}</b> avant la ligne.${next}</p>`;
     const ld=res.rows[i-1],d=ld.pts-me.pts+1;
-    return `<p class="gap"><b>${fmt(d)} pts</b> pour doubler ${esc(tname(ld.id))}, soit ${fmt(Math.ceil(d/50)*50)} pompes.${next}</p>`;
+    return `<p class="gap"><b>${fmt(d)} ${U}</b> pour doubler ${esc(tname(ld.id))}${soit(d)}.${next}</p>`;
   }
   if(f.mode==='exo'){
     const lost=['p','t','w'].filter(k=>res.rows.some(r=>r.id!==tid&&r[k]>=me[k]));
@@ -1049,9 +1082,9 @@ function gapMsg(f,res,tid){
   }
   if(f.mode==='lead'){if(!res.cur)return '<p class="gap">La première série prend la tête et lance le compteur.</p>';if(res.cur===tid)return '<p class="gap up"><b>Vous êtes premiers :</b> votre compteur tourne.</p>';const l=res.rows.find(x=>x.id===res.cur);return `<p class="gap">Le compteur tourne pour ${esc(tname(res.cur))}. <b>${fmt(l.pts-me.pts+1)} pts</b> pour prendre la tête.</p>`}
   if(res.rows.length<2) return '';
-  if(i===0){const d=me.pts-res.rows[1].pts;return `<p class="gap up">Vous menez de <b>${fmt(d)} pts</b> sur ${esc(tname(res.rows[1].id))}.</p>`}
-  const ld=res.rows[i-1],d=ld.pts-me.pts+1,need=Math.ceil(d/50)*50;
-  return `<p class="gap">Il vous manque <b>${fmt(d)} pts</b> pour passer devant ${esc(tname(ld.id))}. Soit ${fmt(need)} pompes.</p>`;
+  if(i===0){const d=me.pts-res.rows[1].pts;return `<p class="gap up">Vous menez de <b>${fmt(d)} ${U}</b> sur ${esc(tname(res.rows[1].id))}.</p>`}
+  const ld=res.rows[i-1],d=ld.pts-me.pts+1;
+  return `<p class="gap">Il vous manque <b>${fmt(d)} ${U}</b> pour passer devant ${esc(tname(ld.id))}${soit(d)}.</p>`;
 }
 function rankRows(f,res,tid){
   return `<ol class="rank">${res.rows.map((r,i)=>{const t=team(r.id),[a,b]=score(f,r);
@@ -1070,13 +1103,15 @@ function fightSel(f){const l=liveFights().sort((a,b)=>a.start-b.start);
   return l.length<2?'':`<div class="fsel" role="group" aria-label="Choisir le combat">${l.map(x=>`<button type="button" data-act="fsel" data-id="${x.id}" aria-pressed="${x.id===f.id}">${esc(x.name)}</button>`).join('')}</div>`}
 // ce qu'il faut faire pour gagner, en une phrase
 function goalTxt(f){const d=f.dur?durTxt(f.dur):'';
-  return f.mode==='race'?`Premier à ${fmt(f.goal)} points`:f.mode==='lead'?`Rester premier le plus longtemps${d?` sur ${d}`:''}`:f.mode==='goal'?`Finir l’objectif en premier${d?` sur ${d}`:''}`:f.mode==='exo'?`Gagner le plus d’exercices${d?` en ${d}`:''}`:`Le plus de points${d?` en ${d}`:''}`}
+  return f.mode==='tank'?`Le plus de trophées${d?` en ${d}`:''}`:f.mode==='race'?`Premier à ${fmt(f.goal)} ${uL(f)}`:f.mode==='lead'?`Rester premier le plus longtemps${d?` sur ${d}`:''}`:f.mode==='goal'?`Finir l’objectif en premier${d?` sur ${d}`:''}`:f.mode==='exo'?`Gagner le plus d’exercices${d?` en ${d}`:''}`:`Le plus de ${uL(f)}${d?` en ${d}`:''}`}
+function troList(f,res){const my=res.rows.find(x=>x.id===myTeam()?.id);
+  return `<ul class="tro">${TRO.map(t=>{const w=res.tro[t.k],v=my?Math.min(t.m,t.v(my)):0;return `<li class="${w?'ok':''}"><i>${w?'🏆':'🎯'}</i><span><b>${t.n}</b><small>${w?`${esc(tname(w.team))} · ${esc(player(w.pid)?.name||'?')}, ${ago(w.at)}`:t.d}</small></span>${w?badge(team(w.team)):`<em>${fmt(v)}/${fmt(t.m)}</em>`}</li>`}).join('')}</ul>`}
 function show(f){
   const res=calc(f),tid=myTeam()?.id,rows=res.rows,n=rows.length;
-  const sh=ldShare(res),big=r=>f.mode==='lead'?[Math.round(sh[rows.indexOf(r)]*100),'%']:f.mode==='goal'?[Math.round(r.prog*100),'%']:f.mode==='exo'?[r.wins,'/3']:[r.pts,''];
-  const unit=f.mode==='goal'?'de l’objectif':f.mode==='exo'?'manches':f.mode==='lead'?'du temps premier':'pts';
+  const sh=ldShare(res),big=r=>f.mode==='lead'?[Math.round(sh[rows.indexOf(r)]*100),'%']:f.mode==='goal'?[Math.round(r.prog*100),'%']:f.mode==='exo'?[r.wins,'/3']:f.mode==='tank'?[r.wins,'/'+TRO.length]:[r.pts,''];
+  const unit=f.mode==='goal'?'de l’objectif':f.mode==='exo'?'manches':f.mode==='lead'?'du temps premier':f.mode==='tank'?'trophées':uF(f);
   // le premier monte jusqu'en haut, puis ce sont les autres qui descendent : l'écart affiché est le vrai
-  const hv=x=>f.mode==='goal'?x.prog:f.mode==='exo'?x.wins+x.pts/1e6:f.mode==='lead'?x.ldt:x.pts,hm=Math.max({goal:.25,exo:1,lead:6e5}[f.mode]||500,...rows.map(hv)),htop=Math.max(0,...rows.map(hv)),hh=x=>{if(!htop)return 0;const v=Math.max(0,hv(x));/* écart avec le premier x5 ; le plancher ne dépend que du score de l'équipe, pour qu'elle ne monte jamais quand le premier marque */return Math.max(.25*v,5*v-4*htop)/hm};
+  const hv=x=>f.mode==='goal'?x.prog:f.mode==='exo'||f.mode==='tank'?x.wins+x.pts/1e6:f.mode==='lead'?x.ldt:x.pts,hm=Math.max({goal:.25,exo:1,tank:1,lead:6e5}[f.mode]||(f.only==='t'?100:500),...rows.map(hv)),htop=Math.max(0,...rows.map(hv)),hh=x=>{if(!htop)return 0;const v=Math.max(0,hv(x));/* écart avec le premier x5 ; le plancher ne dépend que du score de l'équipe, pour qu'elle ne monte jamais quand le premier marque */return Math.max(.25*v,5*v-4*htop)/hm};
   const col=(r,i)=>{const t=team(r.id),[v,u]=big(r);
     return `<div class="pc r${i+1} ${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" aria-label="${i+1}e : ${esc(tname(r.id))}, détail de l’équipe" style="--c:${esc(t?.color||'#666')}">
       <i class="sp" data-mv="flexGrow" data-k="s${f.id+r.id}" style="flex-grow:${(1-hh(r)).toFixed(4)}"></i>
@@ -1086,7 +1121,7 @@ function show(f){
   const pod=`<div class="podium n${Math.min(n,3)}${rows.some(x=>phOk(team(x.id)))?' tph':''}">${top.map(k=>col(rows[k],k)).join('')}</div>`,rest=(n>3?`<ol class="rest">${rows.slice(3).map((r,k)=>{const i=k+3,t=team(r.id),[v,u]=big(r);
     return `<li class="${r.id===tid?'me':''}" data-pt="${r.id}" data-rk="${i}" data-act="lane" data-f="${f.id}" data-id="${r.id}" role="button" tabindex="0" style="--c:${esc(t?.color||'#666')}"><span class="lp">${i+1}</span>${badge(t)}<span class="ln2">${esc(tname(r.id))}${r.id===tid?'<em class="you">Toi</em>':''}</span><b class="bn"><b class="sc" data-k="${f.id+r.id}" data-n="${v}">${fmt(v)}</b>${u?`<i>${u}</i>`:''}<small>${unit}</small></b></li>`}).join('')}</ol>`:'');
   return `<section class="show"><div class="stage"><div class="rh">${fightSel(f)}</div><div class="but"><b>${goalTxt(f)}</b>${durBar(f,res)}</div>
-    ${pod}</div>${rest}${ldBar(f,res,true)}
+    ${pod}</div>${rest}${f.mode==='tank'?troList(f,res):ldBar(f,res,true)}
     <div class="pf">${n<2?`<button class="btn" data-act="plus" data-id="${f.id}">Inviter</button>`:`<button class="btn o" data-act="taunt" data-id="${f.id}">Provoquer</button>`}<button class="btn g" data-act="fight" data-id="${f.id}">Plus d’infos</button></div>
     <div class="hist"><h2>Dernières séries</h2>${serList(f,ui.hn||15,true)}${tid&&fT(f).includes(tid)?quitCell(f):''}</div></section>`;
 }
@@ -1094,12 +1129,9 @@ function vArena(){
   const t=myTeam();
   if(!t) return `<div class="empty"><h1>Pas encore d’équipe</h1><p>Crée la tienne ou rejoins un pote avec son code.</p><div class="row" style="justify-content:center"><button class="btn" data-act="newteam">Créer une équipe</button><button class="btn g" data-act="tab" data-k="teams">J’ai un code</button></div></div>`;
   let h='',al='';
-  for(const f of inboxFights()) al+=`<div class="alert">${badge(team(f.by))}<div><b>On vous défie !</b>${esc(tname(f.by))} · ${esc(f.name)}</div><button class="btn" data-act="fight" data-id="${f.id}">Voir</button></div>`;
-  const live=liveFights();
-  const att=live.length?null:S.fights.filter(f=>status(f)==='pending'&&f.acc.includes(t.id)&&fT(f).includes(t.id)).sort((a,b)=>b.created-a.created)[0];
-  if(att) h+=`<section class="poster"><div class="ph empty"><h1>${esc(att.name)}</h1><p>Ça démarre dès qu’une équipe accepte. Ou lance le chrono, les autres entreront en cours.</p><div class="row" style="justify-content:center"><button class="btn" data-act="startnow" data-id="${att.id}">Démarrer maintenant</button><button class="btn g" data-act="plus" data-id="${att.id}">Inviter</button></div></div></section>`;
-  else if(!live.length) h+=`<section class="poster"><div class="ph empty"><h1>Pas de combat</h1><p>Défie une autre équipe pour commencer.</p><button class="btn" data-act="newfight">Lancer un combat</button></div></section>`;
-  else h+=show(mainFight());
+  if(!liveFights().length) h=`<div style="padding-top:12px">${vFights()}</div>`;
+  else{for(const f of inboxFights()) al+=`<div class="alert">${badge(team(f.by))}<div><b>On vous défie !</b>${esc(tname(f.by))} · ${esc(f.name)}</div><button class="btn" data-act="fight" data-id="${f.id}">Voir</button></div>`;
+    h=show(mainFight())}
   h=cvCur()?.done?h+cvCard():cvCard()+h; // un défi fini ne cache plus le podium
   if(al) h=`<div style="margin:12px 0">${al}</div>`+h;
   return h;
@@ -1144,7 +1176,7 @@ function chDraw(f,first){const box=$('#chi');if(!box)return;const old=new Map([.
   old.forEach(n=>n.remove())}
 // les dernières séries du combat, regroupées quand le même joueur enchaîne
 const serGrp=es=>{const g=[];es.sort((a,b)=>b.at-a.at).forEach(e=>{const l=g[g.length-1];if(l&&l.pid===e.pid&&l.ex===e.ex&&l.u===e.u&&l.team===e.team&&e.ex!=='w'&&l.first-e.at<18e5){l.qty+=e.qty;l.first=e.at}else g.push({...e,first:e.at})});return g};
-function serList(f,n,more){const end=calc(f).end,tm=fT(f),g=serGrp(S.entries.filter(e=>tm.includes(e.team)&&e.at>=t0F(f,e.team)&&e.at<=end));
+function serList(f,n,more){const end=calc(f).end,tm=fT(f),g=serGrp(S.entries.filter(e=>tm.includes(e.team)&&vF(f,e)>0&&e.at>=t0F(f,e.team)&&e.at<=end));
   return g.length?`<ul class="feed">${g.slice(0,n).map(x=>{const p=player(x.pid);return `<li ${pAct(p)}>${av(p)}<p><b>${esc(p?.name||'?')}</b> ${qtyTxt(x.ex,x.qty,x.d)} <span class="mu">+${fmt(ptE(x))} pts pour ${esc(tname(x.team))}</span></p><time>${ago(x.at)}</time></li>`}).join('')}</ul>${more&&g.length>n?'<button class="btn g" style="width:100%;margin-top:12px" data-act="hmore">Voir plus</button>':''}`:'<p class="mu">Aucune série pour l’instant.</p>'}
 const quitCell=f=>`<div class="list" style="margin-top:22px"><button class="cell red" data-act="askquit" data-id="${f.id}"><span>${f.by===myTeam()?.id?'Quitter ou supprimer le combat':'Quitter le combat'}</span></button></div>`;
 function shChat(id){const f=S.fights.find(x=>x.id===id);if(!f)return '<h1>Combat introuvable</h1>';
@@ -1203,13 +1235,13 @@ function fCard(f){
   }else if(st==='live'){
     const r=calc(f),pos=r.rows.findIndex(x=>x.id===my)+1;
     line=`${pos?`<b>${pos}<sup>${pos===1?'er':'e'}</sup> sur ${r.rows.length}</b>`:''}${isFinite(r.end)?` · Fin dans <b data-end="${r.end}">${left(r.end-Date.now())}</b>`:''}`;
-    btns=mainFight()?.id===f.id?'':`<button class="btn g" data-act="follow" data-id="${f.id}">Afficher sur l’accueil</button>`;
+    btns=`<button class="btn" data-act="follow" data-id="${f.id}">Voir le combat</button>`;
   }else if(st==='done'){
     const r=calc(f),w=r.winner;
     line=`${my&&fT(f).includes(my)?(w===my?'<span class="res w">Victoire</span>':w?'<span class="res l">Défaite</span>':'<span class="res">Égalité</span>'):''}${w?`${esc(tname(w))} l’emporte`:'Égalité parfaite'} · ${MODES[f.mode].n}`;
     if(my&&fT(f).includes(my))btns=`<button class="btn g" data-act="rematch" data-id="${f.id}">Revanche</button>`;
   }else line=st==='cancel'?'Défi annulé.':'Défi refusé.';
-  return `<article class="fc" data-act="fight" data-id="${f.id}" tabindex="0" role="button"><h3>${esc(f.name)}</h3><p class="gt">${goalTxt(f)}</p><div class="vsr">${vs}</div><p class="ln">${line}</p>${btns?`<div class="row">${btns}</div>`:''}</article>`;
+  return `<article class="fc" data-act="${st==='live'&&!invited(f,my)?'follow':'fight'}" data-id="${f.id}" tabindex="0" role="button"><h3>${esc(f.name)}</h3><p class="gt">${goalTxt(f)}</p><div class="vsr">${vs}</div><p class="ln">${line}</p>${btns?`<div class="row">${btns}</div>`:''}</article>`;
 }
 const durTxt=ms=>!ms?'sans limite':(DURS.find(d=>d[0]===ms)||[0,Math.round(ms/D)+' jours'])[1];
 // le bouton + d'un combat : le code et le partage d'abord, le reste ensuite
@@ -1225,8 +1257,10 @@ function vFights(){
   const my=myTeam()?.id,mine=S.fights.filter(f=>!my||fT(f).includes(my)).sort((a,b)=>(b.start||b.created)-(a.start||a.created));
   const sec=(t,a)=>a.length?`<h2>${t}</h2>${a.map(fCard).join('')}`:'';
   const live=mine.filter(f=>status(f)==='live'),wait=mine.filter(f=>status(f)==='pending'&&f.acc.includes(my)),inb=inboxFights();
-  return `<button class="btn gb" data-act="newfight">Nouveau combat</button>${REAL?`<div class="list">${cell('codesheet','J’ai reçu un code de défi')}</div>`:''}
-    ${sec('À accepter',inb)}${sec('En cours',live)}${sec('En attente',wait)}${sec('Terminés',mine.filter(f=>status(f)==='done'))}`;
+  return `${sec('À accepter',inb)}${sec('En cours',live)}${sec('En attente',wait)}
+    <h2>Lancer un combat</h2><div class="pre">${PRE.map(x=>`<button data-act="newfight" data-pre="${x.k}"><i aria-hidden="true">${x.ic}</i><b>${x.n}</b><span>${x.d}</span></button>`).join('')}</div>
+    <h2>Rejoindre ou provoquer</h2><div class="list">${REAL?cell('codesheet','J’ai un code de combat'):''}${!REAL||circle().length>1?cell('taunt','Provoquer une équipe'):''}${cell('share','Recruter un pote dans mon équipe')}</div>
+    ${sec('Terminés',mine.filter(f=>status(f)==='done'))}`;
 }
 function shCode(){return `<h1>Code du défi</h1><p class="mu" style="margin-bottom:14px">Il est dans le message que tu as reçu.</p><form class="join" data-form="defi"><input type="text" id="dfcode" placeholder="DEF-7KX2QP" autocomplete="off" autocapitalize="characters" aria-label="Code du défi"><button class="btn" type="submit">Voir</button></form>`}
 function shJoinTeam(){return `<h1>Rejoindre une équipe</h1><p class="mu" style="margin-bottom:14px">Demande le code à un joueur de cette équipe.</p><form class="join" data-form="join"><input type="text" id="joincode" placeholder="TTN-1907" autocomplete="off" autocapitalize="characters" aria-label="Code d’invitation"><button class="btn" type="submit">Rejoindre</button></form>`}
@@ -1311,7 +1345,7 @@ function render(){
     const up=+e.dataset.rk<o.rk;e.style.zIndex=up?6:1;e.style.transformOrigin='50% 100%';
     const a=e.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx})`},{transform:`translate(${dx/2}px,${dy/2+(up?-34:14)}px) scale(${((sx+1)/2*(up?1.12:.86)).toFixed(3)})`,opacity:up?1:.55,offset:.5},{transform:'none',opacity:1}],{duration:900,easing:'cubic-bezier(.4,0,.2,1)'});
     a.onfinish=()=>{e.style.zIndex=''}});
-  if(pump){const li=app.querySelector(`[data-pt="${pump.t}"]`);if(li){li.classList.add('pump');const pp=document.createElement('span');pp.className='pop2';pp.innerHTML=`<b>+${fmt(pump.pts)} pts</b>`;(li.querySelector('.pb')||li).appendChild(pp);setTimeout(()=>pp.remove(),1300)}
+  if(pump&&pump.pts){const li=app.querySelector(`[data-pt="${pump.t}"]`);if(li){li.classList.add('pump');const pp=document.createElement('span');pp.className='pop2';pp.innerHTML=`<b>+${fmt(pump.pts)} ${pump.u||'pts'}</b>`;(li.querySelector('.pb')||li).appendChild(pp);setTimeout(()=>pp.remove(),1300)}
     }
   drawDock();
   app.querySelectorAll('.sc[data-n]').forEach(e=>{const k=e.dataset.k,to=+e.dataset.n,fr=on[k];if(!e.dataset.n||fr==null||fr===to)return;
@@ -1388,20 +1422,22 @@ function shNewFight(){
   const n=ui.nf,my=myTeam();
   if(!my) return `<h1>Il te faut une équipe</h1><p class="mu">Crée ou rejoins une équipe pour lancer un combat.</p><div class="sticky"><button class="btn w" data-act="newteam">Créer une équipe</button></div>`;
   const others=S.teams.filter(t=>t.id!==my.id),sel=others.filter(t=>n.opp.includes(t.id)),cnt=sel.length+1+(n.link?1:0),go=sel.length||n.link;
-  return `<h1>Nouveau combat</h1><label class="f">Contre qui ?</label><div class="chips">${REAL?`<button class="chip" data-act="nflink" aria-pressed="${n.link}">Inviter par lien</button>`:''}${others.map(t=>`<button class="chip" data-act="nfopp" data-id="${t.id}" aria-pressed="${n.opp.includes(t.id)}">${badge(t)}${esc(t.name)}</button>`).join('')}${others.length>1?`<button class="chip" data-act="nfall">${sel.length===others.length?'Aucune':'Toutes'}</button>`:''}</div>
+  const pr=PRE.find(x=>x.k===n.pre),court=pr&&!n.more;
+  return `<h1>${pr?`${pr.ic} ${pr.n}`:'Nouveau combat'}</h1>${court?`<p class="mu">${n.mode==='tank'?MODES.tank.d:pr.d}</p>`:''}${court&&n.mode==='tank'?`<ul class="tro">${TRO.map(t=>`<li><i>🏆</i><span><b>${t.n}</b><small>${t.d}</small></span></li>`).join('')}</ul>`:''}<label class="f">Contre qui ?</label><div class="chips">${REAL?`<button class="chip" data-act="nflink" aria-pressed="${n.link}">Inviter par lien</button>`:''}${others.map(t=>`<button class="chip" data-act="nfopp" data-id="${t.id}" aria-pressed="${n.opp.includes(t.id)}">${badge(t)}${esc(t.name)}</button>`).join('')}${others.length>1?`<button class="chip" data-act="nfall">${sel.length===others.length?'Aucune':'Toutes'}</button>`:''}</div>
   ${REAL||others.length?'':'<p class="mu" style="margin-top:8px">Aucune autre équipe pour l’instant.</p>'}
-  <label class="f">On joue à quoi ?</label><div class="opt">${(n.more?Object.keys(MODES):['race','pts','lead',...(['goal','exo'].includes(n.mode)?[n.mode]:[])]).map(k=>`<button data-act="nfmode" data-k="${k}" aria-pressed="${n.mode===k}"><b>${k==='race'?`Premier à ${fmt(n.goal)} points`:MODES[k].n}</b><span>${MODES[k].d}</span></button>`).join('')}</div>
+  ${court?'':`<label class="f">On joue à quoi ?</label><div class="opt">${(n.more?Object.keys(MODES):['race','pts','lead',...(['goal','exo','tank'].includes(n.mode)?[n.mode]:[])]).map(k=>`<button data-act="nfmode" data-k="${k}" aria-pressed="${n.mode===k}"><b>${k==='race'?`Premier à ${fmt(n.goal)} ${uL(n)}`:MODES[k].n}</b><span>${MODES[k].d}</span></button>`).join('')}</div>
+  ${n.mode==='race'||n.mode==='pts'?`<label class="f">On compte quoi ?</label><div class="chips">${[['','Tout'],['p','Pompes'],['t','Tractions']].map(([k,l])=>`<button class="chip" data-act="nfonly" data-k="${k}" aria-pressed="${(n.only||'')===k}">${l}</button>`).join('')}</div>`:''}
   ${n.mode==='goal'?`<label class="f">Objectif par équipe</label><div class="step3">${['p','t','w'].map(k=>`<div><input type="number" id="g${k}" inputmode="numeric" min="${EX[k].s}" step="${EX[k].s}" value="${n.goals[k]}" data-goal="${k}" aria-label="${EX[k].n}"><small class="mu">${EX[k].many}</small></div>`).join('')}</div>`:''}
-  ${n.mode==='race'?`<label class="f">Score à atteindre</label><div class="chips">${GOALS.map(g=>`<button class="chip" data-act="nfgoal" data-g="${g}" aria-pressed="${n.goal===g}">${fmt(g)}</button>`).join('')}</div>`:''}
+  ${n.mode==='race'?`<label class="f">Score à atteindre</label><div class="chips">${(GOALX[n.only]||GOALS).map(g=>`<button class="chip" data-act="nfgoal" data-g="${g}" aria-pressed="${n.goal===g}">${fmt(g)}</button>`).join('')}</div>`:''}
   ${n.mode!=='race'||n.more?`<label class="f">${n.mode==='race'?'Limite de temps':'Pendant combien de temps ?'}</label><div class="chips">${(n.mode==='race'?[[0,'Sans limite'],...DURS]:DURS).map(([ms,l])=>`<button class="chip" data-act="nfdur" data-ms="${ms}" aria-pressed="${n.dur===ms}">${l}</button>`).join('')}</div>`:''}
-  ${!n.more?`<div class="list" style="margin-top:22px">${cell('nfmore','Options',n.mode==='race'?durTxt(n.dur):'')}</div>`:`<label class="f" for="nfname">Nom du combat</label><div class="join"><input type="text" id="nfname" maxlength="40" value="${esc(n.name)}" autocomplete="off"><button class="btn g" data-act="nfdice" aria-label="Autre nom au hasard">Au hasard</button></div>`}
+  `}${!n.more?`<div class="list" style="margin-top:22px">${cell('nfmore',court?'Régler les détails':'Options',court||n.mode==='race'?durTxt(n.dur):'')}</div>`:`<label class="f" for="nfname">Nom du combat</label><div class="join"><input type="text" id="nfname" maxlength="40" value="${esc(n.name)}" autocomplete="off"><button class="btn g" data-act="nfdice" aria-label="Autre nom au hasard">Au hasard</button></div>`}
   <label class="f">Départ</label><div class="chips"><button class="chip" data-act="nfnow" aria-pressed="${!n.now}">Dès qu’une équipe accepte</button><button class="chip" data-act="nfnow" data-n="1" aria-pressed="${!!n.now}">Tout de suite</button></div><p class="mu" style="margin:8px 4px 0;font-size:14px">Dans les deux cas, on peut entrer en cours de combat.</p>
   <div class="sticky"><button class="btn w" data-act="nfsend" ${go?'':'disabled'}>${go?n.link?'Créer le lien':'Envoyer le défi':'Choisis un adversaire'}</button></div>`;
 }
 function shFight(id){
   const f=S.fights.find(x=>x.id===id);if(!f)return '<h1>Combat introuvable</h1>';
   const st=status(f),my=myTeam()?.id;
-  let h=`<h1>${esc(f.name)}</h1><p class="mu">${f.mode==='race'?`La première équipe à ${fmt(f.goal)} points gagne.`:MODES[f.mode].d}${f.mode==='goal'?` Objectif : ${['p','t','w'].map(k=>k==='w'?`${fmt(f.goals[k])} pts de chaise`:qtyTxt(k,f.goals[k])).join(', ')}.`:''}</p>`;
+  let h=`<h1>${esc(f.name)}</h1><p class="mu">${f.mode==='race'?`La première équipe à ${fmt(f.goal)} ${uL(f)} gagne.`:f.only?`Le plus de ${uL(f)} quand le temps est écoulé gagne.`:MODES[f.mode].d}${f.mode==='goal'?` Objectif : ${['p','t','w'].map(k=>k==='w'?`${fmt(f.goals[k])} pts de chaise`:qtyTxt(k,f.goals[k])).join(', ')}.`:''}</p>`;
   const entrer=my&&f.teams.includes(my)&&(invited(f,my)||f.out?.includes(my)&&['pending','live'].includes(st))?`<div class="sticky row"><button class="btn" style="flex:1" data-act="accept" data-id="${f.id}">${st==='live'?'Entrer dans le combat':'Accepter le combat'}</button>${invited(f,my)?`<button class="btn g" data-act="decline" data-id="${f.id}">Refuser</button>`:''}</div>`:'';
   if(st==='pending'){
     h+=`<ul class="rules">${fT(f).map(tid=>`<li>${badge(team(tid))}<span style="flex:1"><b style="font:700 20px var(--cd);color:var(--ink);width:auto">${esc(tname(tid))}</b><br><span class="mu">${f.acc.includes(tid)?'Prête à se battre':'N’a pas encore répondu'}</span></span></li>`).join('')}</ul>`;
@@ -1415,16 +1451,16 @@ function shFight(id){
   h+=st==='live'?durBar(f,r):`<p class="cd" style="margin-top:10px">Terminé · ${r.winner?esc(tname(r.winner))+' l’emporte':'Égalité'}</p>`;
   h+=`<div class="poster" style="margin-top:12px">${rankRows(f,r,my)}</div>`;
   if(st==='live'&&fT(f).includes(my))h+=gapMsg(f,r,my);
-  if(r.cur)h+=ldList(f,r);
+  if(f.mode==='tank')h+=troList(f,r);else if(r.cur)h+=ldList(f,r);
   if(st==='live'&&fT(f).includes(my))h+=`<div class="list" style="margin-top:16px">${cell('chat','Discussion',chNew(f)||'',`data-id="${f.id}"`)}${cell('plus','Inviter, partager le code','',`data-id="${f.id}"`)}${cvCur()?'':cell('cvnew','Lancer un défi tous ensemble')}</div>`;
   h+='<details class="fold"><summary>Statistiques</summary>';
   h+=`<h2 style="margin-top:24px">Exercice par exercice</h2><div class="scroll"><table class="tbl"><thead><tr><th>Équipe</th><th>Pompes</th><th>Tractions</th><th>Chaise</th><th>Défis</th><th>Points</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td>${esc(tname(x.id))}</td>${[x=>f.mode==='goal'||f.mode==='exo'?x.p:pompes(x),x=>x.t,x=>x.w,x=>x.s+x.v].map(g=>`<td class="${g(x)>0&&g(x)===Math.max(...r.rows.map(g))?'w':''}">${fmt(g(x))}</td>`).join('')}<td>${fmt(x.pts)}</td></tr>`).join('')}</tbody></table></div>`;
   h+=`<h2 style="margin-top:24px">Qui porte l’équipe</h2>${r.rows.map(x=>{const t=team(x.id),ps=Object.entries(x.by).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...ps.map(p=>p[1]));
     return `<div class="carry" style="--c:${esc(t?.color||'#666')}"><p><b>${esc(tname(x.id))}</b></p>${ps.length?ps.map(([pid,v])=>`<div><span>${esc(player(pid)?.name||'?')}</span><i style="width:${v/m*100}%"></i><span>${fmt(v)}</span></div>`).join(''):'<p class="mu">Rien envoyé.</p>'}</div>`}).join('')}`;
-  const mv=mvp(r);if(mv)h+=`<p class="recap" style="margin-top:18px">Héros du combat : <b>${esc(player(mv.pid)?.name)}</b>, ${fmt(mv.v)} pts.</p>`;
+  const mv=mvp(r);if(mv)h+=`<p class="recap" style="margin-top:18px">Héros du combat : <b>${esc(player(mv.pid)?.name)}</b>, ${fmt(mv.v)} ${uF(f)}.</p>`;
   h+='</details>';
   h+=`<details class="fold"><summary>Dernières séries</summary>${serList(f,12)}</details>`;
-  h+=`<div class="sticky row">${st==='live'&&mainFight()?.id!==f.id&&fT(f).includes(my)?`<button class="btn" style="flex:1" data-act="follow" data-id="${f.id}">Afficher sur l’accueil</button>`:''}${st==='live'?`<button class="btn${mainFight()?.id!==f.id?' g':''}" style="flex:1" data-act="taunt" data-id="${f.id}">Provoquer</button>`:''}${st==='done'&&fT(f).includes(my)?`<button class="btn" style="flex:1" data-act="rematch" data-id="${f.id}">Revanche</button>`:''}</div>${st==='live'&&fT(f).includes(my)?quitCell(f):''}${entrer}`;
+  h+=`<div class="sticky row">${st==='live'&&mainFight()?.id!==f.id&&fT(f).includes(my)?`<button class="btn" style="flex:1" data-act="follow" data-id="${f.id}">Ouvrir ce combat</button>`:''}${st==='live'?`<button class="btn${mainFight()?.id!==f.id?' g':''}" style="flex:1" data-act="taunt" data-id="${f.id}">Provoquer</button>`:''}${st==='done'&&fT(f).includes(my)?`<button class="btn" style="flex:1" data-act="rematch" data-id="${f.id}">Revanche</button>`:''}</div>${st==='live'&&fT(f).includes(my)?quitCell(f):''}${entrer}`;
   return h;
 }
 // défi par lien : l'autre équipe entre sans qu'on ait à lister qui que ce soit
@@ -1470,7 +1506,7 @@ function shLane(fid,tid){
   const last={};S.entries.forEach(e=>{if(e.team===tid&&e.at>=t0F(f,tid)&&ids.includes(e.pid)&&(!last[e.pid]||e.at>last[e.pid]))last[e.pid]=e.at});
   const rowsP=ids.map(id=>({p:player(id),v:r.by[id]||0,id})).filter(x=>x.p).sort((a,b)=>b.v-a.v);
   return `<div class="lt" style="--c:${esc(t.color)}">${badge(t)}<div><h1>${esc(t.name)}</h1><p class="mu">${i+1}${i?'e':'er'} sur ${res.rows.length} · ${STAGES[st].n} · ${kgTxt(kg(p))}</p></div></div>
-  <div class="kpi"><div><b>${fmt(r.pts)}</b><span>points</span></div><div><b>${fmt(pompes(r))}</b><span>pompes</span></div><div><b>${fmt(r.t)}</b><span>tractions</span></div><div><b>${fmt(r.w)}</b><span>pts chaise</span></div>${r.s+r.v?`<div style="grid-column:1/-1"><b>${fmt(r.s+r.v)}</b><span>défi${r.s+r.v>1?'s':''} en musique réussi${r.s+r.v>1?'s':''}</span></div>`:''}</div>
+  <div class="kpi"><div><b>${fmt(r.pts)}</b><span>${uL(f)}</span></div><div><b>${fmt(pompes(r))}</b><span>pompes</span></div><div><b>${fmt(r.t)}</b><span>tractions</span></div><div><b>${fmt(r.w)}</b><span>pts chaise</span></div>${r.s+r.v?`<div style="grid-column:1/-1"><b>${fmt(r.s+r.v)}</b><span>défi${r.s+r.v>1?'s':''} en musique réussi${r.s+r.v>1?'s':''}</span></div>`:''}</div>
   <h2>Dans l’équipe</h2><ol class="memb">${rowsP.map(x=>`<li ${pAct(x.p)} style="--c:${esc(t.color)}">${av(x.p)}<span class="nm">${esc(x.p.name)}${x.id===S.me?'<em class="you">Toi</em>':''}${!inTeam(x.id,tid)?'<em class="you" style="background:var(--s2);color:var(--mu)">Parti</em>':''}<small>${last[x.id]?'Dernière série '+ago(last[x.id]):'Rien envoyé dans ce combat'}</small></span><b>${fmt(x.v)}<small>${r.pts?Math.round(x.v/r.pts*100):0} %</small></b><i class="mb" style="width:${r.pts?(x.v/r.pts*100).toFixed(1):0}%"></i></li>`).join('')||'<li class="mu">Personne pour l’instant.</li>'}</ol>
   <div class="sticky row">${tid===my?`<button class="btn" style="flex:1" data-act="tab" data-k="teams">Inviter un pote</button>`:`<button class="btn" style="flex:1" data-act="lanetaunt" data-f="${f.id}" data-id="${tid}">Provoquer ${esc(t.name)}</button>`}</div>`;
 }
@@ -1510,7 +1546,7 @@ function shPlayer(id){
   const p=player(id);if(!p)return '';const s=pStats(id),f=mainFight(),r=f&&calc(f).rows.find(x=>inTeam(id,x.id)||x.by[id]),mine=r?.by[id]||0,g=serGrp(s.es.slice()).slice(0,12),dl=Object.keys(s.days).map(Number).sort((a,b)=>b-a).slice(0,7);
   const row=(l,v)=>`<div class="cell"><span>${l}</span><em>${v}</em></div>`;
   return `${pCard(p,s)}
-  <div class="list">${r?row(`Dans « ${esc(f.name)} »`,`${fmt(mine)} pts${r.pts?` · ${Math.round(mine/r.pts*100)} % de l’équipe`:''}`):''}${row('Record en un jour',fmt(s.best)+' pts')}${row('Combats disputés',s.nb)}${row('Fois héros du combat',s.hero)}</div>
+  <div class="list">${r?row(`Dans « ${esc(f.name)} »`,`${fmt(mine)} ${uF(f)}${r.pts?` · ${Math.round(mine/r.pts*100)} % de l’équipe`:''}`):''}${row('Record en un jour',fmt(s.best)+' pts')}${row('Combats disputés',s.nb)}${row('Fois héros du combat',s.hero)}</div>
   ${dl.length?`<p class="lh">Derniers jours actifs</p><div class="list">${dl.map(d=>row(dayLabel(d),fmt(s.days[d])+' pts')).join('')}</div>`:''}
   <p class="lh">Dernières séries</p>${g.length?`<div class="list">${g.map(x=>row(qtyTxt(x.ex,x.qty,x.d)+` <span class="mu">+${fmt(ptE(x))} pts</span>`,ago(x.at))).join('')}</div>`:'<p class="mu" style="margin:0 16px 20px">Aucune série pour l’instant.</p>'}
   ${id===S.me?`<div class="list">${REAL?cell('photo','Changer ma photo'):''}${cell('who',REAL?'Mon compte':'Changer de joueur')}</div>`:''}${REAL?'':`<details class="fold"><summary>Gérer ce joueur</summary>${shPlayerAdm(id)}</details>`}`;
@@ -1689,7 +1725,7 @@ function punchFor(e,f,ctx,viewTid){
     if(!mate&&ctx.lead0===my.id&&ctx.lead1===e.team)k='flip';
     else if(mate&&ctx.lead0&&ctx.lead0!==my.id&&ctx.lead1===my.id){k='retake';v.t=tname(ctx.lead0)}
     else if(!mate&&ctx.st1>ctx.st0){k='stage';v.s=STAGES[ctx.st1].n}
-    else if(!mate&&a&&b&&b.pts>=a.pts&&b.pts-a.pts<120){k='close';v.g=fmt(b.pts-a.pts)}
+    else if(!mate&&a&&b&&!f.only&&f.mode!=='tank'&&b.pts>=a.pts&&b.pts-a.pts<120){k='close';v.g=fmt(b.pts-a.pts)}
   }
   if((k==='rival'||k==='mate')&&Math.random()<.5){if(hr>=22||hr<5)k='night';else if(hr>=5&&hr<9)k='morning'}
   if(k==='rival'&&Math.random()<.3)k='trash';
@@ -1713,7 +1749,7 @@ function botAdd(force){
   const ctx={lead0:leaderOf(f),st0:stageFor(f,pl.teamId)};
   S.entries.push(e);save();
   ctx.lead1=leaderOf(f);ctx.st1=stageFor(f,pl.teamId);
-  if(ui.tab==='arena'&&!$('#sheet').classList.contains('on')){ui.pump={t:pl.teamId,st:ctx.st1,ex,pts:ptE(e),gain:kgGain(f,pl.teamId,ptE(e),true)};render()}
+  if(ui.tab==='arena'&&!$('#sheet').classList.contains('on')){ui.pump={t:pl.teamId,st:ctx.st1,ex,pts:vF(f,e),u:uF(f),gain:kgGain(f,pl.teamId,vF(f,e),true)};render()}
   notify(punchFor(e,f,ctx));checkEnds();
 }
 let botT=null;
@@ -2109,7 +2145,7 @@ function toDocs(){
 const REP={de:Date.parse('2026-12-21T23:00:00Z'),a:Date.parse('2026-12-23T03:15:00Z'),fin:Date.parse('2026-12-29T03:00:00Z')};let repT=0;
 function reprise(){
   let ok=false;
-  S.fights.forEach(f=>{if(f.mode!=='race'||f.goal!==2000||!f.start||f.cancel||f.rep||(f.dur&&fEnd(f)<=REP.a))return;
+  S.fights.forEach(f=>{if(f.mode!=='race'||f.goal!==2000||f.only||!f.start||f.cancel||f.rep||(f.dur&&fEnd(f)<=REP.a))return;
     const r=calc0(f);if(!r.rows.some(x=>x.pts>=f.goal)||r.end<REP.de||r.end>REP.a)return;
     f.mode='pts';f.rep=1;f.announced=false;if(!f.dur)f.dur=REP.fin-f.start;ok=true});
   if(!ok)return;ver++;CACHE.clear();
@@ -2203,7 +2239,7 @@ function remote(ev){
   const had=!!myTeam(),f0=mainFight(),pumpE=ev.t==='up'&&ev.kind==='entries'&&!old&&ev.data.pid!==S.me?ev.data:null;
   fromDocs();
   if(ev.kind==='music')musicSync();
-  if(pumpE&&ui.tab==='arena'&&!ui.sheet){const f=mainFight()||f0;if(f&&fT(f).includes(pumpE.team))ui.pump={t:pumpE.team,st:stageFor(f,pumpE.team),ex:pumpE.ex,pts:ptE(pumpE),gain:kgGain(f,pumpE.team,ptE(pumpE),true)}}
+  if(pumpE&&ui.tab==='arena'&&!ui.sheet){const f=mainFight()||f0;if(f&&fT(f).includes(pumpE.team))ui.pump={t:pumpE.team,st:stageFor(f,pumpE.team),ex:pumpE.ex,pts:vF(f,pumpE),u:uF(f),gain:kgGain(f,pumpE.team,vF(f,pumpE),true)}}
   if(['sess','rsvp','res'].includes(ev.kind)){cvGone();cvNews();syRank();syRoom();cvAuto()}
   clearTimeout(remote.t);remote.t=setTimeout(()=>{if(SY&&SY.run){if(SY.sid)cvLive();return}if(!myTeam()){if(had)closeSheet();render();return}if(ui.sheet){if(ui.sheet.upd||!(pn.contains(document.activeElement)&&document.activeElement.matches('input')))drawSheet()}else render();checkEnds()},120);
 }
@@ -2383,7 +2419,7 @@ function addEntry(ex,qty,at){
   const stA=stB==null?null:stageFor(mf,p.teamId),now=Date.now();
   if(REAL&&now-at<36e5)pushEntry(e,mf&&fT(mf).includes(p.teamId)?mf:null,{lead0,lead1:mf?leaderOf(mf):null,st0:stB,st1:stA});
   ui.combo=ui.combo&&now-ui.combo.t<60e3?{n:ui.combo.n+1,t:now}:{n:1,t:now};
-  ui.pump={t:p.teamId,st:stA??0,ex,pts:qty*PTS[ex],gain:kgGain(mf,p.teamId,qty*PTS[ex],true)};
+  ui.pump={t:p.teamId,st:stA??0,ex,pts:mf?vF(mf,e):ptE(e),u:mf?uF(mf):'pts',gain:kgGain(mf,p.teamId,mf?vF(mf,e):ptE(e),true)};
   render();
   const nb=REAL?people(mf&&fT(mf).includes(p.teamId)?fT(mf):[p.teamId]).filter(x=>x.id!==p.id).length:mf?S.players.filter(x=>x.id!==p.id&&x.teamId&&mf.teams.includes(x.teamId)).length:0;
   toast(`${ui.combo.n>1?`Combo x${ui.combo.n} · `:''}${qtyTxt(ex,qty,e.d)} · +${fmt(qty*PTS[ex])} pts.${nb?` ${nb} potes reçoivent ta punchline.`:` ${HYPE[Math.floor(Math.random()*HYPE.length)]}`}`,()=>{S.entries=S.entries.filter(x=>x.id!==e.id);save();render();toast('Entrée retirée')});
@@ -2410,7 +2446,7 @@ function showResult(f){
   const r=calc(f),my=myTeam()?.id,w=r.winner,mv=mvp(r);
   const title=!w?'Égalité':w===my?'Victoire':fT(f).includes(my)?'Défaite':'Fin du combat';
   flash(`<div><p class="k">${esc(f.name)} · terminé</p><h1>${title}</h1><ol>${r.rows.map((x,i)=>`<li><b>${i+1}</b>${badge(team(x.id))}<span>${esc(tname(x.id))}</span><span>${score(f,x)[0]}</span></li>`).join('')}</ol>
-    ${mv?`<p class="s">Héros du combat : ${esc(player(mv.pid)?.name)}, ${fmt(mv.v)} pts</p>`:''}<div class="row"><button class="btn" data-act="rematch" data-id="${f.id}">Revanche</button><button class="btn" data-act="unflash">Fermer</button></div></div>`,
+    ${mv?`<p class="s">Héros du combat : ${esc(player(mv.pid)?.name)}, ${fmt(mv.v)} ${uF(f)}</p>`:''}<div class="row"><button class="btn" data-act="rematch" data-id="${f.id}">Revanche</button><button class="btn" data-act="unflash">Fermer</button></div></div>`,
     !w?'dark':w===my?'win':'');
 }
 function newFightState(opp){
@@ -2486,10 +2522,11 @@ const act={
     closeSheet();addEntry(a.ex,a.qty,at);
   },
   adel:()=>{const i=S.entries.findIndex(x=>x.id===ui.add.edit);if(i<0)return;const [e]=S.entries.splice(i,1);save();closeSheet();render();toast('Entrée supprimée',()=>{S.entries.push(e);save();render()})},
-  newfight:d=>{newFightState(d.opp);openSheet(shNewFight)},
+  newfight:d=>{newFightState(d.opp);const pr=PRE.find(x=>x.k===d.pre);if(pr?.set)Object.assign(ui.nf,pr.set,{pre:pr.k});else if(pr)ui.nf.more=true;openSheet(shNewFight)},
   nfopp:d=>{const o=ui.nf.opp,i=o.indexOf(d.id);i<0?o.push(d.id):o.splice(i,1);if(ui.nf.auto)ui.nf.name=autoName(ui.nf);drawSheet()},
   nfall:()=>{const others=S.teams.filter(t=>t.id!==myTeam()?.id).map(t=>t.id);ui.nf.opp=ui.nf.opp.length===others.length?[]:others;if(ui.nf.auto)ui.nf.name=autoName(ui.nf);drawSheet()},
-  nfmode:d=>{ui.nf.mode=d.k;if(d.k!=='race'&&!ui.nf.dur)ui.nf.dur=3*D;drawSheet()},
+  nfonly:d=>{const n=ui.nf;n.only=d.k||undefined;n.goal={p:1000,t:200}[d.k]||2000;drawSheet()},
+  nfmode:d=>{ui.nf.mode=d.k;if(d.k!=='race'&&d.k!=='pts'&&ui.nf.only){ui.nf.only=undefined;ui.nf.goal=2000}if(d.k!=='race'&&!ui.nf.dur)ui.nf.dur=3*D;drawSheet()},
   nfgoal:d=>{ui.nf.goal=+d.g;drawSheet()},
   nfnow:d=>{ui.nf.now=!!d.n;drawSheet()},
   nfdur:d=>{ui.nf.dur=+d.ms;drawSheet()},
@@ -2497,7 +2534,7 @@ const act={
   nfdice:()=>{ui.nf.name=autoName(ui.nf);drawSheet()},
   nfsend:()=>{
     const n=ui.nf,my=myTeam();if(!n.opp.length&&!n.link)return;
-    const f={id:uid(),name:(n.name||'').trim()||autoName(n),teams:[my.id,...n.opp],mode:n.mode,goal:n.goal,goals:n.mode==='goal'?{...n.goals}:null,dur:n.mode!=='race'&&!n.dur?3*D:n.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};if(REAL)f.code=defiCode();
+    const f={id:uid(),name:(n.name||'').trim()||autoName(n),teams:[my.id,...n.opp],mode:n.mode,only:n.only,goal:n.goal,goals:n.mode==='goal'?{...n.goals}:null,dur:n.mode!=='race'&&!n.dur?3*D:n.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};if(REAL)f.code=defiCode();
     if(n.now){startF(f);S.main=f.id}
     S.fights.push(f);save();pushTo(people(n.opp).map(x=>x.id),`${clip(tname(my.id),20)} vous défie`,n.now?`« ${clip(f.name,34)} » a commencé. Entre vite dedans.`:`« ${clip(f.name,34)} ». Accepte, ou assume d’avoir peur.`,'combat');closeSheet();ui.tab=n.now?'arena':'fights';render();
     if(n.link)openSheet(()=>shPlus(f.id));
@@ -2526,16 +2563,16 @@ const act={
   rematch:d=>{
     const f=S.fights.find(x=>x.id===d.id),my=myTeam();if(!f||!my)return;
     $('#flash').classList.remove('on');
-    const live=fT(f).filter(id=>team(id));if(REAL&&live.length<2)return;
-    const n={id:uid(),name:('Revanche : '+f.name.replace(/^Revanche : /,'')).slice(0,40),teams:live,mode:f.mode,goal:f.goal,goals:f.goals?{...f.goals}:null,dur:f.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};if(REAL)n.code=defiCode();
-    S.fights.push(n);save();pushTo(people(live.filter(t=>t!==my.id)).map(x=>x.id),`${clip(tname(my.id),14)} veut sa revanche`,`« ${clip(n.name,34)} ». Accepte, ou assume d’avoir peur.`,'combat');closeSheet();ui.tab='fights';render();toast('Revanche envoyée !');
+    const live=fT(f).filter(id=>team(id));if(!live.includes(my.id))return;
+    const n={id:uid(),name:('Revanche : '+f.name.replace(/^Revanche : /,'')).slice(0,40),teams:live,mode:f.mode,only:f.only,goal:f.goal,goals:f.goals?{...f.goals}:null,dur:f.dur,start:null,created:Date.now(),by:my.id,acc:[my.id],announced:false};if(REAL)n.code=defiCode();
+    S.fights.push(n);save();pushTo(people(live.filter(t=>t!==my.id)).map(x=>x.id),`${clip(tname(my.id),14)} veut sa revanche`,`« ${clip(n.name,34)} ». Accepte, ou assume d’avoir peur.`,'combat');closeSheet();ui.tab='fights';render();if(live.length<2){openSheet(()=>shPlus(n.id));toast('Partage le code pour trouver un adversaire.')}else toast('Revanche envoyée !');
   },
   fight:d=>openSheet(()=>shFight(d.id)),
   joinrace:d=>openSheet(()=>shJoin(d.id)),
   enter:d=>{const f=S.fights.find(x=>x.id===d.f);if(!f||fT(f).includes(d.id)&&f.acc.includes(d.id))return;const o=JSON.stringify(f),live=!!f.start;joinF(f,d.id);save();closeSheet();render();
     toast(live?`${tname(d.id)} entre dans le combat`:`${tname(d.id)} est dedans, c’est parti`,()=>{const g=S.fights.find(x=>x.id===d.f);if(!g)return;Object.keys(g).forEach(k=>delete g[k]);Object.assign(g,JSON.parse(o));save();render()})},
   fsel:d=>{S.main=d.id;if(REAL)writeLocal();else save();render()},
-  follow:d=>{S.main=d.id;save();closeSheet();go('arena');toast('Affiché sur l’accueil')},
+  follow:d=>{S.main=d.id;save();closeSheet();go('arena')},
   conv:()=>{const l=liveFights();if(l.length===1)openChat(l[0].id);else openSheet(shConvs)},
   chat:d=>openChat(d.id),
   photo:()=>openPhoto(),
