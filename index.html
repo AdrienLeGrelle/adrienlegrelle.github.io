@@ -913,7 +913,7 @@ function kgGain(f,tid,q,fait){
 }
 function stageOf(p){let i=0;STAGES.forEach((s,j)=>{if(p>=s.at)i=j});return i}
 function stageFor(f,tid){const res=calc(f);return stageOf(trackP(f,res,res.rows.find(r=>r.id===tid)))}
-function mainFight(){const live=liveFights();if(!live.length)return null;return live.find(f=>f.id===S.main)||live.sort((a,b)=>b.start-a.start)[0]}
+function mainFight(){const live=liveFights();if(!live.length)return null;return live.find(f=>f.id===S.main)||live.find(f=>f.rep)||live.sort((a,b)=>b.start-a.start)[0]}
 function mvp(res){let best=null;res.rows.forEach(r=>Object.entries(r.by).forEach(([pid,v])=>{if(!best||v>best.v)best={pid,v}}));return best}
 function teamWins(tid){return S.fights.filter(f=>f.start&&!f.cancel&&fT(f).includes(tid)&&calc(f).done&&calc(f).winner===tid).length}
 
@@ -2032,6 +2032,18 @@ function toDocs(){
   own('cues',S.cues,a=>({a}));own('music',S.music,x=>x);
   return m;
 }
+// match arrêté à 2 000 points dans la soirée du 22 décembre 2026 : il reprend avec les mêmes scores et la même fin, et c'est le plus de points à la fin qui gagne
+const REP={de:Date.parse('2026-12-21T23:00:00Z'),a:Date.parse('2026-12-23T03:15:00Z'),fin:Date.parse('2026-12-29T03:00:00Z')};let repT=0;
+function reprise(){
+  let ok=false;
+  S.fights.forEach(f=>{if(f.mode!=='race'||f.goal!==2000||!f.start||f.cancel||f.rep||(f.dur&&fEnd(f)<=REP.a))return;
+    const r=calc0(f);if(!r.rows.some(x=>x.pts>=f.goal)||r.end<REP.de||r.end>REP.a)return;
+    f.mode='pts';f.rep=1;f.announced=false;if(!f.dur)f.dur=REP.fin-f.start;ok=true});
+  if(!ok)return;ver++;CACHE.clear();
+  // on l'enregistre une fois sur le serveur, pour que tous les téléphones suivent
+  if(!repT)repT=setInterval(()=>{if(!BOOT)return;clearInterval(repT);save()},500);
+}
+const annKey=f=>f.rep?f.id+'~2':f.id;
 function fromDocs(){
   const old=S||{},by=k=>[...SYNC.values()].filter(r=>r.kind===k).map(r=>JSON.parse(JSON.stringify(r.data)));
   const L=JSON.parse(localStorage.getItem(KEY+'-local')||'{}');
@@ -2048,7 +2060,7 @@ function fromDocs(){
     if(!o&&!sl&&sNow()>s.at+9e5)s.seen=true});
   by('rsvp').forEach(r=>{const s=ss.find(x=>x.id===r.sid);if(s){const {sid,pid,...v}=r;s.rsvp[pid]=v}});
   by('res').forEach(r=>{const s=ss.find(x=>x.id===r.sid);if(s){const {sid,pid,...v}=r;s.res[pid]=v}});
-  n.sess=ss;S=n;ver++;CACHE.clear();
+  n.sess=ss;S=n;ver++;CACHE.clear();reprise();
   // l'équipe affichée pour chacun : la mienne d'abord, puis celles que j'affronte
   const pref=[...new Set([S.cur,...(mainFight()?.teams||[]),...S.teams.map(t=>t.id)])].filter(Boolean);
   S.players.forEach(p=>{p.teamId=pref.find(t=>inTeam(p.id,t))||null});photoCss();
@@ -2305,14 +2317,14 @@ function addEntry(ex,qty,at){
   if(flip){setTimeout(()=>{const f=S.fights.find(x=>x.id===flip);flash(`<div><p class="k">${esc(f.name)}</p><h1>Renversement&nbsp;!</h1><p class="s">${esc(myTeam().name)} passe en tête. L’adversaire va le sentir passer.</p></div>`,'',2600)},950)}
 }
 function annGet(){try{return JSON.parse(localStorage.getItem(KEY+'-ann')||'null')}catch(e){return null}}
-function annHas(id){let a=annGet();if(!a){a=S.fights.filter(f=>f.start&&calc(f).done).map(f=>f.id);localStorage.setItem(KEY+'-ann',JSON.stringify(a))}return a.includes(id)}
+function annHas(id){let a=annGet();if(!a){a=S.fights.filter(f=>f.start&&calc(f).done).map(annKey);localStorage.setItem(KEY+'-ann',JSON.stringify(a))}return a.includes(id)}
 function annAdd(id){const a=annGet()||[];a.push(id);localStorage.setItem(KEY+'-ann',JSON.stringify(a.slice(-100)))}
 function checkEnds(){
   let shown=false;
   for(const f of S.fights){
-    if((REAL?!fT(f).includes(S.cur)||annHas(f.id):f.announced)||!f.start||f.cancel)continue;
+    if((REAL?!fT(f).includes(S.cur)||annHas(annKey(f)):f.announced)||!f.start||f.cancel)continue;
     if(!calc(f).done)continue;
-    if(REAL)annAdd(f.id);else{f.announced=true;save()}
+    if(REAL)annAdd(annKey(f));else{f.announced=true;save()}
     const my=myTeam()?.id;
     if(!shown&&my&&fT(f).includes(my)){showResult(f);shown=true}
   }
