@@ -762,6 +762,9 @@ const CHZ=[{m:1,l:'1 min',pts:20},{m:2.5,l:'2 min 30',pts:50}];
 // la chaise à 50 pts durait 2 min : les nouvelles portent leur durée (« d », en secondes), les anciennes gardent la leur
 const wTxt=(q,d)=>q>=50?d===150?'2 min 30':'2 min':'1 min',newD=(ex,q)=>ex==='w'&&q>=50?{d:150}:{};
 
+// la chaise d'1 min est réservée à l'équipe « Les gonz » (par son id : elle peut changer de nom) ; les autres n'ont que 2 min 30
+const GONZ='gydbrxyw',chzOk=(q,tid)=>q>=50||tid===GONZ;
+const chzNon=()=>{closeSheet();flash('<div><p class="k">Chaise 1 min</p><h1>Non, t’es pas une gonzesse</h1><p class="s">Pour toi, c’est 2 min 30.</p></div>','dark',2800)};
 const EX={p:{n:'Pompes',s:50,one:'pompe',many:'pompes'},t:{n:'Tractions',s:10,one:'traction',many:'tractions'},c:{n:'Corde',s:1,one:'montée de corde',many:'montées de corde'},w:{n:'Chaise',s:20,one:'chaise',many:'chaise'},s:{n:'Sally',s:1,one:'Bring Sally Up complet',many:'Bring Sally Up complets'},v:{n:'Quarantaine',s:1,one:'Quarantaine de pompes complète',many:'Quarantaines de pompes complètes'}};
 const MODES={
   race:{n:'Course aux points',d:'La première équipe au score choisi gagne.'},
@@ -1400,7 +1403,7 @@ function closeSheet(){const ch=ui.sheet?.upd;ui.sheet=null;pn._f=null;if(ch&&ui.
 function shRules(){
   return `<h1>Comment ça marche</h1>
   <ol class="rules"><li><b>1</b><span>Fais tes pompes, tractions ou la chaise.</span></li><li><b>2</b><span>Glisse le bouton rouge pour les ajouter.</span></li><li><b>3</b><span>Ton équipe marque des points et monte sur le podium.</span></li></ol>
-  <p class="lh" style="margin-top:20px">Ce que ça rapporte</p><div class="list"><div class="cell"><span>1 pompe</span><em>1 point</em></div><div class="cell"><span>1 traction</span><em>3 points</em></div><div class="cell"><span>Chaise tenue 1 min</span><em>20 points</em></div><div class="cell"><span>Chaise tenue 2 min 30</span><em>50 points</em></div><div class="cell"><span>Chaise lâchée avant la fin</span><em>0 point</em></div><div class="cell"><span>Bring Sally Up en entier</span><em>${PTS.s} points</em></div><div class="cell"><span>Quarantaine en entier</span><em>${PTS.v} points</em></div></div>
+  <p class="lh" style="margin-top:20px">Ce que ça rapporte</p><div class="list"><div class="cell"><span>1 pompe</span><em>1 point</em></div><div class="cell"><span>1 traction</span><em>3 points</em></div><div class="cell"><span>Chaise tenue 1 min (Les gonz seulement)</span><em>20 points</em></div><div class="cell"><span>Chaise tenue 2 min 30</span><em>50 points</em></div><div class="cell"><span>Chaise lâchée avant la fin</span><em>0 point</em></div><div class="cell"><span>Bring Sally Up en entier</span><em>${PTS.s} points</em></div><div class="cell"><span>Quarantaine en entier</span><em>${PTS.v} points</em></div></div>
   <div class="sticky"><button class="btn w" data-act="seen">C’est parti</button></div>`;
 }
 function shWho(){
@@ -1410,6 +1413,7 @@ function shWho(){
   <select id="npteam" aria-label="Équipe" style="width:auto;max-width:45%">${S.teams.map(t=>`<option value="${t.id}" ${t.id===meP()?.teamId?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
   <button class="btn g w" type="submit" style="margin-top:10px">Ajouter le joueur</button></form>`;
 }
+const addTid=()=>(ui.add.edit&&S.entries.find(e=>e.id===ui.add.edit)?.team)||meP()?.teamId;
 function shAdd(){
   const a=ui.add,e=EX[a.ex];
   // un défi en musique se gagne en entier : on peut le retirer, pas le multiplier
@@ -2395,7 +2399,7 @@ function flash(html,cls,auto){
   clearTimeout(el._t);if(auto)el._t=setTimeout(()=>el.classList.remove('on'),auto);
 }
 function shChaise(){return `<h1>La chaise</h1><p class="mu">Dos au mur, cuisses parallèles au sol. Tu tiens jusqu’au bout, ou c’est 0.</p>
-  <div class="list">${CHZ.map(c=>`<button class="cell" data-act="chz" data-m="${c.m}"><span>${c.l}</span><em>${c.pts} pts</em><i>›</i></button>`).join('')}</div>`}
+  <div class="list">${CHZ.map(c=>`<button class="cell" data-act="chz" data-m="${c.m}"><span>${c.l}</span><em>${c.pts<50?'Les gonz · ':''}${c.pts} pts</em><i>›</i></button>`).join('')}</div>`}
 const CZ={};
 function chzStop(){clearInterval(CZ.iv);CZ.iv=null;const o=$('#chzo');if(o)o.remove();try{CZ.wl&&CZ.wl.release()}catch(e){}CZ.wl=null}
 function chzDraw(){const o=$('#chzo');if(!o)return;const now=Date.now();
@@ -2403,7 +2407,7 @@ function chzDraw(){const o=$('#chzo');if(!o)return;const now=Date.now();
   const left=Math.max(0,CZ.t0+CZ.c.m*6e4-now),sec=Math.ceil(left/1000);
   if(!left){chzStop();if(navigator.vibrate)navigator.vibrate([80,60,80]);chzAsk();return}
   o.innerHTML=`<p class="sy-k" style="text-align:center;margin-top:22vh">Tiens bon</p><h1 style="text-align:center">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</h1><div style="height:8px;border-radius:4px;background:#2c2c2e;overflow:hidden;margin:18px 0"><i style="display:block;height:100%;width:${100-left/(CZ.c.m*600)}%;background:var(--red)"></i></div><p class="mu" style="text-align:center">${CZ.c.pts} pts si tu tiens jusqu’à 0</p><button class="btn g" style="margin-top:auto" data-act="chzko">J’ai lâché</button>`}
-function chzGo(m){const c=CHZ.find(x=>x.m===m);if(!c)return;closeSheet();chzStop();CZ.c=c;CZ.fin=0;CZ.t0=Date.now()+5000;
+function chzGo(m){const c=CHZ.find(x=>x.m===m);if(!c)return;if(!chzOk(c.pts,meP()?.teamId)){chzNon();return}closeSheet();chzStop();CZ.c=c;CZ.fin=0;CZ.t0=Date.now()+5000;
   const o=document.createElement('div');o.id='chzo';o.className='sally';o.style.display='flex';document.body.appendChild(o);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>CZ.wl=w).catch(()=>{})}catch(e){}
   chzDraw();CZ.iv=setInterval(chzDraw,250)}
@@ -2416,6 +2420,7 @@ function chzFail(){const fin=CZ.fin,now=Date.now(),held=Math.max(0,Math.round((n
   o.innerHTML=`<p class="sy-k" style="text-align:center;margin-top:24vh">Tu as lâché</p><h1 style="text-align:center">0 pt</h1><p class="mu" style="text-align:center">${fin?'C’est tout ou rien.':now<CZ.t0?'Même pas commencé.':`Tenu ${Math.floor(held/60)?Math.floor(held/60)+' min ':''}${held%60} s sur ${CZ.c.l}. C’est tout ou rien.`}</p><button class="btn" style="margin-top:auto" data-act="chzre">Recommencer</button><button class="btn g" style="margin-top:10px" data-act="chzx">Fermer</button>`}
 function addEntry(ex,qty,at){
   const p=meP();if(!p?.teamId){toast('Rejoins une équipe d’abord');return}
+  if(ex==='w'&&!chzOk(qty,p.teamId)){chzNon();return}
   const mf=mainFight(),stB=mf&&fT(mf).includes(p.teamId)?stageFor(mf,p.teamId):null;
   const lead0=mf?leaderOf(mf):null,before=leads(),e={id:uid(),pid:p.id,team:p.teamId,ex,qty,at,...newU(ex),...newD(ex,qty)};
   S.entries.push(e);save();thump();
@@ -2516,11 +2521,12 @@ const act={
   },
   add:()=>{ui.add={ex:'p',qty:50,day:0,pid:S.me,edit:null};openSheet(shAdd)},
   edit:d=>{const e=S.entries.find(x=>x.id===d.id);if(!e)return;ui.add={ex:e.ex,qty:e.qty,d:e.d,day:0,pid:e.pid,edit:e.id};openSheet(shAdd)},
-  aex:d=>{ui.add.ex=d.ex;ui.add.qty=EX[d.ex].s;ui.add.d=undefined;drawSheet()},
-  aq:d=>{if(ui.add.ex==='w'){const q=+d.d>0?50:20;if(q!==ui.add.qty){ui.add.qty=q;ui.add.d=newD('w',q).d}drawSheet();return}const s=EX[ui.add.ex].s;ui.add.qty=Math.max(s,Math.min(s*40,ui.add.qty+s*d.d));drawSheet()},
+  aex:d=>{ui.add.ex=d.ex;ui.add.qty=EX[d.ex].s;ui.add.d=undefined;if(d.ex==='w'&&!chzOk(20,addTid())){ui.add.qty=50;ui.add.d=150}drawSheet()},
+  aq:d=>{if(ui.add.ex==='w'){const q=+d.d>0?50:20;if(!chzOk(q,addTid())){toast('Non, t’es pas une gonzesse.');return}if(q!==ui.add.qty){ui.add.qty=q;ui.add.d=newD('w',q).d}drawSheet();return}const s=EX[ui.add.ex].s;ui.add.qty=Math.max(s,Math.min(s*40,ui.add.qty+s*d.d));drawSheet()},
   aday:d=>{ui.add.day=+d.d;drawSheet()},
   asave:()=>{
     const a=ui.add;
+    if(a.ex==='w'&&!chzOk(a.qty,addTid())){toast('Non, t’es pas une gonzesse.');return}
     if(a.edit){const e=S.entries.find(x=>x.id===a.edit);if(e&&e.ex!=='s'&&e.ex!=='v'){if(a.ex==='w')a.qty=a.qty>=50?50:20;const old={...e};e.ex=a.ex;e.qty=a.qty;if(a.ex==='w'&&a.d)e.d=a.d;else delete e.d;save();closeSheet();render();toast('Entrée modifiée',()=>{delete e.d;Object.assign(e,old);save();render()})}return}
     let at=Date.now();if(a.day>0){const d=new Date(dayStart(Date.now())-a.day*D+D/2);d.setHours(19,30,0,0);at=d.getTime()}
     closeSheet();addEntry(a.ex,a.qty,at);
