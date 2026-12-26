@@ -61,7 +61,7 @@ function tour() { if (!calme) { tourA = 0 } }
 function image(now) {
   boucle = 0
   if (!c || !c.isConnected) return
-  const dt = Math.min(.05, (now - avant) / 1000 || .016); avant = now
+  const dt = Math.max(0, Math.min(.05, (now - avant) / 1000 || .016)) /* jamais négatif : sinon il se tord à l'arrivée */; avant = now
   const t = (now - t0) / 1000, g = (now - depuis) / 1000
   const bx = c.getBoundingClientRect(); if (bx.bottom < 0 || bx.top > innerHeight) { boucle = requestAnimationFrame(image); return }
   vers(p, but, 1 - Math.exp(-dt * 7.5)); viser(1 - Math.exp(-dt * 5))
