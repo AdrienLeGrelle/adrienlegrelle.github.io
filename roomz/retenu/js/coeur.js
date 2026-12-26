@@ -18,14 +18,15 @@ const ETAPES = [
 ]
 /* titre, phrase, geste de Tino, ce que montre son petit écran */
 const PHRASES = [
-  ['Je réponds.', 'À vos voyageurs, dans leur langue, à toute heure.', 'presente', 'conv'],
-  ['Je réserve.', 'Je tiens votre calendrier et je garde la chambre.', 'presente', 'cal'],
-  ['J’encaisse.', 'Votre Mercado Pago est connecté. J’envoie le lien, je vois le paiement.', 'presente', 'pay'],
-  ['Je vous demande.', 'Une hésitation, un cas délicat, la dernière chambre : c’est vous.', 'ecoute', 'toi'],
+  ['Je réponds.', 'Jour et nuit. Dans leur langue.', 'presente', 'conv'],
+  ['Je réserve.', 'Calendrier à jour. Chambre gardée.', 'presente', 'cal'],
+  ['J’encaisse.', 'Lien envoyé. Argent reçu.', 'presente', 'pay'],
+  ['Je vous demande.', 'Un doute ? Vous tranchez.', 'ecoute', 'toi'],
 ]
+/* habitude, exemple tiré des messages, gardée ou non, part des messages */
 const TRAITS = () => [
-  ['Vous tutoyez', '« ¿Te la reservo? »', 1], ['Vous écrivez court', 'Deux phrases en moyenne', 1],
-  ['Un emoji de temps en temps', '😊 et 🙌 surtout', 1], ['Vous dites le prénom', '« ¡Hola Martina! »', 1],
+  ['Vous tutoyez', '« ¿Te la reservo? »', 1, '100 %'], ['Vous faites court', '« Dale, te espero. »', 1, '9 mots'],
+  ['Vous dites le prénom', '« ¡Hola Martina! »', 1, '8 sur 10'], ['Vous aimez les emojis', '😊 🙌', 1, '1 sur 3'],
 ]
 const QUESTIONS = () => [
   { q: 'À quelle heure sert-on le petit-déjeuner ?', r: ['7 h à 10 h', '8 h à 10 h 30', 'Autre heure'], de: 'Demandé 4 fois cette semaine' },
@@ -46,7 +47,7 @@ let S
 const neuf = () => ({
   pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(),
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: true, cherche: '', carte: 0, idee: 0,
-  ob: { n: 0, p: 0, lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
+  ob: { n: 0, p: 0, mode: 'prop', conn: [], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
   ask: [{ t: 'Bonjour Inés. Dites-moi ce que vous voulez faire.' }],
   log: [['9:41', 'A répondu à Emily', 'Petit-déjeuner et arrivée tardive', 'emily'], ['9:30', 'Lien envoyé à Sofía', `Acompte de ${fmt(57000)} · double retenue`, 'sofia'], ['9:21', 'Lien envoyé à Agustín', `Acompte de ${fmt(126000)} · cabane retenue`, 'agustin'], ['8:05', 'A répondu aux Torres', 'Heure d’arrivée et parking', 'torres'], ['7:47', 'A répondu à Lucas', 'Les chiens sont acceptés', 'lucas']],
 })
@@ -205,7 +206,7 @@ const ACT = {
   sheet: (x) => { const [k, ...a] = x.split(':'); ouvrir(k, a.join(':')) },
   // les fils
   idee: (x) => { const [id, i] = x.split(':'); envoyer(id, null, +i) },
-  envoie: (id) => { const v = texteDe('.saisie textarea'); if (!v) return; envoyer(id, v) },
+  envoie: (id) => { const v = texteDe('.saisie textarea'); if (!v) return; const c = conv(id), i = S.choisi[id], corrige = i !== undefined && c.drafts && c.drafts[i].t !== v; envoyer(id, v); if (corrige) dire('Correction apprise.') },
   corrige: (x) => { const [id, i] = x.split(':'); if (cur().s !== 'chat') { S.pile.push({ s: 'chat', a: id }); S.sheet = null } S.choisi[id] = +i; peindre(); const z = el.querySelector('.saisie textarea'); if (z) { z.value = conv(id).drafts[i].t; hauteur(z); plein(z); z.focus() } },
   trad: (k) => { S.trad[k] = !S.trad[k]; peindre() },
   main: (id) => { const c = conv(id); c.main = !c.main; c.msgs = c.msgs.filter((m) => !m.rendre); c.msgs.push(c.main ? { sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 } : { sys: 'Tino a repris la conversation', neuf: 1 }); if (S.sheet) S.sheet = null; peindre() },
@@ -246,11 +247,11 @@ const ACT = {
   trait: (i) => { S.traits[i][2] = S.traits[i][2] ? 0 : 1; peindre() },
   detail: () => { S.ob.det = !S.ob.det; peindre() },
   lire: (id) => { const l = S.ob.lus, i = l.indexOf(id); if (i < 0) l.push(id); else l.splice(i, 1); peindre() },
-  ob: (d) => { const o = S.ob; if (o.n === 0 && !APP.obListe && +d > 0 && o.p < PHRASES.length) o.p++; else if (o.n === 0 && +d < 0 && o.p > 0) o.p--; else { o.n = Math.max(0, Math.min(5, o.n + +d)); if (o.n === 0) o.p = PHRASES.length } S.idee = 0; if (o.n === 5 && +d > 0) setTimeout(() => window.TINO && TINO.jouer('content', 2600), 60); peindre() },
+  ob: (d) => { const o = S.ob; if (o.ana && +d < 0) { o.ana = null; peindre(); return } o.ana = null; if (o.n === 0 && !APP.obListe && +d > 0 && o.p < PHRASES.length) o.p++; else if (o.n === 0 && +d < 0 && o.p > 0) o.p--; else { if (o.n === 3 && +d > 0 && !o.modeOk) appliqueMode(); if (o.n === 1 && +d > 0) o.lus = obConvs().map((c) => c.id); o.n = Math.max(0, Math.min(5, o.n + +d)); if (o.n === 0) o.p = PHRASES.length } S.idee = 0; if (o.n === 5 && +d > 0) setTimeout(() => window.TINO && TINO.jouer('content', 2600), 60); peindre() },
   obva: (n) => { S.ob.n = +n; S.ob.p = 0; S.idee = 0; peindre() },
   embaucher: () => { vu(1); peindre.cle = ''; S.log = [['9:42', 'A commencé à travailler', 'Son premier jour', '']]; S.ob.fini = true; S.ob.n = 5; S.premier = true; S.convs.forEach((c) => c.msgs.forEach((m) => { if (m.by === 'Tino') m.by = 'Inés' })); bouge('fondu', () => { S.pile = [{ s: 'tino' }] }); setTimeout(() => dire('Tino est au travail.'), 350) },
   autreidee: () => { S.idee = (S.idee + 1) % 3; peindre() },
-  revoir: () => { vu(0); S.ob = { ...S.ob, n: 0, p: 0, fini: false, tard: false }; bouge('fondu', () => { S.pile = [{ s: 'tino' }] }) },
+  revoir: () => { vu(0); S.ob = { ...S.ob, ana: null, n: 0, p: 0, fini: false, tard: false }; bouge('fondu', () => { S.pile = [{ s: 'tino' }] }) },
   apprendre: (x) => { const [i, j] = x.split(':'); const q = S.questions[+i]; q.ok = q.r[+j]; retenir(q.q.replace(/ \?$/, ''), q.ok); if (window.TINO) TINO.jouer('content', 1500); dire('Compris. Je répondrai ça à partir de maintenant.') },
   // l'hôtel
   acces: (x) => { const [id, i] = x.split(':'), m = S.equipe.find((e) => e.id === id); if (id === 'ines') { dire('La propriétaire garde tous les accès.'); return } m.acc[+i] = m.acc[+i] ? 0 : 1; m.role = (Object.entries(ROLES).find(([, v]) => v.join() === m.acc.join()) || ['Sur mesure'])[0]; peindre() },
@@ -292,8 +293,8 @@ addEventListener('message', (e) => {
 function aller(x) {
   const [s, a, b] = x.split(':'); S.sheet = null; S.toast = null
   if (s === 'profil') S.premier = false
-  if (s === 'ob') { S.ob = { ...S.ob, fini: false, tard: false, n: +(a || 0), p: +(b || 0) }; S.pile = [{ s: 'tino' }] } else if (s === 'profil') { S.ob = { ...S.ob, fini: true, n: 5 }; S.pile = APP.ecrans.profil ? [{ s: 'tino' }, { s: 'profil' }] : [{ s: 'tino' }] }
-  else if (s === 'pret') { S.ob = { ...S.ob, fini: true, n: 5 }; S.pile = [{ s: APP.tabs[APP.debut || 0][0] }] } // l'accueil, Tino déjà installé
+  if (s === 'ob') { S.ob = { ...S.ob, fini: false, tard: false, n: +(a || 0), p: +(b || 0), conn: +(a || 0) > 1 ? [...CONNECT] : [] }; S.pile = [{ s: 'tino' }] } else if (s === 'profil') { S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = APP.ecrans.profil ? [{ s: 'tino' }, { s: 'profil' }] : [{ s: 'tino' }] }
+  else if (s === 'pret') { S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = [{ s: APP.tabs[APP.debut || 0][0] }] } // l'accueil, Tino déjà installé
   else if (s === 'debut') S.pile = [{ s: APP.tabs[APP.debut || 0][0] }]
   else if (s === 'f') { S.pile = [{ s: 'accueil' }]; S.sheet = { k: a, a: b } } else S.pile = estTab(s) && !a ? [{ s }] : [{ s: APP.tabs[APP.debut || 0][0] }, { s, a }]
   peindre()
