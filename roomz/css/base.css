@@ -7,6 +7,8 @@ button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus
 textarea:focus-visible{outline:0}
 i{font-style:normal}
 :root{--haut:env(safe-area-inset-top,0px);--bas:max(env(safe-area-inset-bottom,0px),10px)}
+/* iPhone, app ouverte depuis l'écran d'accueil : iOS 26 floute environ 44 px sous la barre d'état, on commence plus bas. Sans cette barre par-dessus la page, la marge vaut 0 */
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait){:root{--haut:calc(env(safe-area-inset-top,0px) + min(44px,env(safe-area-inset-top,0px)))}}}
 .cadre{--haut:54px;--bas:32px}
 #app{position:relative;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-top:var(--haut);background:var(--fond);color:var(--t);font:var(--f4);font-family:var(--police);letter-spacing:var(--ls);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 @media(max-width:374px){.nav button{letter-spacing:-.5px}}

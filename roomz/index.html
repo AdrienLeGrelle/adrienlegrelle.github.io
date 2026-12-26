@@ -1,24 +1,34 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maquettes"><meta name="theme-color" content="#1a1b1e"><link rel="apple-touch-icon" href="img/icone.png"><title>Les idées d’app</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Geist:wght@400;500;600;700&display=swap">
 <style>
-*{box-sizing:border-box;margin:0}body{background:#1a1b1e;color:#f4f5f6;font:400 15px/22px "Inter",system-ui,sans-serif;padding:24px 28px 48px;min-width:0}
-header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;margin-bottom:24px}h1{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.4px}
-nav{display:flex;flex-wrap:wrap;gap:6px}button,a.b{height:36px;border-radius:10px;border:0;background:#2a2c31;color:#c9ccd2;font:inherit;font-size:14px;font-weight:500;padding:0 13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}button.on{background:#f4f5f6;color:#111}button:focus-visible,a:focus-visible{outline:2px solid #8ab4ff;outline-offset:2px}
-main{display:flex;gap:24px;overflow-x:auto;padding:0 12px 16px;margin:0 -12px}article{flex:0 0 calc(402px*var(--k));min-width:0}.tel{width:calc(402px*var(--k));height:calc(874px*var(--k));border-radius:calc(54px*var(--k));overflow:hidden;box-shadow:0 0 0 calc(9px*var(--k)) #000,0 0 0 calc(10.5px*var(--k)) #45484f;margin:calc(12px*var(--k)) 0 20px;background:#000}iframe{width:402px;height:874px;border:0;transform:scale(var(--k));transform-origin:0 0;display:block}
-h2{font-size:17px;font-weight:600}p{color:#a5a9b2;font-size:14px;line-height:20px;margin:4px 0 12px;min-height:60px}.liens{display:flex;gap:6px;flex-wrap:wrap}
-section{margin-top:40px}section>.b{margin-top:12px}#q{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px}#q article{background:#24262a;border-radius:16px;padding:16px}#q p{min-height:0}
-@media(max-width:700px){#cote{display:none}section{margin-top:24px}body{padding:calc(20px + env(safe-area-inset-top,0px)) 16px 40px}main{flex-direction:column;overflow:visible}article{flex:none;background:#24262a;border-radius:16px;padding:16px}.tel,header nav{display:none}p{min-height:0}a.b{height:44px}}
+:root{--haut:env(safe-area-inset-top,0px)}
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait){:root{--haut:calc(env(safe-area-inset-top,0px) + min(44px,env(safe-area-inset-top,0px)))}}}
+*{box-sizing:border-box;margin:0}body{background:#1a1b1e;color:#f4f5f6;font:400 15px/21px -apple-system,Inter,system-ui,sans-serif;padding:calc(20px + var(--haut)) 16px calc(32px + env(safe-area-inset-bottom,0px));max-width:1240px;margin:auto}
+h1{font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.5px}header p{color:#a5a9b2;margin-top:4px}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:calc(10px + var(--haut)) 16px 10px;background:#1a1b1e;margin-top:calc(6px - var(--haut))}nav::-webkit-scrollbar{display:none}
+button{flex:none;height:44px;padding:0 16px;border:0;border-radius:22px;background:#2a2c31;color:#c9ccd2;font:inherit;font-weight:600;cursor:pointer}button.on{background:#f4f5f6;color:#111}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,45%),1fr));gap:26px 16px;padding-top:10px}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible{outline:2px solid #8ab4ff;outline-offset:3px;border-radius:22px}
+.v{display:block;padding:4px;border-radius:26px;background:#000;box-shadow:0 0 0 1.5px #45484f}.v img{display:block;width:100%;height:auto;aspect-ratio:468/1013;border-radius:22px;background:#26282d}main a:active .v{transform:scale(.97)}
+h2{font-size:18px;line-height:24px;font-weight:700;margin-top:12px}main p{color:#a5a9b2;font-size:14px;line-height:19px;margin-top:2px}
+footer{margin-top:36px;color:#a5a9b2;font-size:14px}footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.ordi{display:none!important}}
 </style></head><body>
-<header><h1>Les idées d’app</h1><nav id="n"></nav></header><main id="m"></main>
-<section><h1>Quatre autres idées</h1><a class="b" id="cote" href="quatre-idees/">Les voir côte à côte</a><div id="q"></div></section>
+<header><h1>Les idées d’app</h1><p>Choisissez un écran à comparer, touchez une app pour l’ouvrir dessus.</p></header>
+<nav id="n" aria-label="Écran à comparer"></nav><main id="m"></main>
+<footer>Design system : <a href="ds.html?v=1">Solde</a><a href="ds.html?v=2">Ligne</a><a href="ds.html?v=3">Fil</a><a href="ds.html?v=4">Tino</a><span class="ordi"><br><a href="cote.html">1 à 4 côte à côte</a><a href="quatre-idees/">5 à 8 côte à côte</a></span></footer>
 <script>
-const A = [['Solde', 'Un grand chiffre, quatre gestes, des listes. Tino se présente en stories. Dans l’esprit de Revolut.'], ['Ligne', 'Dense, rapide, presque sans couleur. Tino a sa fiche et sa liste de tâches. Dans l’esprit de Linear.'], ['Fil', 'On ne quitte pas WhatsApp. Tino est un contact qui vous écrit et vous fait cocher un sondage.'], ['Tino', 'L’app, c’est lui. Il dit une chose, vous décidez, il passe à la suivante.']]
-const E = [['Rencontrer Tino', 'ob:0:0'], ['Accueil', 'debut'], ['Messages', 'discussions'], ['WhatsApp', 'chat:martina'], ['Instagram', 'chat:emily'], ['Réservation', 'resa:torres'], ['Calendrier', 'calendrier'], ['Conversations à cocher', 'ob:1'], ['Tino au travail', 'profil'], ['Lui parler', 'ask'], ['Hôtel', 'hotel']]
-m.innerHTML = A.map(([n, d], i) => `<article><div class="tel">${innerWidth > 700 ? `<iframe title="${n}" src="app.html?v=${i + 1}&cadre&e=ob:0:0"></iframe>` : ''}</div><h2>${i + 1}. ${n}</h2><p>${d}</p><div class="liens"><a class="b" href="app.html?v=${i + 1}">Ouvrir</a><a class="b" href="ds.html?v=${i + 1}">Design system</a></div></article>`).join('')
-const Q = [['Compte', 'Revolut, pour un hôtel : un grand chiffre, quatre boutons ronds, et tout ce qui bouge en dessous.'], ['Discussions', 'WhatsApp, en clair. La réponse de Tino est déjà écrite dans la barre : il reste à appuyer sur envoyer.'], ['Une à la fois', 'Une seule décision à l’écran. On touche ou on glisse, la suivante arrive.'], ['Maison', 'L’hôtel, dessiné. Une fenêtre allumée est une chambre prise.']]
-q.innerHTML = Q.map(([n, d], i) => `<article><h2>${i + 5}. ${n}</h2><p>${d}</p><a class="b" href="quatre-idees/app.html?v=${i + 1}">Ouvrir</a></article>`).join('')
-n.innerHTML = E.map(([t, e], i) => `<button class="${i ? '' : 'on'}" data-e="${e}">${t}</button>`).join('') + '<button data-e="clair">Clair ou sombre</button><button data-e="neuf">Remettre à zéro</button>'
-n.onclick = (v) => { const b = v.target.closest('button'); if (!b) return; if (!/clair|neuf/.test(b.dataset.e)) n.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('iframe').forEach((f) => f.contentWindow.postMessage({ ecran: b.dataset.e }, location.origin)) }
-const k = () => document.body.style.setProperty('--k', Math.max(.6, Math.min(1, (document.documentElement.clientWidth - 56 - 78) / 4 / 402))); k(); addEventListener('resize', k)
+const APPS = [['Solde', 'Façon Revolut, sombre'], ['Ligne', 'Dense et rapide, façon Linear'], ['Fil', 'Façon WhatsApp, sombre'], ['Tino', 'Le robot vous guide'], ['Compte', 'Façon Revolut, bleu'], ['Discussions', 'Façon WhatsApp, clair'], ['Une à la fois', 'Une carte par décision'], ['Maison', 'L’hôtel dessiné']]
+// écran : nom, adresse dans les apps 1 à 4, adresse dans les apps 5 à 8 (images : outils/vignettes.py)
+const VUES = { accueil: ['Accueil', 'debut', 'home'], messages: ['Messages', 'discussions', 'msgs'], conversation: ['Conversation', 'chat:martina', 'chat:martina'], calendrier: ['Calendrier', 'calendrier', 'cal'], tino: ['Tino', 'profil', 'agent'] }
+let vue = VUES[location.hash.slice(1)] ? location.hash.slice(1) : 'accueil'
+const lien = (i) => i < 4 ? `app.html?v=${i + 1}&e=${i === 3 && vue === 'accueil' ? 'pret' : VUES[vue][1]}` : `quatre-idees/app.html?v=${i - 3}&s=${VUES[vue][2]}`
+n.innerHTML = Object.entries(VUES).map(([k, x]) => `<button data-k="${k}">${x[0]}</button>`).join('')
+m.innerHTML = APPS.map(([t, d]) => `<a><span class="v"><img alt="" width="468" height="1013"></span><h2></h2><p>${d}</p></a>`).join('')
+const peindre = () => {
+  n.querySelectorAll('button').forEach((b) => { const o = b.dataset.k === vue; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) })
+  ;[...m.children].forEach((a, i) => { a.href = lien(i); a.querySelector('img').src = `img/vues/${i + 1}-${vue}.jpg`; a.querySelector('h2').textContent = `${i + 1}. ${APPS[i][0]}` })
+}
+n.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; vue = b.dataset.k; history.replaceState(null, '', '#' + vue); peindre() }
+peindre()
 </script></body></html>

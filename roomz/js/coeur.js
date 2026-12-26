@@ -11,7 +11,7 @@ const HOTEL = { nom: 'Posada La Quebrada', lieu: 'Tilcara, Jujuy' }
 /* L'apprentissage de Tino : cinq étapes, les mêmes partout, présentées autrement dans chaque app */
 const ETAPES = [
   ['decouvrir', 'Faire connaissance', 'Trois phrases, pas plus.'],
-  ['lire', 'Lui montrer vos conversations', 'Il apprend votre façon d’écrire.'],
+  ['lire', 'Lui montrer vos conversations', 'Il garde celles qui parlent de réservations.'],
   ['style', 'Vérifier son style', 'Ce qu’il a compris de vous.'],
   ['attentes', 'Dire ce que vous attendez', 'Ce qu’il fait seul, ce qu’il vous laisse.'],
   ['essai', 'Le mettre à l’essai', 'Il répond devant vous.'],
@@ -44,7 +44,7 @@ let S
 const neuf = () => ({
   pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(),
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
-  ob: { n: 0, p: 0, lus: ['torres', 'lucas', 'vale'], fini: false, fil: 0 }, cats: [],
+  ob: { n: 0, p: 0, lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
   ask: [{ t: 'Bonjour Inés. Dites-moi ce que vous voulez faire.' }],
   log: [['9:41', 'A répondu à Emily', 'Petit-déjeuner et arrivée tardive', 'emily'], ['9:30', 'Lien envoyé à Sofía', `Acompte de ${fmt(57000)} · double retenue`, 'sofia'], ['9:21', 'Lien envoyé à Agustín', `Acompte de ${fmt(126000)} · cabane retenue`, 'agustin'], ['8:05', 'A répondu aux Torres', 'Heure d’arrivée et parking', 'torres'], ['7:47', 'A répondu à Lucas', 'Les chiens sont acceptés', 'lucas']],
 })
@@ -240,6 +240,7 @@ const ACT = {
   mode: (i) => { const m = S.modes[+i]; if (m[2] < 0) { dire('Celle-ci reste toujours à vous.'); return } m[2] = m[2] ? 0 : 1; peindre() },
   actif: () => { S.actif = !S.actif; dire(S.actif ? 'Tino répond à nouveau.' : 'Tino est en pause. Vous répondez à tout.') },
   trait: (i) => { S.traits[i][2] = S.traits[i][2] ? 0 : 1; peindre() },
+  detail: () => { S.ob.det = !S.ob.det; peindre() },
   lire: (id) => { const l = S.ob.lus, i = l.indexOf(id); if (i < 0) l.push(id); else l.splice(i, 1); peindre() },
   ob: (d) => { const o = S.ob; if (o.n === 0 && !APP.obListe && +d > 0 && o.p < PHRASES.length) o.p++; else if (o.n === 0 && +d < 0 && o.p > 0) o.p--; else { o.n = Math.max(0, Math.min(5, o.n + +d)); if (o.n === 0) o.p = PHRASES.length } S.idee = 0; if (o.n === 5 && +d > 0) setTimeout(() => window.TINO && TINO.jouer('content', 2600), 60); peindre() },
   obva: (n) => { S.ob.n = +n; S.ob.p = 0; S.idee = 0; peindre() },
@@ -288,6 +289,7 @@ function aller(x) {
   const [s, a, b] = x.split(':'); S.sheet = null; S.toast = null
   if (s === 'profil') S.premier = false
   if (s === 'ob') { S.ob = { ...S.ob, fini: false, tard: false, n: +(a || 0), p: +(b || 0) }; S.pile = [{ s: 'tino' }] } else if (s === 'profil') { S.ob = { ...S.ob, fini: true, n: 5 }; S.pile = APP.ecrans.profil ? [{ s: 'tino' }, { s: 'profil' }] : [{ s: 'tino' }] }
+  else if (s === 'pret') { S.ob = { ...S.ob, fini: true, n: 5 }; S.pile = [{ s: APP.tabs[APP.debut || 0][0] }] } // l'accueil, Tino déjà installé
   else if (s === 'debut') S.pile = [{ s: APP.tabs[APP.debut || 0][0] }]
   else if (s === 'f') { S.sheet = { k: a, a: b } } else S.pile = estTab(s) && !a ? [{ s }] : [{ s: APP.tabs[APP.debut || 0][0] }, { s, a }]
   peindre()
