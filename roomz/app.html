@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="img/icone.png">
+<title>Maquette</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+  const v = Math.min(4, Math.max(1, +(new URLSearchParams(location.search).get('v') || 1))), f = { 1: 'Hanken+Grotesk:wght@400;500;600;700', 2: 'Inter:wght@400;500;600;700', 4: 'Geist:wght@400;500;600;700' }[v]
+  document.write((f ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${f}&display=swap">` : '') + ['base', 'canaux', 'da' + v].map((c) => `<link rel="stylesheet" href="css/${c}.css">`).join(''))
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script>document.write(['icones', 'data', 'coeur', 'canaux', 'commun', 'app' + v].map((s) => `<script src="js/${s}.js"><\/script>`).join(''))</script>
+<script>
+  document.title = APP.nom; S = neuf(); if (Q.has('clair')) S.clair = true
+  if (Q.get('e')) aller(Q.get('e')); else peindre()
+</script>
+<script type="module" src="js/tino.js"></script>
+</body>
+</html>

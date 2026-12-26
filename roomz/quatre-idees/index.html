@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quatre idées pour Roomz</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;min-width:0}body{background:#e9eaee;color:#14171f;font:16px/1.45 Figtree,system-ui,sans-serif;padding:26px 0 40px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}:focus-visible{outline:3px solid #1f4fe0;outline-offset:2px}
+header{padding:0 max(24px,4vw)}h1{font-size:34px;letter-spacing:-.03em;line-height:1.1;font-weight:800}header p{color:#4d5464;margin-top:6px;max-width:68ch}
+.barre{position:sticky;top:0;z-index:5;background:#e9eaeef2;padding:14px max(24px,4vw);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.barre button{flex:none;height:44px;padding:0 17px;border-radius:22px;background:#fff;font-weight:600}.barre .on{background:#14171f;color:#fff}.barre .re{background:none;color:#4d5464;margin-left:auto}
+.rang{display:grid;grid-template-columns:repeat(4,minmax(290px,1fr));gap:26px;padding:10px max(24px,4vw) 20px;overflow-x:auto;max-width:1900px;margin:auto}
+article{display:flex;flex-direction:column;gap:14px;max-width:430px}article h2{font-size:23px;letter-spacing:-.02em;font-weight:800;line-height:1.15}article p{color:#3f4656}.txt{min-height:148px}
+.tel{position:relative;width:100%;aspect-ratio:390/844;border-radius:calc(var(--w)*.13);background:#0b0d12;overflow:hidden;box-shadow:0 0 0 calc(var(--w)*.022) #0b0d12,0 24px 50px #14171f38;margin:calc(var(--w)*.022);width:calc(100% - var(--w)*.044)}
+iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0}.t1{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.t1 button{height:44px;padding:0 15px;border-radius:22px;background:#fff;font-weight:650;font-size:15px;white-space:nowrap}
+body.un .rang{grid-template-columns:minmax(0,min(430px,max(300px,calc((100vh - 150px)*.462))));justify-content:center}body.un article:not(.vu){display:none}body.un .txt{min-height:0}
+</style></head><body>
+<header><h1>Quatre idées pour Roomz</h1><p>Le même hôtel, les mêmes voyageurs, quatre apps. Tout se touche. Pour les départager, répondez à Martina dans chacune et attendez son paiement.</p></header>
+<nav class="barre" aria-label="Écran à comparer"></nav><main class="rang"></main>
+<script>{
+const E=[['home','Accueil'],['chat:martina','Conversation'],['msgs','Messages'],['cal','Calendrier'],['resa:torres','Réservation'],['ask','Parler à Tino'],['agent','Ce que fait Tino'],['equipe','Équipe'],['stats','Chiffres'],['ob:0','Mise en route']]
+const L=[['Compte','Revolut, pour un hôtel. Un grand chiffre, quatre boutons ronds, et tout ce qui bouge en dessous, comme les lignes d’un compte.'],['Discussions','Un vrai WhatsApp. La réponse de Tino est déjà écrite dans la barre : il ne reste qu’à appuyer sur envoyer.'],['Une à la fois','Une seule décision à l’écran. On touche ou on glisse, la suivante arrive. À la fin, il n’y a plus rien à faire.'],['Maison','Votre hôtel, dessiné. Une fenêtre allumée est une chambre prise. On touche une fenêtre, on voit qui y dort.']]
+const r=document.querySelector('.rang'),b=document.querySelector('.barre')
+r.innerHTML=L.map((x,i)=>`<article><div class="txt"><div class="t1"><h2>${i+5}. ${x[0]}</h2><button data-un="${i}">Voir seule</button></div><p>${x[1]}</p></div><div class="tel"><iframe title="${x[0]}" src="app.html?v=${i+1}"></iframe></div></article>`).join('')
+b.innerHTML=E.map((e,i)=>`<button data-e="${e[0]}" class="${i?'':'on'}">${e[1]}</button>`).join('')+'<button class="re" data-e="neuf">Recommencer</button>'
+const dire=(m)=>document.querySelectorAll('iframe').forEach(f=>f.contentWindow.postMessage({roomz:m},'*'))
+b.onclick=e=>{const x=e.target.closest('button');if(!x)return;dire(x.dataset.e);b.querySelectorAll('button').forEach(y=>y.classList.toggle('on',x.dataset.e==='neuf'?y===b.firstElementChild:y===x))}
+r.onclick=e=>{const x=e.target.closest('[data-un]');if(!x)return;const un=document.body.classList.toggle('un');r.children[x.dataset.un].classList.toggle('vu',un);x.textContent=un?'Revoir les quatre':'Voir seule'}
+const ro=new ResizeObserver(l=>l.forEach(o=>{const w=o.contentRect.width;if(!w)return;o.target.style.setProperty('--w',w+'px');o.target.firstElementChild.style.transform=`scale(${w/390})`}));document.querySelectorAll('.tel').forEach(t=>ro.observe(t))
+}</script></body></html>

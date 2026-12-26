@@ -1,0 +1,97 @@
+// Tino en 3D, en direct dans l'app. Même modèle que les vidéos (copie de video/roomz-kit/kit/robot), mais joué en temps réel :
+// on lui donne une pose, il y va en douceur. On le fait tourner du doigt. Un seul canevas, qui passe d'un écran à l'autre.
+import { makeStage, makeRobot } from '../tino3d/kit/robot/modele.js'
+import { P0 } from '../tino3d/kit/robot/jeu.js'
+import { A } from '../tino3d/kit/robot/gestes.js'
+
+const L = 880, H = 1040
+const FIXE = new URLSearchParams(location.search).has('fixe')
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches || FIXE
+let c, stage, bot, p, but, boucle = 0, avant = 0, t0 = performance.now()
+let lacet = 0, vit = 0, tient = false, tourA = -1, geste = 'repos', depuis = 0, prochainClin = 1.5, clin = 0
+
+const LIRE = { ph: 1.3, phx: 0, phy: 92, phz: 108, phTilt: -32, phFlip: 180, phLum: 0, hPitch: 17, expr: 2, L: A.hold, R: A.hold }
+// Les poses : ce qui change par rapport au repos. expr : 0 ouverts, 1 contents, 2 baissés, 3 surpris, 4 fermés
+const POSES = {
+  repos: {},
+  salut: { expr: 1, hRoll: 6, R: A.waveLow },
+  propose: { hYaw: 8, lean: 4, expr: 1, R: A.offer, L: { ...A.offer, el: 60 } },
+  montre: { hPitch: 10, hYaw: -6, lean: 5, R: { ...A.offer, el: 48, az: 60 }, L: { ...A.offer, el: 48, az: 60 }, expr: 2 },
+  lit: LIRE,
+  apprend: { ...LIRE, ballHalo: 1, ballGlow: 1 },
+  content: { expr: 1, hy: 4, L: A.biceps, R: A.biceps },
+  ecoute: { hRoll: 11, hYaw: 10, lean: 6, expr: 3, ballGlow: 1, ballHalo: .6 },
+  pense: { hPitch: -12, hYaw: 16, hRoll: -5, lx: 8, ly: -8, R: { ...A.mouth, el: 100, r: .8 } },
+  pret: { L: A.hips, R: A.hips, expr: 0, lean: -2 },
+}
+// Le robot ne bouge pas : c'est la caméra qui s'approche. [haut, bas, largeur minimale] dans une image de 880 × 1040
+const CADRES = { corps: [84, 1030, 690], buste: [66, 700, 520], tete: [70, 560, 420], large: [60, 1030, 940] }
+let cadre = CADRES.corps, vue = null, place = null
+
+const cible = (g) => {
+  const q = P0(), k = POSES[g] || {}
+  Object.assign(q, k, { L: { ...q.L, ...(k.L || {}) }, R: { ...q.R, ...(k.R || {}) }, fL: q.fL, fR: q.fR, esp: {} })
+  q.gx = L / 2; q.gy = 967; q.s = 1.867
+  return q
+}
+const vers = (a, b, k) => { for (const n in b) { const v = b[n]; if (typeof v === 'number') a[n] = n === 'expr' || n === 'phFlip' ? v : a[n] + (v - a[n]) * k; else if (v && typeof v === 'object' && a[n]) vers(a[n], v, k) } }
+
+function init() {
+  c = document.createElement('canvas'); c.width = L; c.height = H; c.className = 'c3d'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Tino en 3D. Glissez pour le faire tourner.')
+  stage = makeStage(c); bot = makeRobot(stage); p = cible('repos'); but = p
+  stage.key.shadow.mapSize.set(1024, 1024); stage.ground.visible = false
+  let x = 0, bouge = 0
+  c.addEventListener('pointerdown', (e) => { tient = true; x = e.clientX; bouge = 0; vit = 0; tourA = -1; c.setPointerCapture(e.pointerId) })
+  c.addEventListener('pointermove', (e) => { if (!tient) return; const d = e.clientX - x; x = e.clientX; bouge += Math.abs(d); lacet += d * .9; vit = d * .9 * 60 })
+  const fin = () => { if (!tient) return; tient = false; if (bouge < 5) jouer('salut', 1800) }
+  c.addEventListener('pointerup', fin); c.addEventListener('pointercancel', () => { tient = false })
+}
+/** L'image suit la taille de sa place à l'écran : toujours nette, jamais étirée. */
+function mesurer() { if (!place) return; const w = place.clientWidth, h = place.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !h) return; const a = Math.round(w * d), b = Math.round(h * d); if (c.width !== a || c.height !== b) stage.renderer.setSize(a, b, false); place.ratio = w / h }
+function viser(k) {
+  const r = place.ratio || .8; let [y0, y1, lm] = cadre, h = y1 - y0; if (h * r < lm) { const n = lm / r; y0 -= (n - h) * .55; h = n }
+  const v = [y0, h, r]; vue = vue && k < 1 ? [vue[0] + (v[0] - vue[0]) * k, vue[1] + (v[1] - vue[1]) * k, r] : v
+  stage.camera.setViewOffset(L, H, L / 2 - vue[1] * r / 2, vue[0], vue[1] * r, vue[1])
+}
+addEventListener('resize', () => c && c.isConnected && mesurer())
+let retour
+function jouer(g, ms) { clearTimeout(retour); const de = geste; geste = g; depuis = performance.now(); but = cible(g); if (ms) retour = setTimeout(() => jouer(de === g ? 'repos' : de), ms) }
+function tour() { if (!calme) { tourA = 0 } }
+
+function image(now) {
+  boucle = 0
+  if (!c || !c.isConnected) return
+  const dt = Math.min(.05, (now - avant) / 1000 || .016); avant = now
+  const t = (now - t0) / 1000, g = (now - depuis) / 1000
+  const bx = c.getBoundingClientRect(); if (bx.bottom < 0 || bx.top > innerHeight) { boucle = requestAnimationFrame(image); return }
+  vers(p, but, 1 - Math.exp(-dt * 7.5)); viser(1 - Math.exp(-dt * 5))
+  // il tourne : un tour complet, puis il revient de face ; le doigt passe avant tout
+  if (tourA >= 0) { tourA += dt / 3.4; const u = Math.min(1, tourA), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; lacet = 360 * e; if (tourA >= 1) { tourA = -1; lacet = 0 } }
+  else if (!tient) { lacet += vit * dt; vit *= Math.exp(-dt * 2.6); if (Math.abs(vit) < 40) { const f = Math.round(lacet / 360) * 360; lacet += (f - lacet) * (1 - Math.exp(-dt * 2.4)) } }
+  const q = { ...p, L: { ...p.L }, R: { ...p.R }, fL: { ...p.fL }, fR: { ...p.fR } }
+  q.yaw = lacet + (tourA < 0 && !tient ? Math.sin(t * .5) * 5 : 0)
+  if (!calme) {
+    const r = Math.sin(t * 3.9), r2 = Math.sin(t * 1.7 + 1)
+    q.tall *= 1 + .011 * r; q.L.el += 1.5 * r; q.R.el += 1.5 * r; q.hRoll += 1.4 * r2; q.hYaw += 3 * Math.sin(t * .8); q.antZ += 3.5 * r2 + vit * .02; q.antX += 2 * r
+    if (geste === 'salut' && g < 1.9) { q.R.wr += 0; q.R.el += 16 + 15 * Math.sin(g * 13); q.R.az += 7 * Math.sin(g * 13) }
+    if (geste === 'content') q.jump = Math.max(0, Math.sin(Math.min(g, .9) * Math.PI / .45)) * 34 * (g < .9 ? 1 : 0)
+    if (geste === 'lit' || geste === 'apprend') { q.lx += 9 * Math.sin(t * 2.6); q.hYaw += 3 * Math.sin(t * 2.6) }
+    if (geste === 'montre' || geste === 'propose') { q.L.el += 4 * Math.sin(t * 2.2); q.R.el += 4 * Math.sin(t * 2.2 + .4) }
+  }
+  prochainClin -= dt; if (prochainClin < 0) { clin = .16; prochainClin = 2 + Math.random() * 3.2 } if (clin > 0) { clin -= dt; if (p.expr === 0) q.blink = Math.sin(Math.max(0, clin) / .16 * Math.PI) }
+  bot.apply(q); stage.renderer.render(stage.scene, stage.camera)
+  boucle = requestAnimationFrame(image)
+}
+/** Après chaque dessin d'écran : s'il y a une place pour Tino, il s'y met. */
+function placer(racine) {
+  const n = racine.querySelector('[data-tino]')
+  if (!n) { if (c && c.parentNode) c.remove(); return }
+  if (!c) { try { init() } catch (e) { n.innerHTML = '<img src="img/tino.png" alt="Tino">'; return } }
+  const neuf = c.dataset.cle !== n.dataset.cle; c.dataset.cle = n.dataset.cle || ''
+  cadre = CADRES[n.dataset.cadre || 'corps']; n.appendChild(c); place = n; mesurer(); if (n.dataset.net !== undefined || calme) vue = null
+  if (neuf || geste !== n.dataset.tino) { if (!retour || neuf) jouer(n.dataset.tino || 'repos') }
+  if (neuf && n.dataset.tour !== undefined) tour()
+  if (!boucle) { avant = performance.now(); boucle = requestAnimationFrame(image) }
+}
+window.TINO = { placer, jouer, tour, get etat() { return { geste, lacet, image: !!boucle } } }
+dispatchEvent(new Event('tino-pret'))

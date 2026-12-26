@@ -1,0 +1,111 @@
+/* Socle commun aux quatre maquettes : mêmes données, mêmes règles, mêmes actions. Rien n'est réel, rien ne sort de la page. */
+const Q = new URLSearchParams(location.search), V = +(Q.get('v') || 1)
+const el = document.getElementById('app')
+
+/* ── Petits outils ── */
+const ic = (n, s = 22, w = 2) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`
+const esc = (t) => String(t).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]))
+const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u202f') + '\u00a0$'
+const CHAN = { whatsapp: ['WhatsApp', '#25D366'], instagram: ['Instagram', 'linear-gradient(45deg,#F9CE34,#EE2A7B 50%,#6228D7)'], messenger: ['Messenger', '#0A7CFF'], booking: ['Booking', '#003B95'], airbnb: ['Airbnb', '#FF385C'], site: ['Page de réservation', '#334155'], mercadopago: ['Mercado Pago', '#009EE3'] }
+const chan = (c, s = 20) => `<span class="chan" title="${CHAN[c][0]}" style="background:${CHAN[c][1]};width:${s}px;height:${s}px"><svg width="${s * .72}" height="${s * .72}" viewBox="0 0 24 24" fill="currentColor">${CAN[c]}</svg></span>`
+const portrait = (k) => `https://randomuser.me/api/portraits/${k}.jpg`
+const TEINTES = ['#C7D7FE', '#FBD5C0', '#CDEBD5', '#F6E2A8', '#E3D3F5', '#BFE6EA']
+const ava = (o, s = 48, badge = true) => {
+  const n = o.name || '?', t = TEINTES[(n.charCodeAt(0) + n.length) % 6]
+  return `<span class="ava" style="width:${s}px;height:${s}px;--t:${t};font-size:${s * .38}px"><b>${esc(n[0])}</b>${o.photo ? `<img src="${portrait(o.photo)}" alt="" onerror="this.remove()">` : ''}${badge && o.chan ? `<i>${chan(o.chan, Math.max(16, s * .36))}</i>` : ''}</span>`
+}
+const tino = (s = 40, c = '') => `<span class="tino ${c}" style="width:${s}px;height:${s}px"><img src="img/tino-tete.png" alt="Tino"></span>`
+
+/* ── Le calendrier : décembre 2026, on est le vendredi 18 ── */
+const AUJ = 18
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
+const dow = (d) => (d + 1) % 7            // le 1er décembre 2026 est un mardi
+const jour = (d) => JOURS[dow(d)]
+const dd = (d) => d > 31 ? `${d - 31} janv.` : `${d} déc.`
+const quand = (d) => d === AUJ ? 'Aujourd’hui' : d === AUJ + 1 ? 'Demain' : d === AUJ - 1 ? 'Hier' : `${jour(d)[0].toUpperCase()}${jour(d).slice(1)} ${d > 31 ? d - 31 : d}`
+
+/* ── L'hôtel : des types avec un stock, jamais de chambre nommée ── */
+const TYPES = [
+  { id: 'sui', nom: 'Suite', pl: 'Suites', art: 'une suite', n: 2, prix: 160000, pers: 2 },
+  { id: 'dbl', nom: 'Double', pl: 'Doubles', art: 'une double', n: 3, prix: 95000, pers: 2 },
+  { id: 'dor', nom: 'Dortoir', pl: 'Dortoirs', art: 'un dortoir', n: 2, prix: 120000, pers: 6 },
+  { id: 'cab', nom: 'Cabane', pl: 'Cabanes', art: 'une cabane', n: 2, prix: 140000, pers: 4 },
+]
+const T = Object.fromEntries(TYPES.map((t) => [t.id, t]))
+const TOT = 9
+/* [id, qui, type, arrivée, départ, pers., payé en %, canal, statut, photo, conversation] */
+const RESAS = () => [
+  ['nora', 'Nora Quispe', 'dbl', 16, 18, 2, 100, 'whatsapp', 'ok', 'women/65'],
+  ['esteban', 'Esteban Luna', 'cab', 15, 18, 3, 100, 'instagram', 'ok', 'men/52'],
+  ['julien', 'Julien Morel', 'sui', 17, 19, 2, 100, 'site', 'ok', 'men/32'],
+  ['ramon', 'Ramón Díaz', 'dbl', 17, 19, 2, 100, 'whatsapp', 'ok', 'men/76', 'ramon'],
+  ['trek', 'Club Trekking', 'dor', 17, 19, 6, 100, 'whatsapp', 'ok', ''],
+  ['bk1', 'Booking', 'dbl', 18, 20, 2, 0, 'booking', 'bloc', ''],
+  ['nico', 'Nicolás Romero', 'dbl', 18, 19, 2, 100, 'whatsapp', 'ok', 'men/11'],
+  ['torres', 'Familia Torres', 'cab', 18, 21, 4, 30, 'whatsapp', 'ok', 'women/44', 'torres'],
+  ['paula', 'Paula Ferreyra', 'sui', 18, 20, 2, 50, 'instagram', 'ok', 'women/68'],
+  ['andes', 'Grupo Andes', 'dor', 18, 20, 6, 100, 'instagram', 'ok', ''],
+  ['vale', 'Valentina Ríos', 'sui', 19, 21, 2, 100, 'messenger', 'ok', 'women/12', 'vale'],
+  ['ab1', 'Airbnb', 'dbl', 19, 22, 2, 0, 'airbnb', 'bloc', ''],
+  ['ibarra', 'Familia Ibarra', 'cab', 19, 21, 4, 100, 'whatsapp', 'ok', 'men/64'],
+  ['carla', 'Carla Núñez', 'dbl', 20, 23, 2, 100, 'whatsapp', 'ok', 'women/33'],
+  ['sofia', 'Sofía Herrera', 'dbl', 22, 24, 2, 0, 'whatsapp', 'att', 'women/26', 'sofia'],
+  ['hugo', 'Hugo Paz', 'sui', 23, 27, 2, 50, 'site', 'ok', 'men/41'],
+  ['mendez', 'Familia Méndez', 'cab', 23, 27, 4, 30, 'whatsapp', 'ok', 'women/57'],
+  ['bk2', 'Booking', 'dbl', 24, 27, 2, 0, 'booking', 'bloc', ''],
+  ['lautaro', 'Lautaro Gil', 'dor', 26, 29, 5, 100, 'instagram', 'ok', 'men/22'],
+  ['agustin', 'Agustín Vega', 'cab', 27, 30, 4, 0, 'whatsapp', 'att', 'men/85', 'agustin'],
+  ['graciela', 'Graciela Ponce', 'dbl', 28, 30, 2, 30, 'whatsapp', 'ok', 'women/79', 'graciela'],
+  ['ana', 'Ana Molina', 'sui', 29, 33, 2, 50, 'whatsapp', 'ok', 'women/21'],
+  ['ab2', 'Airbnb', 'dbl', 30, 33, 2, 0, 'airbnb', 'bloc', ''],
+  ['soto', 'Familia Soto', 'cab', 30, 33, 4, 30, 'whatsapp', 'ok', 'men/36'],
+  ['j1', 'Bruno Silva', 'sui', 33, 37, 2, 30, 'whatsapp', 'ok', 'men/18'], ['j2', 'Familia Acosta', 'cab', 34, 40, 4, 30, 'whatsapp', 'ok', 'women/52'], ['j3', 'Ola Nilsen', 'dbl', 35, 38, 2, 100, 'site', 'ok', 'women/71'], ['j4', 'Booking', 'dbl', 36, 41, 2, 0, 'booking', 'bloc', ''], ['j5', 'Coral de Salta', 'dor', 40, 43, 6, 30, 'instagram', 'ok', ''], ['j6', 'Pilar Vera', 'sui', 44, 48, 2, 30, 'whatsapp', 'ok', 'women/34'], ['j7', 'Familia Ortiz', 'cab', 47, 53, 4, 30, 'whatsapp', 'ok', 'men/73'],
+  ['p1', 'Marcos Lima', 'dbl', 1, 4, 2, 100, 'whatsapp', 'ok', 'men/15'], ['p2', 'Clara Ruiz', 'sui', 2, 5, 2, 100, 'instagram', 'ok', 'women/90'],
+  ['p3', 'Los Cóndores', 'dor', 4, 7, 6, 100, 'whatsapp', 'ok', ''], ['p4', 'Familia Rey', 'cab', 5, 8, 4, 100, 'whatsapp', 'ok', 'men/61'],
+  ['p5', 'Emma Weber', 'dbl', 5, 8, 2, 100, 'site', 'ok', 'women/8'], ['p6', 'Pablo Sosa', 'dbl', 6, 9, 2, 100, 'whatsapp', 'ok', 'men/46'],
+  ['p7', 'Inés y Tomás', 'sui', 7, 11, 2, 100, 'whatsapp', 'ok', 'women/3'], ['p8', 'Booking', 'dbl', 8, 12, 2, 0, 'booking', 'bloc', ''],
+  ['p9', 'Escuela 24', 'dor', 10, 13, 6, 100, 'whatsapp', 'ok', ''], ['p10', 'Rocío Paz', 'dbl', 11, 14, 2, 100, 'messenger', 'ok', 'women/47'],
+  ['p11', 'Familia Cruz', 'cab', 11, 14, 4, 100, 'whatsapp', 'ok', 'women/60'], ['p12', 'Leo Funes', 'sui', 12, 14, 2, 100, 'instagram', 'ok', 'men/5'],
+].map(([id, name, type, a, b, pers, pct, ch, st, photo, conv]) => {
+  const total = T[type].prix * (b - a)
+  return { id, name, type, a, b, pers, total, paid: total * pct / 100, chan: ch, st, photo, conv }
+})
+
+/* ── Les conversations : espagnol pour le voyageur, français pour l'hôtelière ── */
+const CONVS = () => [
+  { id: 'martina', name: 'Martina López', photo: 'women/63', chan: 'whatsapp', h: '9:38', nb: 1, cat: 'act', why: 'Dernière double', whyLong: 'C’est la dernière double sur ces dates : Tino ne la promet jamais sans vous.',
+    msgs: [{ t: '¡Hola! ¿Tienen lugar el 20 y 21 de diciembre? Somos 2 😊', fr: 'Bonjour ! Vous avez de la place les 20 et 21 décembre ? On est 2.', h: '9:38' }],
+    want: 'Double · 20 → 22 déc. · 2 pers.',
+    drafts: [{ t: '¡Hola Martina! Sí, nos queda una habitación doble para el 20 y 21: $ 190.000 las dos noches, con desayuno. ¿Te la reservo?', fr: 'Bonjour Martina ! Oui, il nous reste une double pour le 20 et le 21 : 190 000 $ les deux nuits, petit-déjeuner compris. Je vous la réserve ?' },
+      { t: '¡Hola Martina! Nos queda una sola doble para esas dos noches. Si querés, te la guardo 30 minutos mientras lo pensás.', fr: 'Bonjour Martina ! Il nous reste une seule double pour ces deux nuits. Si vous voulez, je vous la garde 30 minutes, le temps de réfléchir.' }] },
+  { id: 'ramon', name: 'Ramón Díaz', photo: 'men/76', chan: 'whatsapp', h: '9:31', nb: 2, cat: 'act', why: 'Client sur place', whyLong: 'Il est chez vous en ce moment : c’est à vous de lui répondre.', resa: 'ramon',
+    msgs: [{ t: 'Buen día! Todo hermoso 😍', fr: 'Bonjour ! Tout est magnifique.', h: '9:30' }, { t: 'Una cosita: no sale agua caliente en la ducha', fr: 'Petite chose : il n’y a pas d’eau chaude dans la douche.', h: '9:31' }],
+    drafts: [{ t: '¡Buen día Ramón! Mil disculpas, ahora mismo voy a verlo.', fr: 'Bonjour Ramón ! Mille excuses, je viens voir tout de suite.' }] },
+  { id: 'graciela', name: 'Graciela Ponce', photo: 'women/79', chan: 'whatsapp', h: '8:54', nb: 1, cat: 'act', why: 'Demande délicate', whyLong: 'Santé et remboursement : Tino vous laisse décider et prépare deux réponses.', resa: 'graciela',
+    msgs: [{ t: 'Hola Inés, me operan la semana que viene y no voy a poder viajar el 28. ¿Me devuelven la seña?', fr: 'Bonjour Inés, je me fais opérer la semaine prochaine et je ne pourrai pas venir le 28. Vous me rendez l’acompte ?', h: '8:54' }],
+    drafts: [{ t: 'Graciela, lo primero es tu salud. Si querés, te guardo la seña y elegís otra fecha cuando estés bien, sin costo.', fr: 'Graciela, votre santé d’abord. Si vous voulez, je garde l’acompte et vous choisissez une autre date quand vous irez mieux, sans frais.' },
+      { t: 'Graciela, lo primero es tu salud. Te devolvemos la seña completa, quedate tranquila. ¡Que salga todo bien!', fr: 'Graciela, votre santé d’abord. On vous rend tout l’acompte, soyez tranquille. Que tout se passe bien !' }] },
+  { id: 'emily', name: 'Emily Carter', photo: 'women/17', chan: 'instagram', h: '9:40', nb: 0, cat: 'tino', busy: true, msgs: [{ t: 'Hi! Is breakfast included? And can we arrive late, around 10 pm?', fr: 'Bonjour ! Le petit-déjeuner est compris ? Et peut-on arriver tard, vers 22 h ?', h: '9:40' }] },
+  { id: 'sofia', name: 'Sofía Herrera', photo: 'women/26', chan: 'whatsapp', h: '9:30', nb: 0, cat: 'pay', resa: 'sofia',
+    msgs: [{ t: 'Perfecto, la doble del 22 al 24 entonces', fr: 'Parfait, la double du 22 au 24 alors.', h: '9:28' }, { me: 1, by: 'Tino', t: '¡Genial, Sofía! Te dejo el link de la seña. Apenas se acredita, queda confirmada.', fr: 'Super, Sofía ! Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:30', pay: 57000 }] },
+  { id: 'agustin', name: 'Agustín Vega', photo: 'men/85', chan: 'whatsapp', h: '9:24', nb: 0, cat: 'pay', resa: 'agustin',
+    msgs: [{ me: 1, by: 'Tino', t: 'Acá va el link de la seña para la cabaña del 27 al 30 🙌', fr: 'Voici le lien de l’acompte pour la cabane du 27 au 30.', h: '9:21', pay: 126000 }, { t: 'Dale, busco la tarjeta y lo pago', fr: 'D’accord, je prends ma carte et je paie.', h: '9:24' }] },
+  { id: 'torres', name: 'Familia Torres', photo: 'women/44', chan: 'whatsapp', h: '8:05', nb: 0, cat: 'tino', resa: 'torres',
+    msgs: [{ t: 'Llegamos tipo 15 h, en auto desde Salta', fr: 'On arrive vers 15 h, en voiture depuis Salta.', h: '8:03' }, { me: 1, by: 'Tino', t: '¡Buenísimo! La cabaña está lista desde las 14 h. El estacionamiento es gratis.', fr: 'Super ! La cabane est prête dès 14 h. Le parking est gratuit.', h: '8:05' }] },
+  { id: 'lucas', name: 'Lucas Benítez', photo: 'men/3', chan: 'instagram', h: '7:47', nb: 0, cat: 'tino',
+    msgs: [{ t: 'Hola! Aceptan perros?', fr: 'Bonjour ! Vous acceptez les chiens ?', h: '7:46' }, { me: 1, by: 'Tino', t: '¡Hola Lucas! Sí, son bienvenidos 🐶 ¿Para qué fechas estás buscando?', fr: 'Bonjour Lucas ! Oui, ils sont les bienvenus. Pour quelles dates cherchez-vous ?', h: '7:47' }] },
+  { id: 'vale', name: 'Valentina Ríos', photo: 'women/12', chan: 'messenger', h: 'Hier', nb: 0, cat: 'tino', resa: 'vale',
+    msgs: [{ t: 'Listo, ya pagué 🙌', fr: 'C’est bon, j’ai payé.', h: '19:02' }, { sys: 'Paiement reçu, réservation confirmée' }, { me: 1, by: 'Tino', t: '¡Recibido, Valentina! Te esperamos el sábado desde las 14 h.', fr: 'Bien reçu, Valentina ! On vous attend samedi dès 14 h.', h: '19:03' }, { t: 'Gracias! Nos vemos el sábado', fr: 'Merci ! On se voit samedi.', h: '19:05' }] },
+  { id: 'mama', name: 'Mamá', photo: 'women/85', chan: 'whatsapp', h: 'Hier', nb: 0, cat: 'perso', msgs: [{ t: '¿Vienen el domingo a almorzar? Hago empanadas 🥟', fr: 'Vous venez déjeuner dimanche ? Je fais des empanadas.', h: '20:14' }, { me: 1, by: 'Inés', t: '¡Sí ma! Llevamos el postre ❤️', fr: 'Oui maman ! On apporte le dessert.', h: '20:20' }] },
+  { id: 'jose', name: 'Don José verduras', photo: '', chan: 'whatsapp', h: 'Hier', nb: 0, cat: 'perso', msgs: [{ t: 'Mañana le dejo el cajón a las 8', fr: 'Demain je vous dépose la caisse à 8 h.', h: '18:32' }] },
+]
+const EQUIPE = () => [
+  { id: 'ines', name: 'Inés', role: 'Propriétaire', photo: 'women/32', acc: [1, 1, 1, 1, 1, 1], actif: 1 },
+  { id: 'mateo', name: 'Mateo', role: 'Réception', photo: 'men/29', acc: [1, 1, 1, 1, 0, 0], actif: 1 },
+  { id: 'rosa', name: 'Rosa', role: 'Ménage', photo: 'women/50', acc: [0, 0, 1, 0, 0, 0], actif: 0 },
+]
+const ACCES = [['chat', 'Répondre aux voyageurs'], ['calendar', 'Gérer les réservations'], ['arrivee', 'Arrivées et départs'], ['card', 'Voir les paiements'], ['bed', 'Chambres et prix'], ['sparkles', 'Régler Tino']]
+const ROLES = { 'Réception': [1, 1, 1, 1, 0, 0], 'Ménage': [0, 0, 1, 0, 0, 0], 'Bras droit': [1, 1, 1, 1, 1, 1] }
+const MODES = () => [['Infos pratiques', 'Petit-déjeuner, parking, animaux, horaires', 1], ['Prix et disponibilités', 'Il lit votre calendrier', 1], ['Liens de paiement', 'Mercado Pago, la chambre est retenue', 1], ['Relances', 'À ceux qui n’ont pas réservé', 0],
+  ['Dernière chambre', 'Pour ne jamais louer deux fois', -1], ['Cas délicats', 'Réclamation, santé, remboursement', -1]]
+
