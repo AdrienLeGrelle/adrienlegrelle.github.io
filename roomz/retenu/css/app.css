@@ -71,3 +71,6 @@
 .faits{display:flex;flex-direction:column;gap:10px;margin-top:20px;text-align:left}.faits p{display:flex;align-items:center;gap:10px;font:var(--f3);font-family:var(--police);animation:monte .4s cubic-bezier(.2,1.3,.4,1) both}.faits p:nth-child(1){animation-delay:1.35s}.faits p:nth-child(2){animation-delay:1.55s}.faits p:nth-child(3){animation-delay:1.75s}.faits .ic{color:var(--ok)}
 @media(max-height:700px){.branches{gap:8px;margin-top:12px}.branche{padding:8px}.b-rond{width:60px;height:60px}.b-rond .chan{transform:scale(.84)}.ready .anneau{width:190px;height:190px;margin-bottom:8px}.faits{margin-top:8px;gap:6px}}
 @media(prefers-reduced-motion:reduce){.fete{display:none}.ready *,.neuf-c{animation-duration:.01s!important;animation-delay:0s!important}}
+/* Entrer avec WhatsApp */
+#app:is(.s-num,.s-code)>.ecran{background:none!important}.logo-a{position:absolute;inset:0;display:grid;place-items:center}.entre{animation:tour-r 1s cubic-bezier(.5,.1,.3,1) both}.check-a.tard{animation-delay:.95s}
+#app:is(.s-num,.s-code){background:radial-gradient(120% 46% at 50% 0,var(--glow),transparent 78%),var(--fond)}#app:is(.s-num,.s-code) .btn.pri{background:var(--pri);color:var(--pri-t)}

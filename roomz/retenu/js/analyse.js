@@ -31,6 +31,7 @@ let branT
 Object.assign(ACT, {
   brancher: (k) => {
     const o = S.ob; if (o.encours) return
+    if (k === 'whatsapp') { dire('Déjà connecté : c’est votre compte.'); return }
     if (o.conn.includes(k)) { o.conn = o.conn.filter((x) => x !== k); o.der = null; peindre(); return }
     o.encours = k; peindre(); clearTimeout(branT)
     branT = setTimeout(() => { o.encours = null; if (S.ob !== o) return; o.conn = CONNECT.filter((x) => x === k || o.conn.includes(x)); o.der = k; if (navigator.vibrate) navigator.vibrate(40); peindre(); o.der = null }, 1100)

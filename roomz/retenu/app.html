@@ -8,16 +8,17 @@
 <title>Roomz</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/base.css?v=3036754ada"><link rel="stylesheet" href="css/canaux.css?v=3036754ada"><link rel="stylesheet" href="css/app.css?v=3036754ada"><link rel="stylesheet" href="css/paye.css?v=3036754ada">
+<link rel="stylesheet" href="css/base.css?v=bba9f354ba"><link rel="stylesheet" href="css/canaux.css?v=bba9f354ba"><link rel="stylesheet" href="css/app.css?v=bba9f354ba"><link rel="stylesheet" href="css/paye.css?v=bba9f354ba">
 </head>
 <body>
 <div id="app"></div>
-<script src="js/icones.js?v=3036754ada"></script><script src="js/data.js?v=3036754ada"></script><script src="js/connexion.js?v=3036754ada"></script><script src="js/coeur.js?v=3036754ada"></script><script src="js/canaux.js?v=3036754ada"></script><script src="js/commun.js?v=3036754ada"></script><script src="js/paye.js?v=3036754ada"></script><script src="js/analyse.js?v=3036754ada"></script><script src="js/modes.js?v=3036754ada"></script><script src="js/app.js?v=3036754ada"></script>
+<script src="js/icones.js?v=bba9f354ba"></script><script src="js/data.js?v=bba9f354ba"></script><script src="js/connexion.js?v=bba9f354ba"></script><script src="js/coeur.js?v=bba9f354ba"></script><script src="js/canaux.js?v=bba9f354ba"></script><script src="js/commun.js?v=bba9f354ba"></script><script src="js/paye.js?v=bba9f354ba"></script><script src="js/analyse.js?v=bba9f354ba"></script><script src="js/modes.js?v=bba9f354ba"></script><script src="js/app.js?v=bba9f354ba"></script>
 <script>
   document.title = APP.nom; S = neuf(); if (Q.has('clair')) S.clair = true
-  aller(Q.get('e') || (vu() ? 'pret' : 'ob:0:0')) // la première fois : la rencontre avec Tino, ensuite l'accueil
+  if (Q.get('e') || vu()) aller(Q.get('e') || 'pret')
+  else { S.pile = [{ s: 'num' }]; peindre() } // la première fois : on entre avec WhatsApp, puis on rencontre Tino ; ensuite, l'accueil
 </script>
-<script type="module" src="js/tino.js?v=3036754ada"></script>
-<script src="../maj.js?v=3036754ada" data-v="3036754ada" data-base="../"></script>
+<script type="module" src="js/tino.js?v=bba9f354ba"></script>
+<script src="../maj.js?v=bba9f354ba" data-v="bba9f354ba" data-base="../"></script>
 </body>
 </html>

@@ -1,9 +1,8 @@
 /* La première étape : ce qu'on branche. La dernière : « Ready. » Tout est simulé. */
 const MESSAGERIES = ['whatsapp', 'instagram', 'messenger'], CONNECT = [...MESSAGERIES, 'booking', 'airbnb', 'mercadopago']
 const connectes = () => S.ob.conn
-const messagerie = () => MESSAGERIES.some((k) => S.ob.conn.includes(k))
 const ROND = 2 * Math.PI * 34
-const obConnexions = () => `<p class="doux mt4">${S.ob.conn.length ? `${S.ob.conn.length}/${CONNECT.length} ${S.ob.conn.length > 1 ? 'connectés' : 'connecté'}` : 'Un tap. C’est branché.'}</p><div class="branches">${CONNECT.map((k) => {
+const obConnexions = () => `<p class="doux mt4">${S.ob.conn.length > 1 ? `${S.ob.conn.length}/${CONNECT.length} connectés` : 'WhatsApp, c’est fait. Et le reste ?'}</p><div class="branches">${CONNECT.map((k) => {
   const ok = S.ob.conn.includes(k), en = S.ob.encours === k
   return `<button class="branche ${ok ? 'ok' : ''} ${en ? 'en' : ''}" data-a="brancher ${k}" aria-pressed="${ok}"><span class="b-rond"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" stroke-dasharray="${ROND}"/></svg>${chan(k, 52)}${ok ? `<i class="b-check ${S.ob.der === k ? 'neuf-c' : ''}">${ic('check', 16, 3.6)}</i>` : ''}</span><b>${CHAN[k][0]}</b><small>${en ? 'Connexion…' : ok ? 'Connecté' : { booking: 'Calendrier', airbnb: 'Calendrier', mercadopago: 'Paiements' }[k] || 'Messages'}</small></button>`
 }).join('')}</div>`

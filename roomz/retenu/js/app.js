@@ -48,9 +48,11 @@ const APP = {
   },
   ficheTete: (r) => `<div class="centre">${ava(r, 72)}<p class="fort mt12">${esc(r.name)}</p><p class="f1">${r.st === 'bloc' ? (r.ferme ? 'Fermée' : 'Prise') : fmt(reste(r) || r.total)}</p><p class="doux">${r.st === 'bloc' ? CHAN[r.chan][0] : reste(r) ? 'reste à payer' : 'tout est payé'}</p><p class="mt8">${etat(r)}</p></div>`,
   // la rencontre avec Tino et l'écran sans contact restent de nuit
-  nuit: (c) => c.s === 'tap' || c.s === 'tino' && !S.ob.fini && !S.ob.tard,
+  nuit: (c) => ['tap', 'num', 'code', 'wa-ok'].includes(c.s) || c.s === 'tino' && !S.ob.fini && !S.ob.tard,
   apres: (c) => {
     anaAvance(); jouerModes()
+    // le code reçu se remplit tout seul, comme sur iPhone
+    clearTimeout(APP.tc); if (c.s === 'code' && S.code.length < 6 && !Q.has('fixe')) APP.tc = setTimeout(() => { if (cur().s === 'code') ACT.touche('482913'[S.code.length]) }, S.code ? 130 : 1500)
     // iOS teinte la barre d'état avec le fond de la page : on lui donne la couleur du haut de l'écran
     if (innerWidth < 600) { const f = getComputedStyle(el).getPropertyValue('--haut-fond').trim() || getComputedStyle(el).getPropertyValue('--fond').trim(); document.documentElement.style.background = document.body.style.background = f; document.querySelector('meta[name=theme-color]').content = f }
      clearInterval(APP.tm); if (c.s === 'tino' && S.pile.length === 1 && (S.ob.fini || S.ob.tard) && S.actif && !Q.has('fixe')) APP.tm = setInterval(() => { const z = el.querySelector('.place-m'); if (z) { S.tour = (S.tour || 0) + 1; z.innerHTML = typo(mini(enTravail())) } }, 5200)
