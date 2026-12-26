@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maquettes"><meta name="theme-color" content="#1a1b1e"><link rel="apple-touch-icon" href="img/icone.png"><title>Les idées d’app</title>
 <style>
 :root{--haut:env(safe-area-inset-top,0px)}
-@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait){:root{--haut:calc(env(safe-area-inset-top,0px) + min(44px,env(safe-area-inset-top,0px)))}}}
+@supports (-webkit-touch-callout:none){@media (orientation:portrait){:root{--haut:calc(env(safe-area-inset-top,0px) + min(44px,env(safe-area-inset-top,0px)))}}}
 *{box-sizing:border-box;margin:0}body{background:#1a1b1e;color:#f4f5f6;font:400 15px/21px -apple-system,Inter,system-ui,sans-serif;padding:calc(20px + var(--haut)) 16px calc(32px + env(safe-area-inset-bottom,0px));max-width:1240px;margin:auto}
 h1{font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.5px}header p{color:#a5a9b2;margin-top:4px}
 nav{position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:calc(10px + var(--haut)) 16px 10px;background:#1a1b1e;margin-top:calc(6px - var(--haut))}nav::-webkit-scrollbar{display:none}
@@ -11,9 +11,11 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,45%),1
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible{outline:2px solid #8ab4ff;outline-offset:3px;border-radius:22px}
 .v{display:block;padding:4px;border-radius:26px;background:#000;box-shadow:0 0 0 1.5px #45484f}.v img{display:block;width:100%;height:auto;aspect-ratio:468/1013;border-radius:22px;background:#26282d}main a:active .v{transform:scale(.97)}
 h2{font-size:18px;line-height:24px;font-weight:700;margin-top:12px}main p{color:#a5a9b2;font-size:14px;line-height:19px;margin-top:2px}
+main p,.ret p{color:#a5a9b2}.ret{margin-bottom:36px}.ret p{margin-top:4px}.rang{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:2px 16px 4px}.rang::-webkit-scrollbar{display:none}.rang a{flex:0 0 150px}.rang b{display:block;margin-top:10px}
 footer{margin-top:36px;color:#a5a9b2;font-size:14px}footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){.ordi{display:none!important}}
 </style></head><body>
+<section class="ret"><h1>Roomz, le front retenu</h1><p>Il se construit avec ce que vous gardez des autres.</p><div class="rang" id="r"></div></section>
 <header><h1>Les idées d’app</h1><p>Choisissez un écran à comparer, touchez une app pour l’ouvrir dessus.</p></header>
 <nav id="n" aria-label="Écran à comparer"></nav><main id="m"></main>
 <footer>Design system : <a href="ds.html?v=1">Solde</a><a href="ds.html?v=2">Ligne</a><a href="ds.html?v=3">Fil</a><a href="ds.html?v=4">Tino</a><span class="ordi"><br><a href="cote.html">1 à 4 côte à côte</a><a href="quatre-idees/">5 à 8 côte à côte</a></span></footer>
@@ -21,6 +23,8 @@ footer{margin-top:36px;color:#a5a9b2;font-size:14px}footer a{display:inline-flex
 const APPS = [['Solde', 'Façon Revolut, sombre'], ['Ligne', 'Dense et rapide, façon Linear'], ['Fil', 'Façon WhatsApp, sombre'], ['Tino', 'Le robot vous guide'], ['Compte', 'Façon Revolut, bleu'], ['Discussions', 'Façon WhatsApp, clair'], ['Une à la fois', 'Une carte par décision'], ['Maison', 'L’hôtel dessiné']]
 // écran : nom, adresse dans les apps 1 à 4, adresse dans les apps 5 à 8 (images : outils/vignettes.py)
 const VUES = { accueil: ['Accueil', 'debut', 'home'], messages: ['Messages', 'discussions', 'msgs'], conversation: ['Conversation', 'chat:martina', 'chat:martina'], calendrier: ['Calendrier', 'calendrier', 'cal'], tino: ['Tino', 'profil', 'agent'] }
+const RETENU = [['rencontre', 'Rencontrer Tino', 'ob:0:0'], ['accueil', 'Accueil', 'pret'], ['encaisser', 'Encaisser', 'f:encaisser:torres'], ['sanscontact', 'Sans contact', 'tap:torres'], ['tino', 'Tino', 'profil']]
+r.innerHTML = RETENU.map(([k, t, e]) => `<a href="retenu/app.html?e=${e}"><span class="v"><img alt="" width="468" height="1013" src="img/vues/retenu-${k}.jpg"></span><b>${t}</b></a>`).join('')
 let vue = VUES[location.hash.slice(1)] ? location.hash.slice(1) : 'accueil'
 const lien = (i) => i < 4 ? `app.html?v=${i + 1}&e=${i === 3 && vue === 'accueil' ? 'pret' : VUES[vue][1]}` : `quatre-idees/app.html?v=${i - 3}&s=${VUES[vue][2]}`
 n.innerHTML = Object.entries(VUES).map(([k, x]) => `<button data-k="${k}">${x[0]}</button>`).join('')
