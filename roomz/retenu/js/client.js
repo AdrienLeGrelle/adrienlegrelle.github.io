@@ -33,7 +33,7 @@ const principale = (c) => { const l = resasDe(c), p = l.find((r) => r.id === c.r
 /** Le client de cet écran : sa réservation et sa conversation, quel que soit l'endroit d'où l'on vient. */
 const quiEst = (e) => { const r0 = resa(e.r) || (e.s === 'client' && resa(e.a)) || null, c = r0 ? convDe(r0) : conv(e.a); return { c, r: r0 || (c && principale(c)) || null } }
 const deuxCotes = (e) => { if (!COTES.includes(e.s) || entree()) return null; const q = quiEst(e); return q.c && (q.r || q.c.cat !== 'perso') ? q : null }
-const cleEcran = (e) => { const q = deuxCotes(e); return q ? 'duo' + q.c.id : e.s + (e.a || '') }
+const cleEcran = (e) => { if (e.s === 'ask' && tinoLa()) return 'tino'; const q = deuxCotes(e); return q ? 'duo' + q.c.id : e.s + (e.a || '') }
 
 /* ── La fiche ── */
 const ou = (r) => r.st === 'ann' ? '' : r.b < AUJ ? `Parti le ${dd(r.b)}` : r.b === AUJ ? 'Part aujourd’hui' : r.a < AUJ || r.in ? 'Sur place' : r.a === AUJ ? 'Arrive aujourd’hui' : r.a === AUJ + 1 ? 'Arrive demain' : `Arrive dans ${r.a - AUJ} jours`
@@ -44,7 +44,7 @@ const versFil = (c) => { const m = last(c); return carte(li({ av: `<span class="
 function fiche({ r, c }) {
   const l = SAVOIR[c.id] || [], x = extrasDe(c), autres = resasDe(c).filter((y) => y !== r), actif = r && r.st !== 'ann'
   const libre = btn('Encaisser un montant', `libre tap:${r ? r.id : c.id}`, '', 'card')
-  return `${haut('Client', `<button class="i44 vers-c" data-a="go chat:${c.id}" aria-label="Sa conversation ${CHAN[c.chan][0]}">${chan(c.chan, 32)}${c.nb ? `<em>${c.nb}</em>` : ''}</button>`)}<main class="ecran fiche-c" data-sc="p">
+  return `${haut('', '<span class="i44"></span>')}<main class="ecran fiche-c" data-sc="p">
     <div class="centre">${ava(c, 88, false)}<h2 class="f2 mt12">${esc(c.name)}</h2><p class="doux">${esc(joindre(c))}</p><p class="mt8 etats">${r ? `${etat(r)}${ou(r) ? `<span class="doux">${ou(r)}</span>` : ''}` : `<span class="doux">${statut(c) || 'Pas de réservation'}</span>`}</p></div>
     ${actif ? ficheActions(r) + (reste(r) ? '' : `<div class="pile-b mt8">${libre}</div>`) : `<div class="pile-b mt16">${btn(`Réserver pour ${prenom(c)}`, `reserver ${c.id}`, 'pri', 'calendar')}${libre}</div>`}
     <div class="mt24 vers-l">${versFil(c)}</div>
@@ -60,9 +60,18 @@ const ficheBloc = (r) => page('Réservation', `${(APP.ficheTete || ficheTete)(r)
 const ecranClient = () => {
   const e = cur(), q = deuxCotes(e); if (!q) { const { r } = quiEst(e); return e.s === 'client' && r ? ficheBloc(r) : FIL(e.a) }
   const k = COTES.indexOf(e.s), cote = (i, x) => `<section class="cote" ${i === k ? '' : 'inert'}>${x}</section>`
-  return `<div class="duo-c">${cote(0, fiche(q))}${cote(1, FIL(q.c.id))}</div>`
+  return `<div class="duo-c">${cote(0, fiche(q))}${cote(1, FIL(q.c.id))}</div>${reperes('Fiche', `go client:${q.r ? q.r.id : q.c.id}`, `go chat:${q.c.id}`, k, q.c.nb)}`
 }
 COMMUN.client = COMMUN.chat = ecranClient
+
+/* ── Où l'on est (Adrien, 27/12) : en haut à droite, un repère qui ne bouge pas quand les pages glissent ; sa pastille suit le doigt.
+   Le même chez un client et chez Tino, dans l'ordre des pages : la fiche à gauche, la conversation à droite. ── */
+const reperes = (nom, a0, a1, k, nb) => `<div class="reperes" role="group" aria-label="Où vous êtes" style="--p:${k}"><i class="pouce"></i><button class="${k ? '' : 'on'}" data-a="${a0}" aria-pressed="${!k}">${nom}</button><button class="${k ? 'on' : ''}" data-a="${a1}" aria-pressed="${!!k}" aria-label="Conversation">${ic('bulle', 20, 2.1)}${nb && !k ? `<em>${nb}</em>` : ''}</button></div>`
+function suitReperes(t) {
+  const r = el.querySelector('.reperes'); if (!r || !t.clientWidth) return
+  const p = borne(t.scrollLeft / t.clientWidth, 0, 1); r.style.setProperty('--p', p)
+  r.querySelectorAll('button').forEach((b, i) => { const on = i === Math.round(p); if (on !== b.classList.contains('on')) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) } })
+}
 
 /* ── D'un côté à l'autre : le défilement est celui du téléphone, rien n'est redessiné ── */
 let tCote
@@ -70,7 +79,7 @@ function passeCote(k) {
   const e = cur(), q = deuxCotes(e); if (!q || e.s === COTES[k]) return
   e.de = e.de || e.s; e.r = q.r && q.r.id; e.s = COTES[k]; e.a = k || !q.r ? q.c.id : q.r.id
   el.classList.remove('s-client', 's-chat'); el.classList.add('s-' + e.s); teinte()
-  if (k) { q.c.nb = 0; el.querySelectorAll('.vers-c em').forEach((n) => n.remove()) } else if (document.activeElement) document.activeElement.blur()
+  if (k) { q.c.nb = 0; el.querySelectorAll('.reperes em').forEach((n) => n.remove()) } else if (document.activeElement) document.activeElement.blur()
 }
 const glisserVers = (k) => { const t = el.querySelector('.duo-c'); if (t) t.scrollTo({ left: k * t.clientWidth, behavior: calme ? 'auto' : 'smooth' }) }
 /** Déjà chez ce client ? On glisse, on n'empile pas une page de plus. */
@@ -82,11 +91,11 @@ function versClient(s, a) {
   glisserVers(COTES.indexOf(s)); return true
 }
 function cliApres(e) {
-  const t = el.querySelector('.duo-c'); if (!t) return
+  const t = el.querySelector('.duo-c:not(.duo-a)'); if (!t) return
   t.scrollLeft = COTES.indexOf(e.s) * t.clientWidth
   t.onscroll = () => {
     if (!t.isConnected || !t.clientWidth) return
-    passeCote(borne(Math.round(t.scrollLeft / t.clientWidth), 0, 1))
+    suitReperes(t); passeCote(borne(Math.round(t.scrollLeft / t.clientWidth), 0, 1))
     clearTimeout(tCote); tCote = setTimeout(() => { if (t.isConnected) [...t.children].forEach((n, i) => { n.inert = i !== COTES.indexOf(cur().s) }) }, 140)
   }
   // la première fois, la page s'entrouvre : on voit qu'il y a sa conversation à droite

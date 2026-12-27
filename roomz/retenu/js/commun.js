@@ -83,7 +83,6 @@ const profilCorps = () => `${S.ob.fini ? '' : `<div class="mt16">${carte(li({ i:
 const COMMUN = {
   /* la fiche client et sa conversation : js/client.js */
   cherche: () => `${haut('Chercher')}<div style="padding:0 var(--m)"><label class="input">${ic('search', 20)}<input id="cherche" placeholder="Martina, cabane, chien…" value="${esc(S.cherche)}" autocomplete="off"></label></div><main class="ecran" data-sc="p" id="resultats">${resultats(S.cherche)}</main>`,
-  ask: () => `${haut('Parler à Tino')}<div class="scene" style="height:${S.ask.length > 2 ? 150 : 260}px;flex:none" data-tino="ecoute" data-cadre="buste" data-cle="ask"></div><main class="ecran" data-sc="ask" data-bas><div class="fil-t ${S.ask.length > 1 ? '' : 'debut'}">${dialogue()}${S.ask.length > 1 ? '' : `<div class="mt12">${carte(SUGG.map((s) => li({ t: s, a: `ask ${esc(s)}` })))}</div>`}</div></main>${basAsk()}`,
   autonomie: () => page('Ce qu’il fait seul', `<p class="doux">Éteint, vous validez.</p><div class="mt16">${carte(S.modes.map((m, i) => m[2] < 0 ? '' : li({ t: m[0], s: !vecu() ? m[1] : `${NOTES.find((n) => n[0] === m[0])[2]} % ${m[2] || NOTES.find((n) => n[0] === m[0])[2] >= 90 ? 'envoyés sans retouche' : 'sans retouche. Encore un peu.'}`, a: `mode ${i}`, on: !!m[2] })))}</div>${sec('Toujours vous', obModes(false))}<p class="doux f5 mt12">Ces deux-là ne se débloquent pas. C’est ce qui évite de louer deux fois la même chambre.</p>`),
   style: () => page('Sa façon d’écrire', `<p class="doux">Appris dans vos messages.</p><div class="mt16">${obStyle()}</div>${sec('Un exemple', obEssai())}<div class="pile-b mt12">${btn('Une autre façon', 'autreidee')}${btn('Lui montrer d’autres conversations', 'go lire')}</div>`),
   lire: () => page('Vos conversations', `<p class="doux">${S.ob.lus.length}/${obVues().length} cochées.</p><div class="mt16">${obLire()}</div>`),
@@ -110,9 +109,6 @@ const hotelCorps = () => `${carte(li({ i: 'play', t: 'Voir l’onboarding', s: '
   <div class="pile-b mt24">${btn('Remettre la maquette à zéro', 'reset')}${btn('Se déconnecter', 'sortir', 'nu')}</div>`
 const hotelPage = (h, k) => `${h}<main class="ecran ${k}" data-sc="p"><div style="display:flex;align-items:center;gap:16px"><span class="pic" style="width:56px;height:56px">${ic('maison', 26)}</span><div><h2>${HOTEL.nom}</h2><p class="doux f5">${HOTEL.lieu}</p></div></div>${hotelCorps()}</main>`
 
-/* ── Parler à Tino ── */
-const dialogue = () => S.ask.map((m, i) => `<div class="dit ${m.me ? 'moi' : ''}">${esc(m.t)}</div>${m.lien ? btn(m.lien[0], m.lien[1]) : ''}${m.card && i === S.ask.length - 1 ? ({ arr: () => carte(arr(AUJ).map(liResa)), du: () => carte(dus().map(liResa)), act: () => carte(act().map(liConv)), carla: () => `<div class="duo-b">${btn('Oui, fais-le', 'carla', 'pri')}${btn('Non', 'ask Laisse comme ça')}</div>` })[m.card]() : ''}`).join('') + (S.pense ? '<div class="dit"><span class="points"><i></i><i></i><i></i></span></div>' : '')
-const basAsk = () => `<footer class="bas-t">${S.ask.length > 1 ? `<div class="bande">${SUGG.map((s) => `<button class="puce" data-a="ask ${esc(s)}">${s}</button>`).join('')}</div>` : ''}<div style="display:flex;gap:8px"><label class="input" style="flex:1"><input id="q" placeholder="Demandez à Tino" autocomplete="off"></label><button class="btn pri" style="width:50px;padding:0" data-a="dicter" aria-label="Envoyer ou parler">${ic('mic', 22)}</button></div></footer>`
 
 /* ── Les feuilles qui montent du bas ── */
 /** On propose d'emblée une chambre libre, jamais un « complet ». */

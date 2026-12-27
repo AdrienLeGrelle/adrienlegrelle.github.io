@@ -2,8 +2,6 @@
 /** Les cases reliées : chacune charge, se coche, puis se relie à celle d'en dessous. Une seule pièce, chez Tino et dans ses stories.
     `fixe` : déjà jouée, on montre la fin (l'écran se redessine quand on touche autre chose). */
 const chaine = (l, { grande = 0, fixe = 0 } = {}) => `<ol class="chaine ${grande ? 'grande' : ''} ${fixe ? 'fixe' : ''}">${l.map(([i, t], k) => `<li style="--i:${k}"><span class="rond"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.5"/></svg>${ic(i, grande ? 22 : 20, 2.1)}${ic('check', grande ? 22 : 20, 3)}</span><b>${t}</b></li>`).join('')}</ol>`
-/* Ce que Tino relie, à côté de lui */
-const RELIE = [['chat', 'Messages'], ['calendar', 'Calendrier'], ['banque', 'Banque']]
 const teteB = (t, d) => `<header class="tete-b grand bleu">${t}${d}</header>`
 /* Tino a son onglet, au milieu et plus grand */
 const navR = (s) => `<nav class="nav" data-glisse="nav" style="--n:${APP.tabs.length};--i:${rangTab(s)}"><i class="pouce"></i>${APP.tabs.map(([k, l, i]) => `<button class="${k === s ? 'on' : ''} ${k === 'tino' ? 'mid' : ''}" data-a="go ${k}" ${k === s ? 'aria-current="page"' : ''}>${k === 'tino' ? tino(36) : ic(i, 24, 1.9)}${l}${k === 'discussions' && act().length ? `<em>${act().length}</em>` : ''}</button>`).join('')}</nav>`
@@ -37,10 +35,10 @@ const APP = {
     discussions: () => {
       if (entree()) return listeEntree()
       const l = filtrer(S.filtre), ig = S.filtre === 'ig'
-      return `<main class="ecran avecnav ${ig ? 'ig-l' : 'wa-l'}" data-sc="d">${teteWA()}<div class="mt8">${puces3()}</div>${S.filtre === 'perso' ? '<p class="doux mt12">Tino ne répond pas à ces personnes.</p>' : ''}<div class="pleine">${l.length ? (ig ? listeIG(l) : listeWA(l)) : vide('Rien ici', S.filtre === 'act' ? 'Personne ne vous attend.' : 'Changez de filtre pour voir le reste.')}</div></main>`
+      return `<main class="ecran avecnav ${ig ? 'ig-l' : 'wa-l'}" data-sc="d">${teteWA()}<div class="mt8">${puces3()}</div>${S.filtre === 'perso' ? '<p class="doux mt12">Tino ne répond pas à ces personnes.</p>' : ''}<div class="pleine">${ligneTino()}${l.length ? (ig ? listeIG(l) : listeWA(l)) : vide('Rien ici', S.filtre === 'act' ? 'Personne ne vous attend.' : 'Changez de filtre pour voir le reste.')}</div></main>`
     },
     tino: () => {
-      if (S.ob.fini || S.ob.tard) return `<main class="ecran avecnav" data-sc="t"><div class="bleu"><div class="duo-t onglet ${S.actif ? '' : 'seul'}"><div class="place-m">${S.actif ? chaine(RELIE, { fixe: peindre.cle === 'tino' }) : ''}</div><div class="scene ombre-t" data-tino="repos" data-cadre="corps" data-cle="p1"></div></div><div class="centre"><h1 class="f2">Tino</h1><p class="doux">${dureeTino()}</p></div><div class="gestes trois">${[['mic', 'Demander', 'go ask'], ['cible', 'Ce qu’il fait', 'go autonomie'], [S.actif ? 'pause' : 'play', S.actif ? 'Pause' : 'Reprendre', 'actif']].map((g) => `<button data-a="${g[2]}"><span>${ic(g[0], 24)}</span>${g[1]}</button>`).join('')}</div></div><div class="panneau">${profilCorps()}</div></main>`
+      if (tinoLa()) return duoTino(`<main class="ecran avecnav" data-sc="t"><div class="scene ombre-t" style="height:280px" data-tino="repos" data-cadre="corps" data-cle="p1"></div><div class="centre"><h1 class="f2">Tino</h1><p class="doux">${dureeTino()}</p></div><div class="trio mt16">${[['chat', 'Écrire', 'go ask'], ['cible', 'Ce qu’il fait', 'go autonomie'], [S.actif ? 'pause' : 'play', S.actif ? 'Pause' : 'Reprendre', 'actif']].map((g) => `<button data-a="${g[2]}">${ic(g[0], 22)}${g[1]}</button>`).join('')}</div>${profilCorps()}</main>`) // repris de « Fil » (3), le 27/12
       const { n, p } = S.ob
       if (n === 0 && p >= PHRASES.length) return ecranFlux()
       if (n === 0) { const q = Math.min(p, PHRASES.length), der = q === PHRASES.length, x = q ? PHRASES[q - 1] : ['Bonjour, moi c’est Tino.', 'Votre nouvel employé.', 'salut']; return `<div class="story s${q}">${obBarres(PHRASES.length + 8, q, !der)}<div class="story-h"><span></span>${btn('Plus tard', 'plustard', 'nu mini')}</div><div class="story-t" key="${q}"><h1 class="f1">${x[0]}</h1><p class="f3 doux mt12">${x[1]}</p></div><div class="duo-t ${q ? '' : 'seul'}">${q ? `<div class="place-m">${chaine(x[3])}</div>` : ''}<div class="scene ombre-t" data-tino="${x[2]}" data-cadre="corps" data-cle="s${q}" ${q === 0 ? 'data-tour' : ''}></div></div><button class="zone g" data-a="ob -1" aria-label="Précédent"></button><button class="zone d" data-a="ob 1" aria-label="Suivant"></button><div class="story-b">${btn(der ? 'On commence' : 'Suivant', 'ob 1', 'tin large')}</div></div>` }
@@ -60,7 +58,8 @@ const APP = {
     anaAvance(); gApres(c); jouerModes(); if (c.s === 'rencontre') { S.r.msgs.forEach((m) => { delete m.neuf }); rAvance() }
     // le code reçu se remplit tout seul, comme sur iPhone
     clearTimeout(APP.tc); if (c.s === 'code' && S.code.length < 6 && !Q.has('fixe')) APP.tc = setTimeout(() => { if (cur().s === 'code') ACT.touche('482913'[S.code.length]) }, S.code ? 130 : 1500)
-    teinte(); cliApres(c)
+    if (c.s === 'ask') S.ask.forEach((m) => { delete m.neuf })
+    teinte(); cliApres(c); tinoApres(c)
 const s = el.querySelector('.soldes'); if (s) { const f = () => { const i = Math.round(s.scrollLeft / s.clientWidth); el.querySelectorAll('.pts i').forEach((n, k) => n.classList.toggle('on', k === i)) }; s.onscroll = f; f() } },
 }
 /* Les stories avancent seules ; le doigt posé les arrête */

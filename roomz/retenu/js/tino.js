@@ -63,7 +63,7 @@ function image(now) {
   if (!c || !c.isConnected) return
   const dt = Math.max(0, Math.min(.05, (now - avant) / 1000 || .016)) /* jamais négatif : sinon il se tord à l'arrivée */; avant = now
   const t = (now - t0) / 1000, g = (now - depuis) / 1000
-  const bx = c.getBoundingClientRect(); if (bx.bottom < 0 || bx.top > innerHeight) { boucle = requestAnimationFrame(image); return }
+  const bx = c.getBoundingClientRect(); if (bx.bottom < 0 || bx.top > innerHeight || bx.right <= 0 || bx.left >= innerWidth) { boucle = requestAnimationFrame(image); return }
   // pendant que le doigt glisse sur la barre, Tino tient la pose : tout va au geste
   if (posee && document.querySelector('.nav.tire')) { boucle = requestAnimationFrame(image); return }
   posee = true; vers(p, but, 1 - Math.exp(-dt * 7.5)); viser(1 - Math.exp(-dt * 5))

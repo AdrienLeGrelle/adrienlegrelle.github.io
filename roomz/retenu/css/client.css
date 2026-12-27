@@ -1,9 +1,16 @@
 /* La fiche client : deux côtés, la fiche et la conversation, qu'on glisse du doigt */
 .duo-c{flex:1;min-height:0;display:flex;margin-top:calc(var(--haut)*-1);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.duo-c::-webkit-scrollbar{display:none}
 .cote{position:relative;flex:0 0 100%;min-width:0;height:100%;padding-top:var(--haut);display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always;background:var(--fond)}
-.vers-c{position:relative}.vers-c em{position:absolute;top:0;right:0;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--notif);color:var(--notif-t);box-shadow:0 0 0 2px var(--fond);font:var(--f6);font-family:var(--police);font-weight:600;line-height:20px;font-style:normal;text-align:center}
+/* où l'on est : 64 px pour le nom, 44 pour la bulle ; --p va de 0 (à gauche) à 1 (la conversation) */
+.reperes{position:absolute;z-index:5;top:calc(var(--haut) + 2px);right:14px;height:40px;padding:3px;border-radius:20px;display:flex;background:#7878804d;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+.reperes .pouce{position:absolute;left:3px;top:3px;bottom:3px;width:calc(64px - var(--p)*20px);border-radius:17px;background:var(--pri);transform:translate3d(calc(var(--p)*64px),0,0);box-shadow:0 1px 4px #0004}
+.reperes button{position:relative;width:64px;display:grid;place-items:center;color:var(--t);font:var(--f5);font-family:var(--police);font-weight:600;transition:color .15s}.reperes button+button{width:44px}.reperes .on{color:var(--pri-t)}.reperes button::after{content:"";position:absolute;inset:-5px 0}
+.reperes em{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--notif);color:var(--notif-t);box-shadow:0 0 0 2px var(--fond);font:var(--f6);font-family:var(--police);font-weight:600;line-height:20px;font-style:normal;text-align:center}
+/* il prend la place des boutons d'appel, qui ne servaient à rien ici */
+.cote .wa-tete .duo,.cote .ig-tete .qui~.i44{display:none}.cote :is(.wa-tete,.ig-tete){padding-right:136px}
 .fiche-c{padding-top:8px}.etats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.pic.nu{background:none}.vers-l .c>small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ava-f{display:block;flex:none;cursor:pointer}.ava-f .ava{display:block}
 .vers-f{display:flex;align-items:center;gap:4px;width:100%;min-height:44px;margin:-6px 0 6px;color:var(--t2)}
 /* le glissement de côté traverse la page et le fil jusqu'à la fiche ; de haut en bas, chacun garde le sien */
 .cote :is(.ecran,.wa-fil,.ig-fil){overscroll-behavior:auto contain}
+.cote .wa .qui small{overflow:hidden;text-overflow:ellipsis}

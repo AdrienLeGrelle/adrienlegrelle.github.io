@@ -17,7 +17,7 @@
 .story-h{display:flex;justify-content:space-between;height:44px;align-items:center;position:relative;z-index:3}.story-t{padding:16px 4px 0;animation:monte .5s cubic-bezier(.2,.8,.2,1) both}@keyframes monte{from{opacity:0;transform:translateY(22px)}}.story:not(.etape) .scene{flex:1;min-height:0;margin:8px -16px 0;width:auto}.zone{position:absolute;top:calc(var(--haut) + 60px);bottom:calc(var(--bas) + 64px);width:34%;left:0}.zone.d{left:auto;right:0;width:34%}.story-b{position:relative;z-index:3}
 @media(prefers-reduced-motion:reduce){.barres .en b{animation:none!important;width:100%}}
 /* Tino et son petit écran : lui à droite, ce qu'il fait à gauche */
-.duo-t{position:relative;flex:1;min-height:0;margin:8px -16px 0}.duo-t.onglet{height:320px;margin-top:0;flex:none}
+.duo-t{position:relative;flex:1;min-height:0;margin:8px -16px 0}
 .duo-t>.scene,.story:not(.etape) .duo-t>.scene{position:absolute;right:0;bottom:0;margin:0;width:68%;height:min(100%,420px)}.story:not(.etape) .duo-t.seul>.scene{width:100%;height:100%}
 .place-m{position:absolute;z-index:1;left:16px;bottom:min(30%,128px);width:168px}
 .nav .mid{gap:1px}.nav .mid .tino{margin-top:-14px;box-shadow:0 0 0 3px var(--carte)}
@@ -26,7 +26,7 @@
 .f0{font:var(--f0);font-family:var(--police);letter-spacing:-3px}.tap .f0{font-size:52px;line-height:58px;letter-spacing:-2px}
 /* la tête bleue : longue et fondue sur l'accueil et Tino, courte avec un panneau arrondi partout ailleurs */
 #app:not(.s-chat){--haut-fond:var(--b1);background:linear-gradient(180deg,var(--b1) 0,var(--b2) calc(var(--haut) + 330px),var(--fond) calc(var(--haut) + 330px))}
-#app.s-accueil,#app.s-tino{background:linear-gradient(180deg,var(--b1) 0,var(--b2) calc(var(--haut) + 230px),color-mix(in srgb,var(--b2) 55%,var(--fond)) calc(var(--haut) + 400px),var(--fond) calc(var(--haut) + 540px))}#app.s-tino{background:linear-gradient(180deg,var(--b1) 0,var(--b2) calc(var(--haut) + 600px),var(--fond) calc(var(--haut) + 600px))}
+#app.s-accueil{background:linear-gradient(180deg,var(--b1) 0,var(--b2) calc(var(--haut) + 230px),color-mix(in srgb,var(--b2) 55%,var(--fond)) calc(var(--haut) + 400px),var(--fond) calc(var(--haut) + 540px))}
 #app.nuit,#app.s-num,#app.s-code{--haut-fond:var(--fond);background:var(--fond)}
 #app:not(.s-chat,.s-code)>.haut{color:#fff}#app:not(.s-chat,.s-code)>.haut .i44{color:#fff}#app:not(.s-chat,.s-code)>:is(.haut,.tete-b)~.ecran{background:var(--fond);border-radius:var(--r-carte) var(--r-carte) 0 0;padding-top:20px}#app:not(.s-chat,.s-code)>.haut+.ecran{margin-top:4px}
 .tete-b{flex:none;padding:0 var(--m) 12px;min-height:64px}.tete-b .i44,.bleu .tm .i44{color:#fff}.tete-b .plein,.clair .tete-b .plein{background:#ffffff2e}
@@ -35,9 +35,7 @@
 .bleu{color:#fff}.tete1.bleu{flex:none;padding:0 var(--m)}.tete1.bleu .input,.clair .tete1.bleu .input,.tete1.bleu .plein,.clair .tete1.bleu .plein{background:#ffffff2e;color:#fff;font-weight:600}.tete1.bleu .input{padding:0 8px;gap:8px}
 .bleu .soldes small{color:#ffffffa8;font-size:.6em;line-height:1;letter-spacing:-1px}.bleu .soldes button{padding-top:20px}.bleu .soldes button:nth-child(2) .f0{font-size:48px;letter-spacing:-1.8px}.bleu .pts i{background:#fff}.bleu .gestes span,.clair .bleu .gestes span{background:#fff;color:#1d43a8}
 .tete-c{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:8px 16px 0}.tete-c button{color:var(--acc);font:var(--f5);font-family:var(--police);font-weight:600;padding:12px 0 12px 12px}.nb{min-width:28px;height:28px;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font:var(--f5);font-family:var(--police);font-weight:700}.voir{display:block;background:var(--acc);color:#fff;border-radius:var(--r-puce);padding:8px 14px;font:var(--f5);font-family:var(--police);font-weight:600}.tete-c+.li::before{display:none}
-.duo-t.onglet.seul>.scene{width:100%}
-/* le panneau clair sous la tête bleue de Tino */
-.panneau{margin:24px calc(var(--m)*-1) 0;padding:20px var(--m) 0;background:var(--fond);border-radius:var(--r-carte) var(--r-carte) 0 0;min-height:320px}.panneau>.sec:first-child,.tete-b+.ecran>.sec:first-child{margin-top:0}
+.tete-b+.ecran>.sec:first-child{margin-top:0}
 .mini{color:var(--t)}.mini .doux{color:var(--t2)}.puce.on{background:var(--pri);color:var(--pri-t)}#app.s-cherche .ecran{margin-top:12px}
 .voir,.nb{background:var(--tino)}
 /* L'analyse des conversations */
@@ -120,21 +118,19 @@
 #rep::placeholder{color:var(--wt2)}@media(prefers-reduced-motion:reduce){.bulle-t,.bulle-t.arrive{animation:none}}
 @media(max-height:700px){.r-carte .scene{height:140px}}
 
-/* ── La peau de WhatsApp, reprise de « Fil » (3), partout sauf chez Tino et dans l'entrée, qui gardent leur bleu ── */
+/* ── La peau de WhatsApp, reprise de « Fil » (3), partout sauf dans l'installation de Tino, qui garde son bleu, et l'entrée ── */
 :root{--bleu-t:#2852c4}.tino{background:#c9d8ff}
-#app:not(.nuit,.s-tino){--police:-apple-system,"SF Pro Text",system-ui,sans-serif;--ls:-.4px;--ls1:-.8px;--ls2:-.2px;--ls3:-.4px;--f1:700 40px/46px x;--f2:700 30px/36px x;--f3:600 17px/22px x;--f4:400 17px/22px x;--f5:400 15px/20px x;--f6:500 12px/16px x;--m:16px;--fond:#000;--carte:#161717;--carte2:#242626;--feuille:#161717;--sur-feuille:#323535;--seg:#454848;--filet:#ffffff14;--bord:none;--t:#fff;--t2:#a0a3a3;--t3:#5b5e5e;--acc:#21c063;--pri:#21c063;--pri-t:#0a0a0a;--tino:#21c063;--tino-t:#0a0a0a;--tino-f:#103529;--ok:#21c063;--ok-f:#21c063;--ok-d:#103529;--att:#ffb938;--att-d:#3a2d10;--ann:#ff7885;--inter:#3a3d3d;--badge:#21c063;--badge-t:#0a0a0a;--toast:#323535;--toast-t:#fff;--r-btn:25px;--r-carte:20px;--r-feuille:28px;--r-puce:18px;--r-pic:20px;--r-resa:17px;--r-jour:14px;--r-nav:32px;--nav:#1b1b1bd0;--nav-on:#ffffff1a;--nav-bord:inset 0 0 0 .5px #ffffff2b,0 6px 24px #0007;--nav-m:16px;--nav-b:calc(var(--bas) - 8px);--f0:700 68px/72px x;--glow:#0c2a20;font:var(--f4);font-family:var(--police);letter-spacing:var(--ls)}
-#app.clair:not(.nuit,.s-tino){--fond:#fff;--carte:#f6f5f4;--carte2:#eae8e6;--feuille:#fff;--sur-feuille:#e2e0dd;--seg:#fff;--filet:#00000014;--t:#0a0a0a;--t2:#626565;--t3:#b1b4b4;--acc:#15803d;--pri:#1daa61;--pri-t:#fff;--tino:#1daa61;--tino-t:#fff;--tino-f:#d0fecf;--ok:#0f7a42;--ok-d:#d0fecf;--att:#8a5a00;--att-d:#fdf0d2;--ann:#c8203a;--inter:#c8c6c3;--badge:#1daa61;--badge-t:#fff;--nav:#ffffffd9;--nav-on:#0000000f;--nav-bord:inset 0 0 0 .5px #fff,0 6px 24px #0002;--toast:#1c1e1e;--toast-t:#fff}
-#app:not(.nuit,.s-tino){--haut-fond:var(--fond);background:var(--fond)}#app.s-chat:not(.nuit),#app.s-rencontre{--haut-fond:#0a0a0a}#app.clair:is(.s-chat,.s-rencontre){--haut-fond:#f5f1eb}
-#app:not(.nuit,.s-tino,.s-chat)>:is(.haut,.tete-b),#app:not(.nuit,.s-tino,.s-chat)>.haut .i44{color:var(--t)}#app:not(.nuit,.s-tino)>.tete-b .i44{color:var(--t);background:var(--carte2)}
+#app:not(.nuit){--police:-apple-system,"SF Pro Text",system-ui,sans-serif;--ls:-.4px;--ls1:-.8px;--ls2:-.2px;--ls3:-.4px;--f1:700 40px/46px x;--f2:700 30px/36px x;--f3:600 17px/22px x;--f4:400 17px/22px x;--f5:400 15px/20px x;--f6:500 12px/16px x;--m:16px;--fond:#000;--carte:#161717;--carte2:#242626;--feuille:#161717;--sur-feuille:#323535;--seg:#454848;--filet:#ffffff14;--bord:none;--t:#fff;--t2:#a0a3a3;--t3:#5b5e5e;--acc:#21c063;--pri:#21c063;--pri-t:#0a0a0a;--tino:#21c063;--tino-t:#0a0a0a;--tino-f:#103529;--ok:#21c063;--ok-f:#21c063;--ok-d:#103529;--att:#ffb938;--att-d:#3a2d10;--ann:#ff7885;--inter:#3a3d3d;--badge:#21c063;--badge-t:#0a0a0a;--toast:#323535;--toast-t:#fff;--r-btn:25px;--r-carte:20px;--r-feuille:28px;--r-puce:18px;--r-pic:20px;--r-resa:17px;--r-jour:14px;--r-nav:32px;--nav:#1b1b1bd0;--nav-on:#ffffff1a;--nav-bord:inset 0 0 0 .5px #ffffff2b,0 6px 24px #0007;--nav-m:16px;--nav-b:calc(var(--bas) - 8px);--f0:700 68px/72px x;--glow:#0c2a20;font:var(--f4);font-family:var(--police);letter-spacing:var(--ls)}
+#app.clair:not(.nuit){--fond:#fff;--carte:#f6f5f4;--carte2:#eae8e6;--feuille:#fff;--sur-feuille:#e2e0dd;--seg:#fff;--filet:#00000014;--t:#0a0a0a;--t2:#626565;--t3:#b1b4b4;--acc:#15803d;--pri:#1daa61;--pri-t:#fff;--tino:#1daa61;--tino-t:#fff;--tino-f:#d0fecf;--ok:#0f7a42;--ok-d:#d0fecf;--att:#8a5a00;--att-d:#fdf0d2;--ann:#c8203a;--inter:#c8c6c3;--badge:#1daa61;--badge-t:#fff;--nav:#ffffffd9;--nav-on:#0000000f;--nav-bord:inset 0 0 0 .5px #fff,0 6px 24px #0002;--toast:#1c1e1e;--toast-t:#fff}
+#app:not(.nuit){--haut-fond:var(--fond);background:var(--fond)}#app.s-chat:not(.nuit),#app:is(.s-rencontre,.s-ask,.sur-fil){--haut-fond:#0a0a0a}#app.clair:is(.s-chat,.s-rencontre,.s-ask,.sur-fil){--haut-fond:#f5f1eb}
+#app:not(.nuit,.s-chat)>:is(.haut,.tete-b),#app:not(.nuit,.s-chat)>.haut .i44{color:var(--t)}#app:not(.nuit)>.tete-b .i44{color:var(--t);background:var(--carte2)}
 #app.s-accueil .bleu{color:var(--t)}#app.s-accueil .bleu .doux,#app.s-accueil .bleu .soldes small{color:var(--t2)}#app.s-accueil .tete1.bleu :is(.input,.plein){background:var(--carte2);color:var(--t)}#app.s-accueil .tete1.bleu .input{color:var(--t2);font-weight:400}#app.s-accueil .bleu .gestes span{background:var(--carte2);color:var(--acc)}#app.s-accueil .bleu .gestes button:first-child span{background:var(--pri);color:var(--pri-t)}#app.s-accueil .bleu .pts i{background:var(--t)}
-#app:not(.nuit,.s-tino) :is(.voir,.nb){background:var(--pri);color:var(--pri-t)}#app:not(.nuit,.s-tino) .bleu-i{background:var(--tino-f);color:var(--acc)}
-.vert-p{background:var(--pri);color:var(--pri-t)}#app:not(.nuit,.s-tino) .puce.on{background:var(--tino-f);color:#d9fdd3}#app.clair:not(.nuit,.s-tino) .puce.on{color:#15603e}
+#app:not(.nuit) :is(.voir,.nb){background:var(--pri);color:var(--pri-t)}#app:not(.nuit) .bleu-i{background:var(--tino-f);color:var(--acc)}
+.vert-p{background:var(--pri);color:var(--pri-t)}#app:not(.nuit) .puce.on{background:var(--tino-f);color:#d9fdd3}#app.clair:not(.nuit) .puce.on{color:#15603e}
 .gd{display:flex;gap:8px}.pleine{margin:4px calc(var(--m)*-1) 0}.ann-s{display:block}#app:has(.ig-l){background:#0c1014!important}#app.clair:has(.ig-l){background:#fff!important}
 .mois3{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px 0}/* les mois côte à côte : le défilement du téléphone, un mois à la fois */
 .mois-p{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin:4px calc(var(--m)*-1) 0}.mois-p::-webkit-scrollbar{display:none}.mois-p>.mois3{flex:0 0 100%;padding:0 var(--m);align-content:start;scroll-snap-align:start;scroll-snap-stop:always}.frise{overscroll-behavior-x:contain}.cal{overflow-anchor:none}
 .mois3 button{height:48px;display:grid;place-items:center;position:relative}.mois3 b{position:absolute;font:var(--f5);font-family:var(--police);font-weight:600}.mois3 .passe{opacity:.45}.mois3 .on{opacity:1}.mois3 .on::before{content:"";position:absolute;width:32px;height:32px;border-radius:50%;background:var(--t)}.mois3 .on b{color:var(--fond)}
-/* la barre du bas garde sa place et ses lettres chez Tino : seule sa couleur change, elle ne saute pas sous le doigt */
-#app.s-tino{--nav-m:16px}#app.s-tino>.nav{--police:-apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.4px}
 /* Les applis connectées de l'accueil (js/applis.js) : des icônes de téléphone et leur pastille, un tiroir en dessous */
 #app{--notif:#ff3b30;--notif-t:#fff}
 .applis-r{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0 14px}.applis-r button{display:flex;flex-direction:column;align-items:center;gap:8px;font:var(--f5);font-family:var(--police);font-weight:600;transition:opacity .25s}.ouverte .applis-r button:not(.on){opacity:.4}
@@ -142,3 +138,9 @@
 .appli em{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--notif);color:var(--notif-t);font:var(--f5);font-family:var(--police);font-weight:600;line-height:24px;font-style:normal;text-align:center}
 .applis-d{overflow:hidden}.applis-d>div{border-top:1px solid var(--filet);padding-bottom:4px}.applis .li+.li::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--filet)}
 .puce .points{gap:3px}.puce .points i{width:4px;height:4px}
+/* Parler à Tino (js/filtino.js) : les questions toutes prêtes au-dessus de la barre de saisie, les listes dans la largeur d'une bulle */
+.a-fil{padding-bottom:calc(var(--bas) + 118px)}.a-fil>*{flex:none}.wa-carte{align-self:flex-start;width:88%;margin-top:8px}.a-saisie{flex-wrap:wrap}.a-saisie .bande{flex:0 0 calc(100% + 28px);margin-inline:-14px;padding:4px 14px}.a-saisie .puce{color:var(--wt)}
+.a-fil .r-carte .tino{margin-bottom:12px}
+/* L'onglet Tino, repris de « Fil » (3) à la demande d'Adrien le 27/12 : noir et vert, lui au centre, trois cartes dessous. Le bleu ne reste que dans l'installation. */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.trio button{height:64px;border-radius:var(--r-carte);background:var(--carte);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--t);font:var(--f5);font-family:var(--police)}.trio .ic{color:var(--tino)}.trio button:active{background:var(--carte2)}
+.wa-carte .vert{background:none;color:var(--ok)}

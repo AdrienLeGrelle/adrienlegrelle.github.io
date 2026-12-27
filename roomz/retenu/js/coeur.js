@@ -107,13 +107,14 @@ function peindre() {
   // un onglet, ou l'écran d'où l'on vient, se retrouve là où on l'avait laissé
   if (peindre.cle) DEFILS[peindre.cle] = pos
   const garde = meme ? pos : (estTab(c.s) || peindre.retour) && DEFILS[cle] || {}; peindre.retour = false
-  el.className = `v${V} s-${c.s}` + (APP.nuit(c) ? ' nuit' : S.clair ? ' clair' : '') + (entree() ? ' entree' : '')
+  const t2 = c.s === 'ask' && tinoLa(), ong = t2 ? 'tino' : c.s // la conversation avec Tino est l'autre côté de son onglet (js/filtino.js)
+  el.className = `v${V} s-${ong}${t2 ? ' sur-fil' : ''}` + (APP.nuit(c) ? ' nuit' : S.clair ? ' clair' : '') + (entree() ? ' entree' : '')
   const f = (APP.ecrans[c.s] || COMMUN[c.s])
-  const barre = S.pile.length === 1 && avecNav(c.s), nav0 = barre && el.querySelector(':scope>.nav')
+  const barre = t2 || S.pile.length === 1 && avecNav(c.s), nav0 = barre && el.querySelector(':scope>.nav')
   const ecran = typo((CADRE ? barreEtat(c) : '') + f(c.a)), dessus = typo((S.sheet ? `<div class="voile" data-a="fermer"></div><section class="feuille" role="dialog" aria-modal="true"><i class="poignee"></i>${feuille(S.sheet)}</section>` : '')
     + (S.toast ? `<div class="toast" role="status">${S.toast}</div>` : '') + (CADRE ? '<i class="fin"></i>' : ''))
   // la barre du bas n'est jamais recréée d'un onglet à l'autre : sa pastille glisse, et le doigt la garde
-  if (nav0) { [...el.children].forEach((n) => { if (n !== nav0) n.remove() }); nav0.insertAdjacentHTML('beforebegin', ecran); nav0.insertAdjacentHTML('afterend', dessus); majNav(nav0, c.s) } else el.innerHTML = ecran + (barre ? typo(APP.nav(c.s)) : '') + dessus
+  if (nav0) { [...el.children].forEach((n) => { if (n !== nav0) n.remove() }); nav0.insertAdjacentHTML('beforebegin', ecran); nav0.insertAdjacentHTML('afterend', dessus); majNav(nav0, ong) } else el.innerHTML = ecran + (barre ? typo(APP.nav(ong)) : '') + dessus
   el.querySelectorAll('input,textarea').forEach((n) => { n.spellcheck = false; n.setAttribute('autocorrect', 'off') }) // ni souligné rouge, ni mot changé tout seul
   el.querySelectorAll('textarea').forEach(hauteur)
   el.querySelectorAll('[data-sc]').forEach((n) => { const p = garde[n.dataset.sc]; if (n.dataset.bas !== undefined) n.scrollTop = 1e6; else if (p) { n.scrollTop = p[0]; n.scrollLeft = p[1] } })
@@ -131,9 +132,9 @@ function bouge(dir, f) {
   document.startViewTransition(() => { f(); peindre() }).finished.catch(() => {})
 }
 const estTab = (s) => APP.tabs.some((t) => t[0] === s)
-const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.includes(s) && versClient(s, a)) return; const top = estTab(s) && !a; if (top && cur().s === s && S.pile.length === 1) { const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
+const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.includes(s) && versClient(s, a) || versTino(s)) return; const top = estTab(s) && !a; if (top && cur().s === s && S.pile.length === 1) { const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
 /* Venu de l'autre côté d'une fiche client, on y revient d'abord */
-const back = () => cur().de && cur().de !== cur().s && !S.sheet ? glisserVers(COTES.indexOf(cur().de)) : bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
+const back = () => cur().s === 'ask' && !S.sheet && S.pile.length > 1 && S.pile[S.pile.length - 2].s === 'tino' && versTino('tino') ? null : cur().de && cur().de !== cur().s && !S.sheet ? glisserVers(COTES.indexOf(cur().de)) : bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
 const ouvrir = (k, a) => bouge('feuille', () => { if (k === 'modifier') S.edit = null; S.sheet = { k, a } })
 const fermer = (puis) => { bouge('feuille', () => { S.sheet = null; S.neuve = null }); if (puis) setTimeout(puis, 320) }
 /** Repeindre sans gêner quelqu'un qui écrit. */
@@ -188,24 +189,6 @@ function envoyer(id, texte, i) {
   dire('Envoyé', true)
 }
 
-/* ── Parler à Tino ── */
-const SUGG = ['Qui arrive aujourd’hui ?', 'Il reste quoi samedi ?', 'Qui doit payer ?', 'Prolonge Carla d’une nuit']
-function repliquer(l) {
-  l = l.toLowerCase()
-  if (/arriv/.test(l)) return { t: `${pluriel(arr(AUJ).length, 'arrivée')} aujourd’hui, dès 14 h.`, card: 'arr' }
-  if (/samedi|reste quoi|place|libre|dispo/.test(l)) return { t: `Samedi 19, ${occ(19).length} chambres sur ${TOT} sont prises. ${phraseLibre(19)}` }
-  if (/pay|doit|encaiss/.test(l)) return { t: dus().length ? 'Voici ce qu’il reste à encaisser chez les clients de ce soir.' : 'Tout le monde a payé.', card: 'du' }
-  if (/carla|prolong/.test(l)) return resa('carla').b >= 24 ? { t: 'C’est déjà fait : Carla part le 24.' } : { t: 'Carla Núñez resterait jusqu’au jeudi 24. La double est libre. Je le fais et je la préviens ?', card: 'carla' }
-  if (/attend|valid|répon/.test(l)) return { t: act().length ? 'Ils attendent votre réponse.' : 'Personne ne vous attend.', card: act().length ? 'act' : null }
-  if (/prix|tarif/.test(l)) return { t: 'Vos prix sont ici. Vous les changez, je m’en sers tout de suite.', lien: ['Chambres et prix', 'go chambres'] }
-  return { t: 'Cette maquette ne sait répondre qu’aux questions proposées juste en dessous.' }
-}
-function demander(t) {
-  S.ask.push({ me: 1, t }); S.pense = true; if (cur().s !== 'ask' && !APP.askIci) bouge('avant', () => { S.sheet = null; S.pile.push({ s: 'ask' }) }); else { S.sheet = null; peindre() }
-  if (window.TINO) TINO.jouer('pense', 1100)
-  setTimeout(() => { S.pense = false; S.ask.push(repliquer(t)); peindre(); if (window.TINO) TINO.jouer('propose', 2200) }, 1100)
-}
-
 const texteDe = (sel) => { const z = el.querySelector(sel); return z ? z.value.trim() : '' }
 function envoiLien(c, r, somme) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), neuf: 1 }); c.h = '9:42'; r.lien = '9:42' }
 const retenir = (t, v) => { let g = S.regles.find((x) => x[0] === 'Appris de vous'); if (!g) S.regles.unshift(g = ['Appris de vous', []]); g[1].push([t, v]) }
@@ -255,7 +238,7 @@ const ACT = {
   // Tino
   ask: (t) => demander(t), dicter: () => { const v = texteDe('#q'); if (v) { el.querySelector('#q').value = ''; demander(v) } else ouvrir('vocal') },
   vocalfin: () => { S.sheet = null; demander('Prolonge Carla d’une nuit') },
-  carla: () => { const r = resa('carla'); if (r.b === 23) { r.b = 24; r.total += T.dbl.prix; S.ask.push({ t: `C’est fait. Il reste ${fmt(T.dbl.prix)} à encaisser. Carla est prévenue sur WhatsApp.` }); S.log.unshift(['9:42', 'Séjour de Carla prolongé', 'Double · jusqu’au 24 déc.', '']) } peindre() },
+  carla: () => { const r = resa('carla'); if (r.b === 23) { r.b = 24; r.total += T.dbl.prix; S.ask.push({ neuf: 1, t: `C’est fait. Il reste ${fmt(T.dbl.prix)} à encaisser. Carla est prévenue sur WhatsApp.` }); S.log.unshift(['9:42', 'Séjour de Carla prolongé', 'Double · jusqu’au 24 déc.', '']) } peindre() },
   mode: (i) => { const m = S.modes[+i]; if (m[2] < 0) { dire('Celle-ci reste toujours à vous.'); return } m[2] = m[2] ? 0 : 1; peindre() },
   actif: () => { S.actif = !S.actif; dire(S.actif ? 'Tino répond à nouveau.' : 'Tino est en pause. Vous répondez à tout.') },
   trait: (i) => { S.traits[i][2] = S.traits[i][2] ? 0 : 1; peindre() },
