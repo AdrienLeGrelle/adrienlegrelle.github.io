@@ -46,7 +46,7 @@ const REGLES = () => [
 let S
 const neuf = () => ({
   pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(),
-  appli: 'whatsapp', vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false,
+  appli: 'whatsapp', vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], libre: { n: 0, m: '' }, cherchePaie: '',
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
   ask: [{ t: 'Bonjour Inés. Dites-moi ce que vous voulez faire.' }],
@@ -85,7 +85,7 @@ const vecu = () => S.ob.fini && !S.premier
 const dureeTino = () => !S.ob.fini ? 'S’installe. Rien ne part sans vous.' : !S.actif ? 'En pause. Vous répondez à tout.' : vecu() ? `Au travail. ${pluriel(S.log.length, 'réponse')} ce matin.` : 'Au travail. C’est son premier jour.'
 const auTravail = () => S.ob.fini && S.actif
 const somme = (l, f) => l.reduce((n, x) => n + f(x), 0)
-const encaisse = () => somme(S.resas.filter((r) => r.a <= 31), (r) => r.paid)
+const encaisse = () => somme(S.resas.filter((r) => r.a <= 31), (r) => r.paid) + somme(S.extras, (x) => x.paid)
 const libres = (d) => TYPES.map((t) => [t, t.n - occ(d, t.id).length]).filter((x) => x[1] > 0)
 const phraseLibre = (d) => { const r = libres(d); return r.length ? 'Il reste ' + r.map(([t, n]) => n === 1 ? t.art : `${n} ${t.pl.toLowerCase()}`).join(', ').replace(/, ([^,]*)$/, ' et $1') + '.' : 'Tout est complet.' }
 const ST = { ok: ['Confirmée', 'ok', 'check'], att: ['En attente', 'att', 'clock'], bloc: ['Bloquée', 'att', 'lock'], ann: ['Annulée', 'ann', 'x'] }
@@ -216,7 +216,7 @@ const ACT = {
   passer: () => { clearTimeout(APP.tc); vu(1); bouge('fondu', () => { S = { ...neuf(), clair: S.clair }; S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] } }) },
   onboarding: () => { vu(0); bouge('fondu', () => { S = { ...neuf(), clair: S.clair, pile: [{ s: 'num' }] } }) },
   go: (x) => { const [s, a] = x.split(':'); go(s, a) }, back, fermer: () => fermer(), annuler: () => { const f = S.defait; S.toast = null; S.defait = null; clearTimeout(tt); if (f) f() },
-  sheet: (x) => { const [k, ...a] = x.split(':'); ouvrir(k, a.join(':')) },
+  sheet: (x) => { const [k, ...a] = x.split(':'); if (k === 'encaisser') S.mont = null; ouvrir(k, a.join(':')) },
   // les fils
   idee: (x) => { const [id, i] = x.split(':'); envoyer(id, null, +i) },
   envoie: (id) => { const v = texteDe('.saisie textarea'); if (!v) return; const c = conv(id), i = S.choisi[id], corrige = i !== undefined && c.drafts && c.drafts[i].t !== v; envoyer(id, v); if (corrige) dire('Correction apprise.') },
@@ -242,8 +242,8 @@ const ACT = {
   // réservations
   checkin: (id) => { const r = resa(id); r.in = !r.in; dire(r.in ? 'Arrivée notée.' : 'Arrivée annulée.') },
   encaisse: (x) => {
-    const [id, how] = x.split(':'), r = resa(id), avant = { paid: r.paid, st: r.st }, du = reste(r)
-    if (how === 'esp') { r.paid = r.total; r.st = 'ok'; S.fait++; fermer(() => { S.defait = () => { Object.assign(r, avant); peindre() }; dire(`Encaissé ${fmt(du)}`, true) }) } else { const c = r.conv && conv(r.conv); if (c) envoiLien(c, r, du); r.lien = '9:42'; fermer(() => dire('Lien envoyé. On attend le paiement.')) }
+    const [id, how] = x.split(':'), r = resa(id), avant = { paid: r.paid, st: r.st, total: r.total, sup: r.sup }, du = aEncaisser(r)
+    if (how === 'esp') { payer(r); fermer(() => { S.defait = () => { Object.assign(r, avant); peindre() }; dire(`Encaissé ${fmt(du)}`, true) }) } else { const c = r.conv && conv(r.conv); if (c) envoiLien(c, r, du); r.lien = '9:42'; S.mont = null; fermer(() => dire('Lien envoyé. On attend le paiement.')) }
   },
   supplement: (x) => { const [id, i] = x.split(':'), r = resa(id), o = S.options[+i], n = /personne/.test(o[2]) ? r.pers : 1; r.total += o[1] * n; r.sup = [...(r.sup || []), [o[0], o[1] * n]]; fermer(() => dire(`${o[0]} ajouté. Il reste ${fmt(reste(r))} à payer.`)) },
   // on essaie dans la feuille, rien ne change avant « Enregistrer »
@@ -293,6 +293,7 @@ document.addEventListener('input', (e) => {
   const z = e.target
   if (z.matches('textarea')) { hauteur(z); plein(z) }
   if (z.id === 'cherche') { S.cherche = z.value; const l = el.querySelector('#resultats'); if (l) l.innerHTML = resultats(z.value) }
+  if (z.id === 'qui') { S.cherchePaie = z.value; majPaie() }
   if (z.id === 'cmd' && APP.commandes) { const l = el.querySelector('#commandes'); if (l) l.innerHTML = APP.commandes(z.value) }
 })
 /* La page qui montre les quatre téléphones commande les écrans par message. */

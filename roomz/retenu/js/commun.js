@@ -43,7 +43,7 @@ function resultats(q) {
 }
 
 /* ── Une réservation ── */
-const ficheActions = (r) => r.st === 'ann' ? '' : `<div class="pile-b mt16">${V !== 3 && reste(r) && r.st !== 'bloc' ? btn(`Encaisser ${fmt(reste(r))}`, `sheet encaisser:${r.id}`, 'pri') : ''}${r.st === 'ok' && r.a === AUJ ? btn(r.in ? 'Arrivée notée' : 'Voyageur arrivé', `checkin ${r.id}`, r.in ? '' : reste(r) ? '' : 'pri', r.in ? 'check' : 'arrivee') : ''}</div>`
+const ficheActions = (r) => r.st === 'ann' ? '' : `<div class="pile-b mt16">${V !== 3 && reste(r) && r.st !== 'bloc' ? barreEncaisser(r) : ''}${r.st === 'ok' && r.a === AUJ ? btn(r.in ? 'Arrivée notée' : 'Voyageur arrivé', `checkin ${r.id}`, r.in ? '' : reste(r) ? '' : 'pri', r.in ? 'check' : 'arrivee') : ''}</div>`
 const ficheDetail = (r) => carte(
   li({ i: 'calendar', t: `${quand(r.a)} → ${quand(r.b).toLowerCase()}`, s: `${dd(r.a)} au ${dd(r.b)} · ${nuits(r.b - r.a)}` }), li({ i: 'bed', t: T[r.type].nom, s: r.ferme ? 'Fermée par vous' : pers(r.pers) }),
   li({ av: `<span class="pic">${chan(r.chan, 24)}</span>`, t: r.ferme ? 'Personne ne peut la réserver' : CHAN[r.chan][0], s: r.ferme ? 'Travaux, famille, repos' : r.st === 'bloc' ? 'Bloquée par son calendrier' : 'Réservé par ce canal' }))
@@ -104,7 +104,7 @@ const COMMUN = {
   perso: () => page('Zone Perso', `<p class="doux">Tino ne lit jamais ces conversations et n’y répond pas.</p><div class="mt16">${carte(obVues().filter((c) => c.cat === 'perso').map((c) => li({ av: ava(c, 44), t: esc(c.name), a: `sheet ranger:${c.id}` })))}</div>`),
   /* se connecter (num, code) et la conversation avec Tino : js/rencontre.js */
 }
-const pave = () => `<div class="pave">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'x'].map((k) => k === '' ? '<span></span>' : `<button data-a="touche ${k}" ${k === 'x' ? 'aria-label="Effacer"' : ''}>${k === 'x' ? ic('effacer', 26, 1.8) : k}</button>`).join('')}</div>`
+const pave = (a = 'touche', coin = '') => `<div class="pave">${[1, 2, 3, 4, 5, 6, 7, 8, 9, coin, 0, 'x'].map((k) => k === '' ? '<span></span>' : `<button data-a="${a} ${k}" ${k === 'x' ? 'aria-label="Effacer"' : ''}>${k === 'x' ? ic('effacer', 26, 1.8) : k}</button>`).join('')}</div>`
 const hotelCorps = () => `${carte(li({ i: 'play', t: 'Voir l’onboarding', s: 'Du numéro à « Ready. »', a: 'onboarding' }))}${sec('Votre hôtel', carte(li({ i: 'building', t: 'Établissement', a: 'go etablissement' }), li({ i: 'bed', t: 'Chambres et prix', a: 'go chambres' }), li({ i: 'plus', t: 'Suppléments', a: 'go options' }), li({ i: 'globe', t: 'Page de réservation', a: 'go pageresa' })))}
   ${sec('Ce qui est relié', carte(li({ i: 'chat', t: 'Messageries et calendriers', s: 'WhatsApp, Instagram, Booking…', a: 'go canaux' }), li({ i: 'card', t: 'Paiements', s: 'Mercado Pago', a: 'go paiements' })))}
   ${sec('Vous et l’équipe', carte(li({ i: 'users', t: 'Équipe', s: pluriel(S.equipe.length, 'personne'), a: 'go equipe' }), li({ i: 'lock', t: 'Zone Perso', a: 'go perso' }), li({ i: 'trendUp', t: 'Chiffres du mois', a: 'go chiffres' }), li({ i: 'soleil', t: 'Affichage clair', a: 'clair', on: S.clair })))}
@@ -128,6 +128,7 @@ function feuille({ k, a }) {
     joindre: () => `<h2>Joindre</h2><p></p>${carte(li({ i: 'link', t: 'Lien de paiement', s: c.resa ? 'Mercado Pago' : 'Avec la chambre et les dates', a: `lien ${a}` }), li({ i: 'bed', t: 'Les chambres libres', s: 'Avec les prix', a: `dispos ${a}` }), li({ i: 'image', t: 'Photo', a: 'rien' }), li({ i: 'pin', t: 'Où nous trouver', a: `lieu ${a}` }))}`,
     encaisser: () => choixPaye(r),
     especes: () => feuilleEspeces(r),
+    montant: () => feuilleMontant(r), libre: () => feuilleLibre(a), qr: () => feuilleQR(extra(a)), qrenvoi: () => feuilleQRenvoi(extra(a)),
     supplement: () => `<h2>Ajouter un supplément</h2><p>${esc(r.name)}</p>${carte(S.options.map((o, i) => li({ t: o[0], s: o[2], d: o[1] ? fmt(o[1]) : 'Offert', a: `supplement ${a}:${i}` })))}`,
     modifier: () => `<h2>Modifier</h2><p>${esc(r.name)} · ${sejour(r)}</p><div class="carte"><div class="li"><span class="c"><b>Départ</b></span>${pas(dd(ed(r).b), `modif ${a}:b:-1`, `modif ${a}:b:1`, 'nuits')}</div><div class="li"><span class="c"><b>Voyageurs</b></span>${pas(ed(r).pers, `modif ${a}:p:-1`, `modif ${a}:p:1`, 'voyageurs')}</div></div><p class="mt12 centre">Nouveau total : <b class="fort">${fmt(r.total + (ed(r).b - r.b) * T[r.type].prix)}</b></p>${btn('Enregistrer et prévenir', `prevenir ${a}`, 'pri large')}`,
     annuler: () => `<h2>Annuler ${esc(r.name)} ?</h2><p>La chambre redevient libre. ${!r.paid ? 'Rien n’a encore été payé.' : r.a - AUJ >= 15 ? `C’est gratuit, on rend ${fmt(r.paid)}.` : `L’arrivée est ${r.a > AUJ ? `dans ${pluriel(r.a - AUJ, 'jour')}` : 'passée ou aujourd’hui'} : selon votre règle, les ${fmt(r.paid)} payés restent à vous.`}</p><div class="pile-b">${btn('Oui, annuler', `annuleresa ${a}`, 'dan')}${btn('Garder la réservation', 'fermer', 'pri')}</div>`,

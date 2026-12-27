@@ -22,7 +22,7 @@ document.documentElement.style.setProperty('--semis-n', semis('#1a1a1a')); docum
 const heureJour = (c) => c.h === 'Hier' ? 'Hier' : 'Aujourd’hui'
 /* Qui tient la conversation : dit là où l'application écrit « en ligne » */
 const tenue = (c) => c.tape ? '<em>écrit…</em>' : entree() ? 'en ligne' : c.cat === 'perso' ? 'Contact personnel' : c.main ? 'Vous avez la main' : !S.actif ? 'Tino est en pause' : c.cat === 'act' ? 'À vous de répondre' : S.ob.fini ? 'Tino s’en occupe' : CHAN[c.chan][0]
-const lienPay = (m) => `<span class="lien"><span class="lien-i">${chan('mercadopago', 34)}</span><span><b>${fmt(m.pay)}</b><small>${m.t.includes('seña') ? 'Acompte de 30 %' : 'Reste à payer'}</small><small class="dom">mercadopago.com.ar</small></span></span>`
+const lienPay = (m) => `<span class="lien"><span class="lien-i">${chan('mercadopago', 34)}</span><span><b>${fmt(m.pay)}</b><small>${m.pour || (m.t.includes('seña') ? 'Acompte de 30 %' : 'Reste à payer')}</small><small class="dom">mercadopago.com.ar</small></span></span>`
 
 function groupes(c) { // une bulle sait si elle ouvre ou ferme sa série
   return c.msgs.map((m, i) => { const n = (k) => { const x = c.msgs[k]; return x && !x.sys && !x.note && !!x.me === !!m.me }; return { m, i, tete: !n(i - 1), fin: !n(i + 1) } })

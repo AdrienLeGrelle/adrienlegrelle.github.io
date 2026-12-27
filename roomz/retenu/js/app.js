@@ -30,7 +30,7 @@ const APP = {
       ${S.ob.fini ? '' : `<div class="mt12">${carte(li({ av: tino(44), t: 'Tino arrive aujourd’hui', s: 'Faites connaissance, 2 minutes', a: 'reprendre' }))}</div>`}
       <div class="mt12">${carte(tete('Arrivées du jour', '<button data-a="go calendrier">Calendrier</button>'), ...arr(AUJ).map(liResa))}</div></main>`
     },
-    encaisser: () => page('Encaisser', `<div class="centre"><p class="doux">Qui paie ?</p><p class="f1">${fmt(somme(dus(), reste))}</p></div><div class="mt24">${dus().length ? carte(dus().map((r) => li({ av: ava(r, 44), t: esc(r.name), s: T[r.type].nom, d: fmt(reste(r)), ds: 'à payer', a: `sheet encaisser:${r.id}` }))) : vide('Tout est payé', 'Personne ne vous doit rien ce soir.')}</div>${sec('En attente du paiement', carte(S.resas.filter((r) => r.st === 'att').map((r) => li({ av: ava(r, 44), t: esc(r.name), s: 'Lien envoyé, chambre gardée', d: fmt(acompte(r)), ds: 'acompte', a: `go resa:${r.id}` }))))}`),
+    encaisser: () => pageEncaisser(), // js/paye.js
     calendrier: () => calendrierR(), // js/glisse.js
     discussions: () => {
       if (entree()) return listeEntree()
@@ -53,6 +53,7 @@ const APP = {
   // la rencontre avec Tino et l'écran sans contact restent de nuit
   nuit: (c) => ['tap', 'num', 'code', 'guide'].includes(c.s) || c.s === 'tino' && !S.ob.fini && !S.ob.tard,
   apres: (c) => {
+    if (c.s === 'accueil') S.cherchePaie = ''
     if (c.s === 'calendrier') calApres()
     anaAvance(); gApres(c); jouerModes(); if (c.s === 'rencontre') { S.r.msgs.forEach((m) => { delete m.neuf }); rAvance() }
     // le code reçu se remplit tout seul, comme sur iPhone
