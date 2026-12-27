@@ -26,3 +26,7 @@
 .ch-p{position:relative;margin:16px 0 12px}.ch-p .i44{position:absolute;right:3px;top:3px;color:var(--t2);display:none}.cherche .ch-p{margin-top:0}.cherche .ch-p .i44{display:grid}.cherche .input{padding-right:48px}.cherche :is(.rap,.total-p){display:none}.feuille>.qui-l{margin:16px 0 -8px}
 /* La barre verte : elle encaisse, et son bout change le montant */
 .enc{display:flex;align-items:center;height:56px;border-radius:28px;background:var(--pri);color:var(--pri-t);font-weight:600;overflow:hidden}.enc button{height:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap}.enc button:first-child{flex:1;min-width:0}.enc button+button{gap:6px;margin:6px 6px 6px 0;height:44px;padding:0 14px;border-radius:22px;background:color-mix(in srgb,var(--pri-t) 16%,transparent);font:var(--f5);font-family:var(--police);font-weight:600}.enc button:active{opacity:.6}
+/* Le « + » de la feuille d'envoi, et le numéro d'un inconnu */
+.tete-f{display:flex;align-items:center;gap:12px;margin:8px 0 16px}.tete-f>div{flex:1;min-width:0}.tete-f h2{margin:0}.num-f{display:flex;flex-direction:column;align-items:center;--verre-e:var(--sur-feuille)}.num-f .entre-p{margin-top:8px}.num-f .entre-n{margin:20px 0 12px}
+/* la feuille garde sa hauteur pendant qu'on cherche */
+.feuille:has(#ldest){height:88%}.feuille #ldest>.carte{background:var(--carte2)}.feuille #ldest .li:active{background:var(--sur-feuille)}

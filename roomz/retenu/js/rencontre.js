@@ -9,14 +9,14 @@ const PAYS = {
 const PAYS_ICI = (() => { let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch (e) {} return (Object.entries({ Paris: 'FR', Madrid: 'ES', Santiago: 'CL', La_Paz: 'BO', Lima: 'PE', Montevideo: 'UY', Asuncion: 'PY', Bogota: 'CO', Guayaquil: 'EC', Mexico_City: 'MX', Sao_Paulo: 'BR', New_York: 'US' }).find(([k]) => z.endsWith('/' + k)) || [0, 'AR'])[1] })()
 const lePays = () => PAYS[S.pays || PAYS_ICI]
 const tailleNum = () => lePays()[3].reduce((a, b) => a + b, 0)
-const enGroupes = (n) => { let i = 0; return lePays()[3].map((k) => n.slice(i, i += k)).filter(Boolean).join(' ') }
+const enGroupes = (n, p = lePays()) => { let i = 0; return p[3].map((k) => n.slice(i, i += k)).filter(Boolean).join(' ') }
 const sansAccent = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const listePays = (q) => { const l = Object.entries(PAYS).filter(([, p]) => sansAccent(p[1] + ' +' + p[2]).includes(sansAccent(q.trim()))); return l.length ? carte(l.map(([k, p]) => li({ av: `<span class="drap">${p[0]}</span>`, t: p[1], ds: '+' + p[2], a: `pays ${k}` }))) : '<p class="doux centre">Aucun pays trouvé.</p>' }
-const feuillePays = () => `<h2>Votre pays</h2><label class="input mt12">${ic('search', 20)}<input id="qpays" placeholder="Chercher" autocomplete="off"></label><div id="lpays" class="mt12">${listePays('')}</div>`
+const feuillePays = (t = 'Votre pays') => `<h2>${t}</h2><label class="input mt12">${ic('search', 20)}<input id="qpays" placeholder="Chercher" autocomplete="off"></label><div id="lpays" class="mt12">${listePays('')}</div>`
 document.addEventListener('input', (e) => { if (e.target.id === 'qpays') el.querySelector('#lpays').innerHTML = listePays(e.target.value) })
 
 /* Le numéro se remplit rond par rond, découpé comme dans le pays choisi */
-const rondsNum = () => { let i = 0; return lePays()[3].map((k) => `<span>${Array.from({ length: k }, () => { const c = S.num[i]; return `<i class="${c ? 'mis' : i === S.num.length ? 'ici' : ''}">${(i++, c || '')}</i>` }).join('')}</span>`).join('') }
+const rondsNum = (num = S.num, p = lePays()) => { let i = 0; return p[3].map((k) => `<span>${Array.from({ length: k }, () => { const c = num[i]; return `<i class="${c ? 'mis' : i === num.length ? 'ici' : ''}">${(i++, c || '')}</i>` }).join('')}</span>`).join('') }
 /* Le numéro et le code : la même page, centrée, le pavé en bas */
 const pageEntree = (corps, bas = '') => `<button class="entre-x" data-a="passer">Passer</button><main class="ecran entre-e"><div class="entre-c"><span class="entre-l">${ic('bulle', 26, 2)}</span>${corps}</div>${bas}${pave()}</main>`
 COMMUN.num = () => pageEntree(`<h1 class="f2">Votre numéro<br>WhatsApp</h1><button class="entre-p" data-a="sheet pays" aria-label="Pays : ${lePays()[1]}, changer"><span class="drap">${lePays()[0]}</span>+${lePays()[2]}${ic('chevD', 16, 2.2)}</button><div class="entre-n" role="status" aria-label="${S.num ? enGroupes(S.num) : 'Numéro vide'}">${rondsNum()}</div><p class="aide">Vous recevez un code sur WhatsApp.</p>`, `<button class="btn pri large" data-a="go code" ${S.num.length < tailleNum() ? 'disabled' : ''}>Recevoir le code</button>`)

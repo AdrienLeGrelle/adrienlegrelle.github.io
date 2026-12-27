@@ -37,9 +37,9 @@ const cleEcran = (e) => { const q = deuxCotes(e); return q ? 'duo' + q.c.id : e.
 
 /* ── La fiche ── */
 const ou = (r) => r.st === 'ann' ? '' : r.b < AUJ ? `Parti le ${dd(r.b)}` : r.b === AUJ ? 'Part aujourd’hui' : r.a < AUJ || r.in ? 'Sur place' : r.a === AUJ ? 'Arrive aujourd’hui' : r.a === AUJ + 1 ? 'Arrive demain' : `Arrive dans ${r.a - AUJ} jours`
-const joindre = (c) => c.chan === 'whatsapp' ? `+54 9 388 555-0${100 + [...c.name].reduce((n, l) => (n * 7 + l.charCodeAt(0)) % 97, 3)}` : c.chan === 'instagram' ? '@' + (c.pseudo || sansAccent(c.name).replace(/[^a-z]+/g, '.')) : 'Messenger'
+const joindre = (c) => c.name[0] === '+' ? 'WhatsApp' : c.chan === 'whatsapp' ? `+54 9 388 555-0${100 + [...c.name].reduce((n, l) => (n * 7 + l.charCodeAt(0)) % 97, 3)}` : c.chan === 'instagram' ? '@' + (c.pseudo || sansAccent(c.name).replace(/[^a-z]+/g, '.')) : 'Messenger'
 const extrasDe = (c) => S.extras.filter((x) => x.st !== 'neuf' && x.conv === c.id)
-const prenom = (c) => esc(/^(Familia|Grupo|Club|Los|Escuela)/.test(c.name) ? c.name : c.name.split(' ')[0])
+const prenom = (c) => esc(/^(\+|Familia|Grupo|Club|Los|Escuela)/.test(c.name) ? c.name : c.name.split(' ')[0])
 const versFil = (c) => { const m = last(c); return carte(li({ av: `<span class="pic nu">${chan(c.chan, 40)}</span>`, t: c.cat === 'act' ? `<span class="ambre">${c.why}</span>` : CHAN[c.chan][0], s: `${m.me ? 'Vous : ' : ''}${esc(m.fr || m.t)}`, ds: c.h, a: `go chat:${c.id}` })) }
 function fiche({ r, c }) {
   const l = SAVOIR[c.id] || [], x = extrasDe(c), autres = resasDe(c).filter((y) => y !== r), actif = r && r.st !== 'ann'

@@ -12,7 +12,7 @@ const portrait = (k) => `https://randomuser.me/api/portraits/${k}.jpg`
 const TEINTES = ['#C7D7FE', '#FBD5C0', '#CDEBD5', '#F6E2A8', '#E3D3F5', '#BFE6EA']
 const ava = (o, s = 48, badge = true) => {
   const n = o.name || '?', t = TEINTES[(n.charCodeAt(0) + n.length) % 6]
-  return `<span class="ava" style="width:${s}px;height:${s}px;--t:${t};font-size:${s * .38}px"><b>${esc(n[0])}</b>${o.photo ? `<img src="${portrait(o.photo)}" decoding="sync" alt="" onerror="this.remove()">` : ''}${badge && o.chan ? `<i>${chan(o.chan, Math.max(16, s * .36))}</i>` : ''}</span>`
+  return `<span class="ava" style="width:${s}px;height:${s}px;--t:${t};font-size:${s * .38}px"><b>${n[0] === '+' ? ic('user', s * .5) : esc(n[0])}</b>${o.photo ? `<img src="${portrait(o.photo)}" decoding="sync" alt="" onerror="this.remove()">` : ''}${badge && o.chan ? `<i>${chan(o.chan, Math.max(16, s * .36))}</i>` : ''}</span>`
 }
 const tino = (s = 40, c = '') => `<span class="tino ${c}" style="width:${s}px;height:${s}px"><img src="../img/tino-tete.png" decoding="sync" draggable="false" alt="Tino"></span>`
 
