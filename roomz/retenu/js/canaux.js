@@ -21,7 +21,7 @@ document.documentElement.style.setProperty('--semis-n', semis('#1a1a1a')); docum
 
 const heureJour = (c) => c.h === 'Hier' ? 'Hier' : 'Aujourd’hui'
 /* Qui tient la conversation : dit là où l'application écrit « en ligne » */
-const tenue = (c) => c.tape ? '<em>écrit…</em>' : c.cat === 'perso' ? 'Contact personnel' : c.main ? 'Vous avez la main' : !S.actif ? 'Tino est en pause' : c.cat === 'act' ? 'À vous de répondre' : S.ob.fini ? 'Tino s’en occupe' : CHAN[c.chan][0]
+const tenue = (c) => c.tape ? '<em>écrit…</em>' : entree() ? 'en ligne' : c.cat === 'perso' ? 'Contact personnel' : c.main ? 'Vous avez la main' : !S.actif ? 'Tino est en pause' : c.cat === 'act' ? 'À vous de répondre' : S.ob.fini ? 'Tino s’en occupe' : CHAN[c.chan][0]
 const lienPay = (m) => `<span class="lien"><span class="lien-i">${chan('mercadopago', 34)}</span><span><b>${fmt(m.pay)}</b><small>${m.t.includes('seña') ? 'Acompte de 30 %' : 'Reste à payer'}</small><small class="dom">mercadopago.com.ar</small></span></span>`
 
 function groupes(c) { // une bulle sait si elle ouvre ou ferme sa série
@@ -31,21 +31,21 @@ const traduit = (c, m, i) => S.trad[c.id + i] && m.fr ? `<span class="fr">${esc(
 const onde = (n = 26) => Array.from({ length: n }, (_, i) => `<i style="height:${4 + Math.abs(Math.sin(i * 1.9) * Math.cos(i * .7)) * 17}px"></i>`).join('')
 
 function propositions(c, chanl) {
-  if (!c.drafts || !S.actif || S.choisi[c.id] !== undefined || c.main) return ''
+  if (entree() || !c.drafts || !S.actif || S.choisi[c.id] !== undefined || c.main) return ''
   const i = S.idee % c.drafts.length, d = c.drafts[i]
   return `<div class="idees"><p>Tino propose${c.drafts.length > 1 ? ' <button data-a="autreidee">Autre réponse</button>' : ''}</p><div class="idee"><button class="bulle fantome" data-a="corrige ${c.id}:${i}" aria-label="Modifier cette réponse">${d.pay ? lienPay(d) : ''}${esc(d.t)}<span class="fr">${esc(d.fr)}</span></button><button class="part" data-a="idee ${c.id}:${i}" aria-label="Envoyer cette réponse">${chanl === 'wa' ? pleinAvion(19) : ico(P.send, 19, 2.1)}</button></div></div>`
 }
 /* Qui a écrit : comme les noms dans un groupe */
-const par = (m, tete) => m.me && tete && m.by ? `<b class="par ${m.by === 'Tino' && S.ob.fini ? 't' : ''}">${m.by === 'Tino' && !S.ob.fini ? 'Inés' : m.by}</b>` : ''
+const par = (m, tete) => m.me && tete && m.by ? `<b class="par ${m.by === 'Tino' && S.ob.fini ? 't' : ''}">${m.by === 'Tino' && S.ob.fini ? 'Tino' : m.by === 'Inés' || m.by === 'Tino' ? esc(S.equipe[0].name) : m.by}</b>` : ''
 const prendre = (c) => S.ob.fini && S.actif && !c.main && (c.cat === 'tino' || c.cat === 'pay') && !c.tape ? `Tino répond ici. <button data-a="main ${c.id}">Prendre la main</button>` : ''
-const epingle = (c) => { const r = c.resa && resa(c.resa); return r ? r : null }
+const epingle = (c) => { if (entree()) return null; const r = c.resa && resa(c.resa); return r ? r : null }
 
 /* ── WhatsApp ── */
 function filWA(c) {
   const r = epingle(c), n = S.convs.filter((x) => x.nb && x.id !== c.id).length
   return `<div class="wa"><div class="wa-fond"></div>
   <div class="wa-fil" data-sc="fil" data-bas>${r ? '<div class="sous-epingle"></div>' : ''}<span class="wa-jour">${heureJour(c)}</span><span class="wa-sys">Touchez un message pour le lire en français</span>${groupes(c).map(({ m, i, tete, fin }) => m.sys ? `<span class="wa-sys ${m.neuf ? 'neuf' : ''}">${esc(m.sys)}${m.rendre && c.main ? ` <button data-a="main ${c.id}">Rendre à Tino</button>` : ''}</span>`
-    : m.note ? `<span class="wa-note ${m.neuf ? 'neuf' : ''}">${ic('lock', 12, 2.2)} ${esc(m.note)}</span>`
+    : m.note ? entree() ? '' : `<span class="wa-note ${m.neuf ? 'neuf' : ''}">${ic('lock', 12, 2.2)} ${esc(m.note)}</span>`
       : `<div class="bulle ${m.me ? 'moi' : 'eux'} ${tete ? 'tete' : ''} ${fin ? 'queue' : ''} ${m.neuf ? 'neuf' : ''} ${m.voc ? 'voc' : ''}" data-a="trad ${c.id + i}">${par(m, tete && c.cat !== 'perso')}${m.pay ? lienPay(m) : ''}${m.voc ? `<span class="vocal">${ava(m.me ? S.equipe[0] : c, 44, false)}${ico('M8 5.200v13.600L19 12Z', 26, 1.500, 'currentColor')}<span class="onde">${onde()}</span></span><small class="duree">${m.voc}</small><span class="fr">${esc(S.trad[c.id + i] ? m.fr : m.t)}</span>` : esc(m.t) + traduit(c, m, i)}<span class="cale ${m.me ? 'l' : ''}"></span><time>${m.h || ''}${m.me ? vu2(m.h !== '9:42') : ''}</time></div>`).join('')}
   ${c.tape ? '<div class="bulle eux queue tape neuf"><i></i><i></i><i></i></div>' : ''}${propositions(c, 'wa')}${prendre(c) ? `<span class="wa-sys">${prendre(c)}</span>` : ''}</div>
   <header class="wa-tete"><button class="verre retour" data-a="back" aria-label="Retour">${ico(P.chevL, 26, 2.300)}${n ? `<span>${n}</span>` : ''}</button><button class="qui" data-a="${c.cat === 'perso' ? 'rien' : `sheet contact:${c.id}`}">${ava(c, 38, false)}<span><b>${esc(c.name)}</b><small>${tenue(c)}</small></span></button><span class="verre duo"><button data-a="rien" aria-label="Appel vidéo">${ico(PI.wVideo, 26, 1.600)}</button><button data-a="rien" aria-label="Appeler">${ico(P.phone, 21, 1.700)}</button></span></header>

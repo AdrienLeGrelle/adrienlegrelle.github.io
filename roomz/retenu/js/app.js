@@ -12,10 +12,12 @@ const teteB = (t, d) => `<header class="tete-b grand bleu">${t}${d}</header>`
 const enTravail = () => ['conv', 'cal', 'pay'][(S.tour || 0) % 3]
 /* Tino a son onglet, au milieu et plus grand */
 const navR = (s) => `<nav class="nav">${APP.tabs.map(([k, l, i]) => `<button class="${k === s ? 'on' : ''} ${k === 'tino' ? 'mid' : ''}" data-a="go ${k}" ${k === s ? 'aria-current="page"' : ''}>${k === 'tino' ? tino(36) : ic(i, 24, 1.9)}${l}${k === 'discussions' && act().length ? `<em>${act().length}</em>` : ''}</button>`).join('')}</nav>`
-const MOIS1 = (f) => `<div class="mois">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((j) => `<span class="f6 doux">${j}</span>`).join('')}${'<span></span>'.repeat(VIDES())}${joursMois().map(f).join('')}</div>`
 const obBarres = (n, i, auto) => `<div class="barres">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'fait' : k === i ? (auto ? 'en' : 'fait') : ''}"><b></b></i>`).join('')}</div>`
+/* Repris de « Fil » (3) : l'anneau de remplissage du calendrier et la rangée de filtres */
+const anneau = (p, s = 40, w = 3) => { const r = (s - w) / 2, c = 2 * Math.PI * r; return `<svg class="ann-s" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" fill="none" stroke-width="${w}"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" stroke="var(--carte2)"/>${p ? `<circle cx="${s / 2}" cy="${s / 2}" r="${r}" stroke="var(--tino)" stroke-linecap="round" stroke-dasharray="${p * c} ${c}" transform="rotate(-90 ${s / 2} ${s / 2})"/>` : ''}</svg>` }
+const puces3 = () => `<div class="bande">${[['all', 'Toutes', 0], ['act', 'À vous', filtrer('act').length], ['pay', 'Lien envoyé', filtrer('pay').length], ['ig', 'Instagram', 0], ['ms', 'Messenger', 0], ['tino', 'Tino', 0], ['perso', 'Perso', 0], ...S.cats.map((c) => ['c:' + c, esc(c), 0])].map(([k, l, n]) => `<button class="puce ${S.filtre === k ? 'on' : ''}" data-a="filtre ${k}">${l}${n ? ` <i>${n}</i>` : ''}</button>`).join('')}<button class="puce" data-a="sheet categorie" aria-label="Nouvelle catégorie">${ic('plus', 18)}</button></div>`
 const APP = {
-  nom: 'Roomz', tabs: [['accueil', 'Accueil', 'maison'], ['calendrier', 'Calendrier', 'calendar'], ['tino', 'Tino', 'tino'], ['discussions', 'Messages', 'chat'], ['hotel', 'Hôtel', 'building']], debut: 0, obPlein: true, nav: navR,
+  nom: 'Roomz', tabs: [['accueil', 'Accueil', 'maison'], ['calendrier', 'Calendrier', 'calendar'], ['tino', 'Tino', 'tino'], ['discussions', 'Discussions', 'chat'], ['hotel', 'Hôtel', 'building']], debut: 0, obPlein: true, filtre: 'all', nav: navR,
   ecrans: {
     /* L'accueil vient de « Compte » (5) : le bleu, le grand chiffre, les quatre boutons ronds */
     accueil: () => {
@@ -31,10 +33,13 @@ const APP = {
       <div class="mt12">${carte(tete('Arrivées du jour', '<button data-a="go calendrier">Calendrier</button>'), ...arr(AUJ).map(liResa))}</div></main>`
     },
     encaisser: () => page('Encaisser', `<div class="centre"><p class="doux">Qui paie ?</p><p class="f1">${fmt(somme(dus(), reste))}</p></div><div class="mt24">${dus().length ? carte(dus().map((r) => li({ av: ava(r, 44), t: esc(r.name), s: T[r.type].nom, d: fmt(reste(r)), ds: 'à payer', a: `sheet encaisser:${r.id}` }))) : vide('Tout est payé', 'Personne ne vous doit rien ce soir.')}</div>${sec('En attente du paiement', carte(S.resas.filter((r) => r.st === 'att').map((r) => li({ av: ava(r, 44), t: esc(r.name), s: 'Lien envoyé, chambre gardée', d: fmt(acompte(r)), ds: 'acompte', a: `go resa:${r.id}` }))))}`),
-    calendrier: () => `${teteB(titreMois(), ib('plus', 'sheet creer', 'Nouvelle réservation', 'plein'))}<main class="ecran avecnav" data-sc="c"><div class="seg"><button class="${S.mois ? 'on' : ''}" data-a="mois 1">Mois</button><button class="${S.mois ? '' : 'on'}" data-a="mois 0">Chambres</button></div>
-      ${S.mois ? `<div class="mt16">${MOIS1((d) => { const o = occ(d).length; return `<button class="${d === S.jour ? 'on' : ''} ${d < AUJ ? 'passe' : ''}" data-a="jour ${d}" style="--p:${o / TOT}" aria-label="${dd(d)}, ${o} chambres prises"><b>${d}</b></button>` })}</div><div class="leg f6 doux"><span>Vide</span>${[.1, .35, .6, .85, 1].map((p) => `<i style="--p:${p}"></i>`).join('')}<span>Complet</span></div>` : `<div class="mt12">${frise(S.m ? 32 : AUJ - 2, 16)}</div>`}
-      <div class="mt24"><h2>${quand(S.jour)}</h2>${jourDetail(S.jour)}</div></main>`,
-    discussions: () => `${teteB('<h1>Messages</h1>', ib('search', 'go cherche', 'Chercher', 'plein'))}<main class="ecran avecnav" data-sc="d">${puces()}<div class="mt12">${listeConvs()}</div></main>`,
+    calendrier: () => `<main class="ecran avecnav" data-sc="c"><div class="grand">${titreMois()}<button class="i44 vert-p" data-a="sheet creer" aria-label="Nouvelle réservation">${ic('plus', 24, 2.4)}</button></div><div class="seg"><button class="${S.mois ? 'on' : ''}" data-a="mois 1">Mois</button><button class="${S.mois ? '' : 'on'}" data-a="mois 0">Chambres</button></div>
+      ${S.mois ? `<div class="mois3 mt16">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((j) => `<span class="f6 doux">${j}</span>`).join('')}${'<span></span>'.repeat(VIDES())}${joursMois().map((d) => `<button class="${d === S.jour ? 'on' : ''} ${d < AUJ ? 'passe' : ''}" data-a="jour ${d}" aria-label="${dd(d)}, ${occ(d).length} chambres prises">${anneau(occ(d).length / TOT)}<b>${d > 31 ? d - 31 : d}</b></button>`).join('')}</div>` : `<div class="mt8">${frise(S.m ? 32 : AUJ - 2, 16)}</div>`}<div class="mt24"><h2>${quand(S.jour)}</h2>${jourDetail(S.jour)}</div></main>`,
+    discussions: () => {
+      if (entree()) return listeEntree()
+      const l = filtrer(S.filtre), ig = S.filtre === 'ig'
+      return `<main class="ecran avecnav ${ig ? 'ig-l' : 'wa-l'}" data-sc="d">${teteWA()}<div class="mt8">${puces3()}</div><div class="pleine">${l.length ? (ig ? listeIG(l) : listeWA(l)) : vide('Rien ici', S.filtre === 'act' ? 'Personne ne vous attend.' : 'Changez de filtre pour voir le reste.')}</div></main>`
+    },
     tino: () => {
       if (S.ob.fini || S.ob.tard) return `<main class="ecran avecnav" data-sc="t"><div class="bleu"><div class="duo-t onglet ${S.actif ? '' : 'seul'}"><div class="place-m">${S.actif ? mini(enTravail()) : ''}</div><div class="scene ombre-t" data-tino="${S.actif ? 'presente' : 'repos'}" data-cadre="corps" data-cle="p1"></div></div><div class="centre"><h1 class="f2">Tino</h1><p class="doux">${dureeTino()}</p></div><div class="gestes trois">${[['mic', 'Demander', 'go ask'], ['cible', 'Ce qu’il fait', 'go autonomie'], [S.actif ? 'pause' : 'play', S.actif ? 'Pause' : 'Reprendre', 'actif']].map((g) => `<button data-a="${g[2]}"><span>${ic(g[0], 24)}</span>${g[1]}</button>`).join('')}</div></div><div class="panneau">${profilCorps()}</div></main>`
       const { n, p } = S.ob
@@ -48,9 +53,9 @@ const APP = {
   },
   ficheTete: (r) => `<div class="centre">${ava(r, 72)}<p class="fort mt12">${esc(r.name)}</p><p class="f1">${r.st === 'bloc' ? (r.ferme ? 'Fermée' : 'Prise') : fmt(reste(r) || r.total)}</p><p class="doux">${r.st === 'bloc' ? CHAN[r.chan][0] : reste(r) ? 'reste à payer' : 'tout est payé'}</p><p class="mt8">${etat(r)}</p></div>`,
   // la rencontre avec Tino et l'écran sans contact restent de nuit
-  nuit: (c) => ['tap', 'num', 'code', 'wa-ok'].includes(c.s) || c.s === 'tino' && !S.ob.fini && !S.ob.tard,
+  nuit: (c) => ['tap', 'num', 'code'].includes(c.s) || c.s === 'tino' && !S.ob.fini && !S.ob.tard,
   apres: (c) => {
-    anaAvance(); jouerModes()
+    anaAvance(); jouerModes(); if (c.s === 'rencontre') { S.r.msgs.forEach((m) => { delete m.neuf }); rAvance() }
     // le code reçu se remplit tout seul, comme sur iPhone
     clearTimeout(APP.tc); if (c.s === 'code' && S.code.length < 6 && !Q.has('fixe')) APP.tc = setTimeout(() => { if (cur().s === 'code') ACT.touche('482913'[S.code.length]) }, S.code ? 130 : 1500)
     // iOS teinte la barre d'état avec le fond de la page : on lui donne la couleur du haut de l'écran
