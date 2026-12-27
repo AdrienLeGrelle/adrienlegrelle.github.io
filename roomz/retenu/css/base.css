@@ -7,9 +7,9 @@ button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus
 textarea:focus-visible{outline:0}
 i{font-style:normal}
 :root{--haut:env(safe-area-inset-top,0px);--bas:max(env(safe-area-inset-bottom,0px),10px)}
-/* iPhone en plein écran : iOS 26 floute environ 44 px sous la barre d'état, on commence plus bas. Sans cette barre par-dessus la page, la marge vaut 0 */
-@supports (-webkit-touch-callout:none){@media (orientation:portrait){:root{--haut:calc(env(safe-area-inset-top,0px) + min(44px,env(safe-area-inset-top,0px)))}}}
-.cadre{--haut:54px;--bas:32px}
+/* iPhone : iOS 26 floute environ 34 px sous la barre d'état, que la page passe dessous ou commence juste après (la marge du système vaut alors 0). Rien d'utile dans cette bande */
+:root{--net:0px}@supports (-webkit-touch-callout:none){@media (orientation:portrait){:root{--net:38px;--haut:calc(env(safe-area-inset-top,0px) + var(--net))}}}
+.cadre{--net:0px;--haut:54px;--bas:32px}
 #app{position:relative;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-top:var(--haut);background:var(--fond);color:var(--t);font:var(--f4);font-family:var(--police);letter-spacing:var(--ls);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 @media(max-width:374px){.nav button{letter-spacing:-.5px}}
 @media(min-width:600px){html:not(.cadre) #app{width:402px;height:min(874px,100dvh);margin:auto}html:not(.cadre) body{display:flex;background:#1a1a1c}}
@@ -58,6 +58,11 @@ button.li{transition:background .15s}button.li:active{background:var(--carte2)}
 .seg[data-glisse]{position:relative}.seg[data-glisse] button{flex:1 1 0}.seg[data-glisse] .on{background:none}.seg>.pouce{left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/var(--n));border-radius:calc(var(--r-puce) - 3px);background:var(--seg)}
 .fond-a{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .input{display:flex;align-items:center;gap:10px;height:50px;border-radius:var(--r-btn);background:var(--carte2);padding:0 16px;color:var(--t2)}.input input{flex:1;min-width:0;height:100%;color:var(--t);outline:0;font-size:max(16px,1em)}.input input::placeholder{color:var(--t2)}
+.input:focus-within{outline:2px solid var(--acc);outline-offset:-2px}
+/* Remplissage automatique : iOS impose un fond jaune et un texte noir, on repeint par-dessus avec la couleur du champ */
+.input{--champ:var(--carte2);--dessous:var(--fond)}.feuille .input{--champ:var(--sur-feuille);--dessous:var(--feuille)}
+input:-webkit-autofill{-webkit-text-fill-color:var(--t);caret-color:var(--t);box-shadow:inset 0 0 0 100px var(--champ),inset 0 0 0 100px var(--dessous);border-radius:12px;transition:background-color 99999s}
+input:autofill{-webkit-text-fill-color:var(--t);caret-color:var(--t);box-shadow:inset 0 0 0 100px var(--champ),inset 0 0 0 100px var(--dessous);border-radius:12px;transition:background-color 99999s}
 .pas{display:flex;align-items:center;gap:4px}.pas b{min-width:64px;text-align:center}.prix{padding-right:10px}.prix .pas b{min-width:84px}
 .tm{display:flex;align-items:center;margin-left:-12px}.tm .eteint{opacity:.25;pointer-events:none}.li .btn.mini{flex:none}
 .etat-r{font:var(--f5);font-family:var(--police);font-weight:600}

@@ -16,12 +16,12 @@ const ETAPES = [
   ['attentes', 'Dire ce que vous attendez', 'Ce qu’il fait seul, ce qu’il vous laisse.'],
   ['essai', 'Le mettre à l’essai', 'Il répond devant vous.'],
 ]
-/* titre, phrase, geste de Tino, ce que montre son petit écran */
+/* Les stories : titre, phrase, geste de Tino, les cases qui se relient. La dernière est le schéma complet. */
 const PHRASES = [
-  ['Je réponds.', 'Jour et nuit. Dans leur langue.', 'presente', 'conv'],
-  ['Je réserve.', 'Calendrier à jour. Chambre gardée.', 'presente', 'cal'],
-  ['J’encaisse.', 'Lien envoyé. Argent reçu.', 'presente', 'pay'],
-  ['Je vous demande.', 'Un doute ? Vous tranchez.', 'ecoute', 'toi'],
+  ['J’écris comme vous.', 'Je lis vos réponses. J’apprends.', 'repos', [['chat', 'Votre ton'], ['edit', 'Vos mots'], ['smile', 'Vos emojis']]],
+  ['J’utilise vos outils.', 'Vous branchez. Je m’en sers.', 'repos', [['whatsapp', 'WhatsApp'], ['calendar', 'Calendrier'], ['banque', 'Mercado Pago']]],
+  ['J’apprends vos règles.', 'Un doute ? Je vous demande.', 'repos', [['clock', 'Horaires'], ['billet', 'Acompte'], ['undo', 'Annulation']]],
+  ['Un message. Une réservation.', 'Du bonjour au paiement.', 'repos', [['chat', 'Je réponds'], ['calendar', 'Je vérifie les dates'], ['link', 'J’envoie le lien de paiement'], ['banque', 'Je vérifie l’argent reçu'], ['check', 'C’est réservé']]],
 ]
 /* habitude, exemple tiré des messages, gardée ou non, part des messages */
 const TRAITS = () => [
@@ -114,6 +114,7 @@ function peindre() {
     + (S.toast ? `<div class="toast" role="status">${S.toast}</div>` : '') + (CADRE ? '<i class="fin"></i>' : ''))
   // la barre du bas n'est jamais recréée d'un onglet à l'autre : sa pastille glisse, et le doigt la garde
   if (nav0) { [...el.children].forEach((n) => { if (n !== nav0) n.remove() }); nav0.insertAdjacentHTML('beforebegin', ecran); nav0.insertAdjacentHTML('afterend', dessus); majNav(nav0, c.s) } else el.innerHTML = ecran + (barre ? typo(APP.nav(c.s)) : '') + dessus
+  el.querySelectorAll('input,textarea').forEach((n) => { n.spellcheck = false; n.setAttribute('autocorrect', 'off') }) // ni souligné rouge, ni mot changé tout seul
   el.querySelectorAll('textarea').forEach(hauteur)
   el.querySelectorAll('[data-sc]').forEach((n) => { const p = garde[n.dataset.sc]; if (n.dataset.bas !== undefined) n.scrollTop = 1e6; else if (p) { n.scrollTop = p[0]; n.scrollLeft = p[1] } })
   const j = el.querySelector('[data-centre] .on'); if (j) { const b = j.closest('[data-centre]'); if (!garde[b.dataset.sc] || peindre.jour !== S.jour) b.scrollLeft = j.offsetLeft - b.clientWidth / 2 + j.clientWidth / 2 }
