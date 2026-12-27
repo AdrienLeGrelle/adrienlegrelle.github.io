@@ -4,8 +4,10 @@
 .wa{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--wf);color:var(--wt);font:400 17px/22px -apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.4px;margin-top:calc(var(--haut)*-1)}
 .wa .ic,.ig .ic{display:block;flex:none}
 .wa-fond{position:absolute;inset:0;background:var(--wsemis);background-size:266px}
-.wa-fil{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;padding:calc(var(--haut) + 60px) 16px calc(var(--bas) + 62px);scrollbar-width:none;overscroll-behavior:contain}
+.wa-fil{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;padding:calc(var(--haut) + 60px) 16px 0;scrollbar-width:none;overscroll-behavior:contain}
 .wa-fil::-webkit-scrollbar,.ig-fil::-webkit-scrollbar{display:none}
+/* la place de la barre de saisie est un vrai bloc : iOS oubliait le padding du bas, et la dernière ligne passait dessous */
+.wa-fil{--sous:62px}.wa-fil::after{content:"";flex:none;height:calc(var(--bas) + var(--sous))}
 .wa-fil>:first-child{margin-top:auto}.sous-epingle{height:52px;flex:none}
 .verre{background:var(--wverre);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--wbord),0 2px 14px #0000001f}
 .wa-tete{position:absolute;top:0;left:0;right:0;padding:var(--haut) 14px 14px;display:flex;align-items:center;gap:8px;z-index:3;pointer-events:none}
@@ -70,3 +72,11 @@
 .ig .fantome{background:transparent}.ig-l{background:var(--if);color:var(--it);font-family:-apple-system,system-ui,sans-serif;letter-spacing:-.2px}
 .ig-ligne{display:flex;align-items:center;gap:12px;width:100%;height:72px;padding:0 16px;text-align:left;-webkit-user-select:none;user-select:none}.ig-ligne>span:nth-child(2){flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:0 4px;font-size:14px;line-height:18px;color:var(--it2)}.ig-ligne b{flex:0 0 100%;color:var(--it);font-weight:500;font-size:15px;line-height:20px}.ig-ligne small{flex:0 1 auto;max-width:78%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.ig-ligne small.nv{color:var(--it);font-weight:600}.ig-ligne>i{width:9px;height:9px;border-radius:50%;background:#4a5df9}.ig-ligne>.ic{color:var(--it2)}
 .etat-r{display:inline-flex;align-items:center;gap:4px;font-weight:600;white-space:nowrap;letter-spacing:0}.wa .etat-r,.ig .etat-r{font:600 13px/18px -apple-system,system-ui,sans-serif}.etat-r.ok{color:var(--ok)}.etat-r.att{color:var(--att)}.etat-r.ann{color:var(--ann)}
+/* La petite tête de Tino : toujours lisible, ce qui passe dessous se floute autour d'elle. Le flou est petit et s'éteint pendant un glissement. */
+.sous-tete{height:52px;flex:none}.ig{position:relative}
+.tete-t{position:absolute;z-index:1;left:50%;top:calc(var(--haut) + 56px);width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;transition:transform .12s}.tete-t.bas-e{top:calc(var(--haut) + 104px)}.tete-t:active{transform:scale(.93)}
+.tete-t::before{content:"";position:absolute;inset:-20px;border-radius:50%;background:color-mix(in srgb,var(--wf,var(--if)) 60%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask:radial-gradient(#000 56%,transparent 71%);mask:radial-gradient(#000 56%,transparent 71%)}
+.tete-t .tino{position:relative;box-shadow:0 0 0 2px var(--ok)}.tete-t em{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;background:var(--ok);color:var(--fond);box-shadow:0 0 0 2px var(--wf,var(--if));display:grid;place-items:center}
+.tete-t:not(.oui) em{width:20px;height:20px;right:-4px;bottom:-4px}.tete-t.att .tino{box-shadow:0 0 0 2px var(--att)}.tete-t.att em{background:var(--att)}
+.tete-t.non .tino{box-shadow:0 0 0 2px var(--t3)}.tete-t.non .tino img{filter:grayscale(1);opacity:.7}.tete-t.non .tino{background:var(--carte2)}.tete-t.non em{background:var(--t);color:var(--fond)}
+#app.glisse .tete-t::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--wf,var(--if)) 85%,transparent)}

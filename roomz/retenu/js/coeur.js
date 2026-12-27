@@ -208,7 +208,7 @@ const ACT = {
   envoie: (id) => { const v = texteDe('.saisie textarea'); if (!v) return; const c = conv(id), i = S.choisi[id], corrige = i !== undefined && c.drafts && c.drafts[i].t !== v; envoyer(id, v); if (corrige) dire('Correction apprise.') },
   corrige: (x) => { const [id, i] = x.split(':'); if (cur().s !== 'chat') { S.pile.push({ s: 'chat', a: id }); S.sheet = null } S.choisi[id] = +i; peindre(); const z = el.querySelector('.saisie textarea'); if (z) { z.value = conv(id).drafts[i].t; hauteur(z); plein(z); z.focus() } },
   trad: (k) => { S.trad[k] = !S.trad[k]; peindre() },
-  main: (id) => { const c = conv(id); c.main = !c.main; c.msgs = c.msgs.filter((m) => !m.rendre); c.msgs.push(c.main ? { sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 } : { sys: 'Tino a repris la conversation', neuf: 1 }); if (S.sheet) S.sheet = null; peindre() },
+  main: (id) => { const c = conv(id); c.main = !c.main; c.msgs = c.msgs.filter((m) => !m.rendre && !m.repris) /* une seule ligne à la fois, même en hésitant */; c.msgs.push(c.main ? { sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 } : { sys: 'Tino a repris la conversation', repris: 1, neuf: 1 }); if (S.sheet) S.sheet = null; peindre() },
   ranger: (x) => { const [id, cat] = x.split(':'); const c = conv(id); adopte(c); c.cat = cat; if (cat === 'perso') c.nb = 0; fermer(() => dire(cat === 'perso' ? `${esc(c.name)} est dans Perso. Tino n’y répond pas.` : `Tino s’occupe de ${esc(c.name)}.`)) },
   filtre: (f) => { S.filtre = f; peindre() }, boite: (b) => { S.boite = b; S.sheet = null; peindre() },
   categorie: () => { const v = texteDe('#cat'); if (!v) return; S.cats.push(v); fermer(() => { S.filtre = 'c:' + v; dire(`Catégorie « ${esc(v)} » créée.`) }) },

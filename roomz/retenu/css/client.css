@@ -9,7 +9,7 @@
 @supports (animation-timeline:--duo) and (timeline-scope:--duo){#app{timeline-scope:--duo}.duo-c{scroll-timeline:--duo x}.reperes .pouce{animation:repere 1s linear both!important;animation-timeline:--duo!important}.nav.suit{animation:suit-n 1s linear both!important;animation-timeline:--duo!important}}
 @keyframes repere{from{transform:translate3d(0,0,0)}to{transform:translate3d(100%,0,0)}}@keyframes suit-n{from{transform:translate3d(calc(100% + 2*var(--nav-m)),0,0)}to{transform:translate3d(0,0,0)}}
 /* le flou masqué de l'en-tête coûte cher quand la page glisse, et son dégradé suffit */
-.cote .wa-tete::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+.cote .wa-tete::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(var(--wf) 76%,transparent)}
 .reperes em{position:absolute;top:-5px;left:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--notif);color:var(--notif-t);box-shadow:0 0 0 2px var(--fond);font:var(--f6);font-family:var(--police);font-weight:600;line-height:20px;font-style:normal;text-align:center}
 /* il prend la place des boutons d'appel, qui ne servaient à rien ici */
 .cote .wa-tete .duo,.cote .ig-tete .qui~.i44{display:none}.cote :is(.wa-tete,.ig-tete){padding-right:140px}
