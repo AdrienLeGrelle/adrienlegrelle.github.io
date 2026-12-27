@@ -16,6 +16,8 @@ const anneau = (p, s = 40, w = 3) => { const r = (s - w) / 2, c = 2 * Math.PI * 
 const puces3 = () => { const p = (k, l, nom) => `<button class="puce ${S.filtre === k ? 'on' : ''}" data-a="filtre ${k}" aria-pressed="${S.filtre === k}"${nom ? ` aria-label="${nom}"` : ''}>${l}</button>`, n = filtrer('act').length; return `<div class="bande">${p('act', `À vous${n ? ` <i>${n}</i>` : ''}`)}${p('agent', `Agent${S.actif ? ' <span class="points"><i></i><i></i><i></i></span>' : ''}`)}${p('all', 'Toutes')}${p('perso', ic('lock', 18), 'Hors de Tino')}${S.filtre === 'ig' ? p('ig', 'Instagram') : ''}${S.cats.map((c) => p('c:' + c, esc(c))).join('')}</div>` }
 /* La dernière story : tout le travail de Tino, du message à la réservation */
 const ecranFlux = () => { const [t, s, g, l] = PHRASES[PHRASES.length - 1]; return `<div class="story etape flux-e">${obBarres(PHRASES.length + 8, PHRASES.length)}<header class="haut" style="padding:0">${ib('chevL', 'ob -1', 'Retour')}<h1></h1>${btn('Plus tard', 'plustard', 'nu mini')}</header><main class="ecran guide-e" data-sc="flux"><div class="guide-t"><div class="scene" data-tino="${g}" data-cadre="buste" data-cle="flux"></div><div><h1 class="f2">${t}</h1><p class="doux mt4">${s}</p></div></div>${chaine(l, { grande: 1 })}</main>${btn('On commence', 'ob 1', 'tin large')}</div>` }
+/* iOS teinte la barre d'état avec le fond de la page : on lui donne la couleur du haut de l'écran */
+const teinte = () => { if (innerWidth < 600) { const f = getComputedStyle(el).getPropertyValue('--haut-fond').trim() || getComputedStyle(el).getPropertyValue('--fond').trim(); document.documentElement.style.background = document.body.style.background = f; document.querySelector('meta[name=theme-color]').content = f; document.getElementById('bandeau').style.background = f; document.documentElement.style.colorScheme = el.classList.contains('clair') ? 'light' : 'dark' } }
 const APP = {
   nom: 'Roomz', tabs: [['accueil', 'Accueil', 'maison'], ['calendrier', 'Calendrier', 'calendar'], ['tino', 'Tino', 'tino'], ['discussions', 'Discussions', 'chat'], ['hotel', 'Hôtel', 'building']], debut: 0, obPlein: true, filtre: 'all', nav: navR,
   ecrans: {
@@ -58,8 +60,7 @@ const APP = {
     anaAvance(); gApres(c); jouerModes(); if (c.s === 'rencontre') { S.r.msgs.forEach((m) => { delete m.neuf }); rAvance() }
     // le code reçu se remplit tout seul, comme sur iPhone
     clearTimeout(APP.tc); if (c.s === 'code' && S.code.length < 6 && !Q.has('fixe')) APP.tc = setTimeout(() => { if (cur().s === 'code') ACT.touche('482913'[S.code.length]) }, S.code ? 130 : 1500)
-    // iOS teinte la barre d'état avec le fond de la page : on lui donne la couleur du haut de l'écran
-    if (innerWidth < 600) { const f = getComputedStyle(el).getPropertyValue('--haut-fond').trim() || getComputedStyle(el).getPropertyValue('--fond').trim(); document.documentElement.style.background = document.body.style.background = f; document.querySelector('meta[name=theme-color]').content = f; document.getElementById('bandeau').style.background = f; document.documentElement.style.colorScheme = el.classList.contains('clair') ? 'light' : 'dark' }
+    teinte(); cliApres(c)
 const s = el.querySelector('.soldes'); if (s) { const f = () => { const i = Math.round(s.scrollLeft / s.clientWidth); el.querySelectorAll('.pts i').forEach((n, k) => n.classList.toggle('on', k === i)) }; s.onscroll = f; f() } },
 }
 /* Les stories avancent seules ; le doigt posé les arrête */

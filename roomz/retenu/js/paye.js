@@ -5,7 +5,7 @@ const aEncaisser = (r) => S.mont && S.mont.id === r.id ? S.mont.n : reste(r)
 const payer = (r) => { const n = aEncaisser(r), plus = n - reste(r); if (plus > 0) { r.total += plus; r.sup = [...(r.sup || []), ['Ajustement', plus]] } r.paid += n; r.st = 'ok'; S.mont = null; S.fait++ }
 const barreEncaisser = (r) => `<div class="enc"><button data-a="sheet encaisser:${r.id}">Encaisser ${fmt(reste(r))}</button><button data-a="ajuster ${r.id}" aria-label="Modifier le montant">${ic('edit', 16, 2.2)}Modifier</button></div>`
 const feuilleMontant = (r) => { const { n } = S.mont, d = reste(r) - n; return `<h2 class="f2">Encaisser combien ?</h2><p>${esc(r.name)} doit ${fmt(reste(r))}</p><p class="f1 centre montant ${n ? '' : 'nul'}" role="status">${fmt(n)}</p><p class="centre doux">${!d ? 'Le compte juste' : d > 0 ? `Il restera ${fmt(d)} à payer` : `${fmt(-d)} en plus, notés en supplément`}</p>${pave('ajuste', '000')}<button class="btn pri large mt12" data-a="ajusteok" ${n ? '' : 'disabled'}>${n ? `Encaisser ${fmt(n)}` : 'Tapez le montant'}</button>` }
-const choixPaye = (r) => `<h2 class="f2">Encaisser ${fmt(aEncaisser(r))}</h2><p>${esc(r.name)} · ${sejour(r)}</p>
+const choixPaye = (r) => `<h2 class="f2">Encaisser ${fmt(aEncaisser(r))}</h2><button class="vers-f" data-a="go client:${r.id}">${esc(r.name)} · ${sejour(r)}${ic('chevR', 16)}</button>
   <button class="tuile grande" data-a="tap ${r.id}"><span class="tu-i bleu-i">${ondes(30)}</span><span class="c"><b>Sans contact</b><small>Carte ou téléphone du client</small></span>${ic('chevR', 20)}</button>
   <div class="tuiles"><button class="tuile" data-a="sheet especes:${r.id}"><span class="tu-i vert-i">${ic('billet', 28)}</span><b>Espèces</b><small>De la main à la main</small></button><button class="tuile" data-a="encaisse ${r.id}:lien">${chan('mercadopago', 52)}<b>Mercado Pago</b><small>Lien envoyé au client</small></button></div>`
 
@@ -18,17 +18,18 @@ const MOYENS = [['tap', 'Sans contact'], ['mp', 'Mercado Pago']]
 const extra = (id) => S.extras.find((x) => x.id === id)
 const extras = (st) => S.extras.filter((x) => x.st === st)
 const aPayer = (id) => extra(id) || resa(id)
+const filPaye = (id) => { const x = extra(id); return x ? x.conv && conv(x.conv) : convDe(resa(id)) }
 const rapide = () => `<div class="rap">${sec('Hors réservation', `<div class="duo-b">${MOYENS.map(([k, l]) => `<button class="rap-b" data-a="libre ${k}">${k === 'tap' ? `<span class="bleu-i">${ondes(18)}</span>` : chan('mercadopago', 32)}${l}</button>`).join('')}</div>`)}</div>`
 const taper = (n, k) => { const t = String(n || ''); return +(k === 'x' ? t.slice(0, -1) : (t + k).slice(0, 8)) }
 const liExtra = (x) => li({ av: x.how === 'tap' ? `<span class="pic bleu-i rap-p">${ondes(22)}</span>` : chan('mercadopago', 44), t: esc(x.name), s: x.st === 'att' ? x.a ? `Lien envoyé à ${esc(x.a)}` : 'Lien copié' : MOYENS.find((m) => m[0] === x.how)[1], d: fmt(x.total), ds: x.st === 'att' ? 'hors résa' : '<span class="vert">Payé</span>', a: x.st === 'att' ? `sheet qr:${x.id}` : '' })
 /* La page : le hors réservation, le total, la recherche, puis ceux qui ont le plus de chances de payer (ils sont là et ils doivent). */
 const listePaie = () => {
   const q = sansAccent(S.cherchePaie.trim())
-  if (!q) return `${dus().length ? carte(dus().map((r) => li({ av: ava(r, 44), t: esc(r.name), s: T[r.type].nom, d: fmt(reste(r)), ds: 'à payer', a: `sheet encaisser:${r.id}` }))) : vide('Tout est payé', 'Personne ne vous doit rien ce soir.')}${sec('En attente du paiement', carte(S.resas.filter((r) => r.st === 'att').map((r) => li({ av: ava(r, 44), t: esc(r.name), s: 'Lien envoyé, chambre gardée', d: fmt(acompte(r)), ds: 'acompte', a: `go resa:${r.id}` })), extras('att').map(liExtra)))}${extras('ok').length ? sec('Encaissé aujourd’hui', carte(extras('ok').map(liExtra))) : ''}`
+  if (!q) return `${dus().length ? carte(dus().map((r) => li({ av: avaF(r, 44), t: esc(r.name), s: T[r.type].nom, d: fmt(reste(r)), ds: 'à payer', a: `sheet encaisser:${r.id}` }))) : vide('Tout est payé', 'Personne ne vous doit rien ce soir.')}${sec('En attente du paiement', carte(S.resas.filter((r) => r.st === 'att').map((r) => li({ av: avaF(r, 44), t: esc(r.name), s: 'Lien envoyé, chambre gardée', d: fmt(acompte(r)), ds: 'acompte', a: `go client:${r.id}` })), extras('att').map(liExtra)))}${extras('ok').length ? sec('Encaissé aujourd’hui', carte(extras('ok').map(liExtra))) : ''}`
   // tous les clients : ceux qui doivent d'abord ; à qui ne doit rien, on fait payer un montant libre
   const r = S.resas.filter((x) => !['bloc', 'ann'].includes(x.st) && (sansAccent(x.name).includes(q) || sansAccent(T[x.type].nom).includes(q))).sort((a, b) => !!reste(b) - !!reste(a) || Math.abs(a.a - AUJ) - Math.abs(b.a - AUJ))
   const c = S.convs.filter((x) => x.cat !== 'perso' && !S.resas.some((y) => y.conv === x.id && !['bloc', 'ann'].includes(y.st)) && sansAccent(x.name).includes(q))
-  return r.length + c.length ? carte(r.map((x) => li({ av: ava(x, 44), t: esc(x.name), s: sejour(x), ...(reste(x) ? { d: fmt(reste(x)), ds: 'à payer', a: `sheet encaisser:${x.id}` } : { ds: '<span class="vert">Payé</span>', a: `libre tap:${x.id}` }) })), c.map((x) => li({ av: ava(x, 44), t: esc(x.name), s: 'Sans réservation', a: `libre tap:${x.id}` }))) : vide('Personne à ce nom', 'Essayez un prénom ou une chambre.')
+  return r.length + c.length ? carte(r.map((x) => li({ av: avaF(x, 44), t: esc(x.name), s: sejour(x), ...(reste(x) ? { d: fmt(reste(x)), ds: 'à payer', a: `sheet encaisser:${x.id}` } : { ds: '<span class="vert">Payé</span>', a: `libre tap:${x.id}` }) })), c.map((x) => li({ av: avaF(x, 44), t: esc(x.name), s: 'Sans réservation', a: `libre tap:${x.id}` }))) : vide('Personne à ce nom', 'Essayez un prénom ou une chambre.')
 }
 const pageEncaisser = () => page('Encaisser', `<div class="paie ${S.cherchePaie.trim() ? 'cherche' : ''}">${rapide()}<div class="centre mt24 total-p"><p class="doux">Qui paie ?</p><p class="f1">${fmt(somme(dus(), reste))}</p></div><div class="ch-p"><label class="input">${ic('search', 20)}<input id="qui" placeholder="Chercher un client" value="${esc(S.cherchePaie)}" autocomplete="off" enterkeyhint="search"></label><button class="i44" data-a="quivide" aria-label="Effacer">${ic('x', 20)}</button></div><div id="paie-l">${listePaie()}</div></div>`)
 /* Pendant qu'on tape, seule la liste change : le champ garde le clavier */
@@ -49,7 +50,7 @@ const ecranTap = (id) => {
     ${ok ? '' : `<span class="tel-c"><em></em><span class="carte-c mini-c"><u></u>${ondes(12)}</span><small>${ic('check', 12, 3)}</small></span><span class="carte-c vraie"><u></u>${ondes(20)}<b>•••• 4821</b></span>`}</button>
     <div class="leds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="centre"><p class="f5 fort doux">${HOTEL.nom}</p><p class="f0">${fmt(t.du)}</p><h1 class="f2 mt12" role="status">${es}</h1><p class="doux mt8">${fr}</p></div>
-    <div class="tap-b">${ok ? `<p class="centre f5 doux">${esc(r.name)} · Carte •••• 4821 · 9:42</p>${r.conv ? btn('Envoyer le reçu sur WhatsApp', `tapfin ${id}:recu`, 'tin large', 'send') : ''}${btn('Terminé', `tapfin ${id}`, 'large')}` : t.e === 'attend' ? `<p class="centre f5 doux">Débit, crédit, téléphone ou montre</p>${btn('Annuler', 'tapstop', 'large')}` : ''}</div></main>`
+    <div class="tap-b">${ok ? `<p class="centre f5 doux">${esc(r.name)} · Carte •••• 4821 · 9:42</p>${filPaye(id) ? btn(`Envoyer le reçu sur ${CHAN[filPaye(id).chan][0]}`, `tapfin ${id}:recu`, 'tin large', 'send') : ''}${btn('Terminé', `tapfin ${id}`, 'large')}` : t.e === 'attend' ? `<p class="centre f5 doux">Débit, crédit, téléphone ou montre</p>${btn('Annuler', 'tapstop', 'large')}` : ''}</div></main>`
 }
 const bip = () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 1320; g.gain.setValueAtTime(.18, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .28); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .3); o.onended = () => a.close() } catch (e) {} if (navigator.vibrate) navigator.vibrate(80) }
 Object.assign(ACT, {
@@ -57,13 +58,13 @@ Object.assign(ACT, {
   tap: (id) => { S.sheet = null; S.tap = { id, e: 'attend', du: aEncaisser(aPayer(id)) }; clearTimeout(tapT); go('tap', id); if (!Q.has('fixe')) tapT = setTimeout(ACT.taplire, 6500) },
   taplire: () => { if (!S.tap || S.tap.e !== 'attend' || cur().s !== 'tap') return; clearTimeout(tapT); S.tap.e = 'lit'; peindre(); tapT = setTimeout(() => { if (cur().s !== 'tap') return; const r = aPayer(S.tap.id); payer(r); S.tap.e = 'ok'; bip(); peindre() }, 1900) },
   tapstop: () => { clearTimeout(tapT); S.extras = S.extras.filter((x) => x.st !== 'neuf'); S.tap = null; back() },
-  tapfin: (x) => { const [id, recu] = x.split(':'), r = aPayer(id), hors = !!extra(id), du = S.tap.du; S.tap = null; if (recu && r.conv) conv(r.conv).msgs.push({ me: 1, by: 'Tino', t: `¡Gracias! Recibimos tu pago de ${fmt(du)}. Acá va tu recibo.`, fr: `Merci ! Nous avons bien reçu votre paiement de ${fmt(du)}. Voici votre reçu.`, h: '9:42' }); bouge('arriere', () => { S.pile = [{ s: 'accueil' }, ...(hors ? [{ s: 'encaisser' }] : [])] }); setTimeout(() => dire(recu ? 'Payé. Le reçu est parti.' : 'Payé.'), 350) },
+  tapfin: (x) => { const [id, recu] = x.split(':'), hors = !!extra(id), c = filPaye(id), du = S.tap.du; S.tap = null; if (recu && c) adopte(c); if (recu && c) c.msgs.push({ me: 1, by: 'Tino', t: `¡Gracias! Recibimos tu pago de ${fmt(du)}. Acá va tu recibo.`, fr: `Merci ! Nous avons bien reçu votre paiement de ${fmt(du)}. Voici votre reçu.`, h: '9:42' }); bouge('arriere', () => { const f = S.pile.filter((p) => p.s !== 'tap'); S.pile = COTES.includes(f[f.length - 1].s) ? f : [{ s: 'accueil' }, ...(hors ? [{ s: 'encaisser' }] : [])] }); setTimeout(() => dire(recu ? 'Payé. Le reçu est parti.' : 'Payé.'), 350) },
   // le montant changé à la main : le premier chiffre remplace celui proposé
   ajuster: (id) => { S.mont = { id, n: reste(resa(id)), neuf: 1 }; ouvrir('montant', id) },
   ajuste: (k) => { S.mont.n = taper(S.mont.neuf && k !== 'x' ? 0 : S.mont.n, k); S.mont.neuf = 0; peindre() },
   ajusteok: () => { if (S.mont.n) ouvrir('encaisser', S.mont.id) },
   // hors réservation
-  libre: (how) => { const [k, id] = how.split(':'), r = id && resa(id); S.libre = { n: 0, m: '', qui: id ? { name: (r || conv(id)).name, conv: r ? r.conv : id } : null }; ouvrir('libre', k) },
+  libre: (how) => { const [k, id] = how.split(':'), r = id && resa(id); S.libre = { n: 0, m: '', qui: id ? { name: (r || conv(id)).name, conv: r ? (convDe(r) || {}).id : id } : null }; ouvrir('libre', k) },
   quivide: () => { S.cherchePaie = ''; peindre() },
   moyen: (how) => { S.sheet.a = how; peindre() },
   montant: (k) => { S.libre.n = taper(S.libre.n, k); peindre() },
@@ -75,5 +76,5 @@ Object.assign(ACT, {
   },
   qrpaye: (id) => { const x = extra(id); if (!x || x.st === 'ok') return; x.paid = x.total; x.st = 'ok'; S.fait++; bip(); peindre() },
   qrcopie: (id) => { extra(id).st = 'att'; fermer(() => dire('Lien copié.')) },
-  qrenvoie: (y) => { const [id, cid] = y.split(':'), x = extra(id), c = conv(cid); x.st = 'att'; x.a = c.name; c.msgs.push({ me: 1, by: 'Inés', t: 'Te dejo el link de pago 🙌', fr: 'Voici le lien de paiement.', h: '9:42', pay: x.total, pour: x.name, neuf: 1 }); c.h = '9:42'; fermer(() => dire(`Lien envoyé à ${esc(c.name)}.`)) },
+  qrenvoie: (y) => { const [id, cid] = y.split(':'), x = extra(id), c = conv(cid); adopte(c); x.conv = cid; x.st = 'att'; x.a = c.name; c.msgs.push({ me: 1, by: 'Inés', t: 'Te dejo el link de pago 🙌', fr: 'Voici le lien de paiement.', h: '9:42', pay: x.total, pour: x.name, neuf: 1 }); c.h = '9:42'; fermer(() => dire(`Lien envoyé à ${esc(c.name)}.`)) },
 })

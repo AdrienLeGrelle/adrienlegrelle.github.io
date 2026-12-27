@@ -46,7 +46,7 @@ const REGLES = () => [
 let S
 const neuf = () => ({
   pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(),
-  appli: 'whatsapp', vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], libre: { n: 0, m: '' }, cherchePaie: '',
+  appli: 'whatsapp', vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
   ask: [{ t: 'Bonjour Inés. Dites-moi ce que vous voulez faire.' }],
@@ -67,7 +67,7 @@ function enrichir(l) {
   return l.sort((a, b) => n(b.h) - n(a.h))
 }
 const cur = () => S.pile[S.pile.length - 1]
-const conv = (id) => S.convs.find((c) => c.id === id)
+const conv = (id) => S.convs.find((c) => c.id === id) || filDe(id)
 const resa = (id) => S.resas.find((r) => r.id === id)
 const ORDRE = ['martina', 'ramon', 'graciela']
 const act = () => S.convs.filter((c) => c.cat === 'act').sort((a, b) => ORDRE.indexOf(a.id) - ORDRE.indexOf(b.id))
@@ -103,7 +103,7 @@ const typo = (h) => h.replace(/>([^<]+)/g, (m, t) => '>' + t.replace(/ ([?!:;»%
 const DEFILS = {}
 function peindre() {
   const pos = {}; el.querySelectorAll('[data-sc]').forEach((n) => { pos[n.dataset.sc] = [n.scrollTop, n.scrollLeft] })
-  const c = cur(), cle = c.s + (c.a || ''), meme = peindre.cle === cle
+  const c = cur(), cle = cleEcran(c), meme = peindre.cle === cle
   // un onglet, ou l'écran d'où l'on vient, se retrouve là où on l'avait laissé
   if (peindre.cle) DEFILS[peindre.cle] = pos
   const garde = meme ? pos : (estTab(c.s) || peindre.retour) && DEFILS[cle] || {}; peindre.retour = false
@@ -131,8 +131,9 @@ function bouge(dir, f) {
   document.startViewTransition(() => { f(); peindre() }).finished.catch(() => {})
 }
 const estTab = (s) => APP.tabs.some((t) => t[0] === s)
-const go = (s, a) => { S.idee = 0; const top = estTab(s) && !a; if (top && cur().s === s && S.pile.length === 1) { const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
-const back = () => bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
+const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.includes(s) && versClient(s, a)) return; const top = estTab(s) && !a; if (top && cur().s === s && S.pile.length === 1) { const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
+/* Venu de l'autre côté d'une fiche client, on y revient d'abord */
+const back = () => cur().de && cur().de !== cur().s && !S.sheet ? glisserVers(COTES.indexOf(cur().de)) : bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
 const ouvrir = (k, a) => bouge('feuille', () => { if (k === 'modifier') S.edit = null; S.sheet = { k, a } })
 const fermer = (puis) => { bouge('feuille', () => { S.sheet = null; S.neuve = null }); if (puis) setTimeout(puis, 320) }
 /** Repeindre sans gêner quelqu'un qui écrit. */
@@ -146,6 +147,7 @@ function repond(c, t, fr, ms, puis) { setTimeout(() => { c.tape = true; doux(); 
 function envoyer(id, texte, i) {
   const c = conv(id), n = i !== undefined ? i : c.drafts && S.choisi[id] !== undefined ? S.choisi[id] : -1, d = n >= 0 ? c.drafts[n] : null, m = d ? (texte && texte !== d.t ? { t: texte, pay: d.pay } : { ...d }) : { t: (texte || '').trim() }
   if (!m.t) return
+  adopte(c)
   const avant = { msgs: [...c.msgs], drafts: c.drafts, cat: c.cat, nb: c.nb, why: c.why, main: c.main, etape: c.etape }
   c.msgs.push({ me: 1, by: 'Inés', t: m.t, fr: m.fr, h: '9:42', pay: m.pay, neuf: 1 })
   c.h = '9:42'; c.nb = 0; S.idee = 0; S.fait++; delete S.choisi[id]
@@ -205,7 +207,7 @@ function demander(t) {
 }
 
 const texteDe = (sel) => { const z = el.querySelector(sel); return z ? z.value.trim() : '' }
-function envoiLien(c, r, somme) { c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), neuf: 1 }); c.h = '9:42'; r.lien = '9:42' }
+function envoiLien(c, r, somme) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), neuf: 1 }); c.h = '9:42'; r.lien = '9:42' }
 const retenir = (t, v) => { let g = S.regles.find((x) => x[0] === 'Appris de vous'); if (!g) S.regles.unshift(g = ['Appris de vous', []]); g[1].push([t, v]) }
 /* La rencontre avec Tino ne se rejoue pas à chaque ouverture */
 const vu = (v) => { try { if (v === undefined) return localStorage.getItem('roomz-vu3') === '1'; if (v) localStorage.setItem('roomz-vu3', '1'); else localStorage.removeItem('roomz-vu3') } catch (e) {} return false }
@@ -223,7 +225,7 @@ const ACT = {
   corrige: (x) => { const [id, i] = x.split(':'); if (cur().s !== 'chat') { S.pile.push({ s: 'chat', a: id }); S.sheet = null } S.choisi[id] = +i; peindre(); const z = el.querySelector('.saisie textarea'); if (z) { z.value = conv(id).drafts[i].t; hauteur(z); plein(z); z.focus() } },
   trad: (k) => { S.trad[k] = !S.trad[k]; peindre() },
   main: (id) => { const c = conv(id); c.main = !c.main; c.msgs = c.msgs.filter((m) => !m.rendre); c.msgs.push(c.main ? { sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 } : { sys: 'Tino a repris la conversation', neuf: 1 }); if (S.sheet) S.sheet = null; peindre() },
-  ranger: (x) => { const [id, cat] = x.split(':'); const c = conv(id); c.cat = cat; if (cat === 'perso') c.nb = 0; fermer(() => dire(cat === 'perso' ? `${esc(c.name)} est dans Perso. Tino n’y répond pas.` : `Tino s’occupe de ${esc(c.name)}.`)) },
+  ranger: (x) => { const [id, cat] = x.split(':'); const c = conv(id); adopte(c); c.cat = cat; if (cat === 'perso') c.nb = 0; fermer(() => dire(cat === 'perso' ? `${esc(c.name)} est dans Perso. Tino n’y répond pas.` : `Tino s’occupe de ${esc(c.name)}.`)) },
   filtre: (f) => { S.filtre = f; peindre() }, boite: (b) => { S.boite = b; S.sheet = null; peindre() },
   categorie: () => { const v = texteDe('#cat'); if (!v) return; S.cats.push(v); fermer(() => { S.filtre = 'c:' + v; dire(`Catégorie « ${esc(v)} » créée.`) }) },
   resolu: (id) => { const c = conv(id); c.cat = 'tino'; c.nb = 0; S.fait++; dire('Réglé.') },
@@ -243,7 +245,7 @@ const ACT = {
   checkin: (id) => { const r = resa(id); r.in = !r.in; dire(r.in ? 'Arrivée notée.' : 'Arrivée annulée.') },
   encaisse: (x) => {
     const [id, how] = x.split(':'), r = resa(id), avant = { paid: r.paid, st: r.st, total: r.total, sup: r.sup }, du = aEncaisser(r)
-    if (how === 'esp') { payer(r); fermer(() => { S.defait = () => { Object.assign(r, avant); peindre() }; dire(`Encaissé ${fmt(du)}`, true) }) } else { const c = r.conv && conv(r.conv); if (c) envoiLien(c, r, du); r.lien = '9:42'; S.mont = null; fermer(() => dire('Lien envoyé. On attend le paiement.')) }
+    if (how === 'esp') { payer(r); fermer(() => { S.defait = () => { Object.assign(r, avant); peindre() }; dire(`Encaissé ${fmt(du)}`, true) }) } else { const c = convDe(r); if (c) envoiLien(c, r, du); r.lien = '9:42'; S.mont = null; fermer(() => dire('Lien envoyé. On attend le paiement.')) }
   },
   supplement: (x) => { const [id, i] = x.split(':'), r = resa(id), o = S.options[+i], n = /personne/.test(o[2]) ? r.pers : 1; r.total += o[1] * n; r.sup = [...(r.sup || []), [o[0], o[1] * n]]; fermer(() => dire(`${o[0]} ajouté. Il reste ${fmt(reste(r))} à payer.`)) },
   // on essaie dans la feuille, rien ne change avant « Enregistrer »
@@ -274,7 +276,7 @@ const ACT = {
   regleok: () => { retenir(S.compris, ''); S.compris = null; fermer(() => dire('Règle notée. Tino l’applique.')) },
   copier: () => dire('Lien copié.'), clair: () => { S.clair = !S.clair; peindre() },
   chercher: () => {},
-  voix: (id) => { const c = conv(id); fermer(() => { c.msgs.push({ me: 1, by: 'Inés', voc: '0:06', t: 'Dale, ahora te confirmo.', fr: 'D’accord, je vous confirme tout de suite.', h: '9:42', neuf: 1 }); if (!c.main && c.cat !== 'perso' && !entree()) { c.main = true; c.msgs.push({ sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 }) } c.drafts = null; if (c.cat === 'act') c.cat = 'tino'; dire('Vocal envoyé') }) }, rien: () => dire('Pas dessiné dans cette maquette.'),
+  voix: (id) => { const c = conv(id); adopte(c); fermer(() => { c.msgs.push({ me: 1, by: 'Inés', voc: '0:06', t: 'Dale, ahora te confirmo.', fr: 'D’accord, je vous confirme tout de suite.', h: '9:42', neuf: 1 }); if (!c.main && c.cat !== 'perso' && !entree()) { c.main = true; c.msgs.push({ sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 }) } c.drafts = null; if (c.cat === 'act') c.cat = 'tino'; dire('Vocal envoyé') }) }, rien: () => dire('Pas dessiné dans cette maquette.'),
   // connexion
   touche: (k) => { const l = S.pile.length && cur().s === 'code'; if (l) { S.code = k === 'x' ? S.code.slice(0, -1) : (S.code + k).slice(0, 6); if (S.code.length === 6) setTimeout(entrer, 450) } else S.num = k === 'x' ? S.num.slice(0, -1) : (S.num + k).replace(/^0/, '').slice(0, tailleNum()); peindre() },
   sortir: () => bouge('arriere', () => { S.sheet = null; S.pile = [{ s: 'num' }] }), reset: () => { ACT.passer(); setTimeout(() => dire('Tout est remis à zéro.'), 350) },
@@ -304,7 +306,7 @@ addEventListener('message', (e) => {
   aller(m.ecran)
 })
 function aller(x) {
-  const [s, a, b] = x.split(':'); S.sheet = null; S.toast = null; S.entree = false
+  const [s, a, b] = x.replace(/^resa:/, 'client:').split(':'); S.sheet = null; S.toast = null; S.entree = false
   if (s === 'entree' || s === 'rencontre') { S.entree = true; S.pile = [{ s: 'discussions' }]; peindre(); if (s === 'rencontre') ouvreRencontre(); return }
   if (s === 'num' || s === 'code') { vu(0); S.pile = [{ s: 'num' }, ...(s === 'code' ? [{ s }] : [])]; peindre(); return }
   if (s === 'profil') S.premier = false

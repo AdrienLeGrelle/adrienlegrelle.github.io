@@ -11,7 +11,7 @@ const haut = (t, d = '') => `<header class="haut">${ib('chevL', 'back', 'Retour'
 const page = (t, x, d) => `${haut(t, d)}<main class="ecran" data-sc="p">${x}</main>`
 const nav = (s) => `<nav class="nav">${APP.tabs.map(([k, l, i]) => `<button class="${k === s ? 'on' : ''}" data-a="go ${k}" ${k === s ? 'aria-current="page"' : ''}>${k === 'tino' ? tino(24) : ic(i, 24, 1.9)}${l}${k === 'discussions' && act().length ? `<em>${act().length}</em>` : ''}</button>`).join('')}</nav>`
 const pas = (b, moins, plus, l) => `<span class="pas">${ib('minus', moins, 'Moins, ' + l, 'plein')}<b>${b}</b>${ib('plus', plus, 'Plus, ' + l, 'plein')}</span>`
-const liResa = (r) => li({ av: ava(r, 44), t: esc(r.name), s: r.ferme ? T[r.type].nom : `${T[r.type].nom} · ${pers(r.pers)}`, a: `go resa:${r.id}`, ...(r.st === 'bloc' ? { ds: r.ferme ? '' : 'Prise' } : reste(r) ? { d: fmt(reste(r)), ds: 'à payer' } : { ds: '<span class="vert">Payé</span>' }) })
+const liResa = (r) => li({ av: ava(r, 44), t: esc(r.name), s: r.ferme ? T[r.type].nom : `${T[r.type].nom} · ${pers(r.pers)}`, a: `go client:${r.id}`, ...(r.st === 'bloc' ? { ds: r.ferme ? '' : 'Prise' } : reste(r) ? { d: fmt(reste(r)), ds: 'à payer' } : { ds: '<span class="vert">Payé</span>' }) })
 const SUJET = (c) => c.why || (c.cat === 'pay' ? 'Attend son paiement' : c.cat === 'perso' ? '' : 'Tino s’en occupe')
 
 /* ── La liste des conversations, dans la peau de l'app ── */
@@ -28,7 +28,7 @@ function frise(a, n) {
   const fj = 48, rows = TYPES.map((t) => {
     const l = Array.from({ length: t.n }, () => [])
     S.resas.filter((r) => r.type === t.id && r.st !== 'ann' && r.b > a && r.a < a + n).sort((x, y) => x.a - y.a).forEach((r) => { (l.find((v) => v.every((o) => o.b <= r.a || o.a >= r.b)) || l[0]).push(r) })
-    return `<div class="fr-t"><span>${t.pl}</span><small data-libres="${t.id}">${motLibres(t)}</small></div>${l.map((v) => `<div class="fr-l" style="width:${n * fj}px">${v.map((r) => { const x = Math.max(r.a, a), y = Math.min(r.b, a + n); return `<button class="fr-r ${r.st}" style="left:${(x - a) * fj + (r.a >= a ? fj / 2 : 0) + 1}px;width:${(y - x) * fj + (r.b <= a + n && r.a < a ? fj / 2 : 0) - (r.b > a + n ? fj / 2 : 0) - 3}px" data-a="go resa:${r.id}"><span>${y - x < 2 && r.st !== 'bloc' ? esc(r.name.split(' ').map((n) => n[0]).join('')) : esc(r.name)}</span></button>` }).join('')}</div>`).join('')}`
+    return `<div class="fr-t"><span>${t.pl}</span><small data-libres="${t.id}">${motLibres(t)}</small></div>${l.map((v) => `<div class="fr-l" style="width:${n * fj}px">${v.map((r) => { const x = Math.max(r.a, a), y = Math.min(r.b, a + n); return `<button class="fr-r ${r.st}" style="left:${(x - a) * fj + (r.a >= a ? fj / 2 : 0) + 1}px;width:${(y - x) * fj + (r.b <= a + n && r.a < a ? fj / 2 : 0) - (r.b > a + n ? fj / 2 : 0) - 3}px" data-a="go client:${r.id}"><span>${y - x < 2 && r.st !== 'bloc' ? esc(r.name.split(' ').map((n) => n[0]).join('')) : esc(r.name)}</span></button>` }).join('')}</div>`).join('')}`
   }).join('')
   return `<div class="frise" data-sc="frise" data-centre style="--fj:${fj}px;--lf:min(100vw,402px)"><div class="fr-in"><div class="fr-j">${Array.from({ length: n }, (_, i) => a + i).map((d) => `<button class="${d === S.jour ? 'on' : ''}" data-a="jour ${d}" aria-label="${quand(d)}">${d === AUJ ? 'Auj.' : jour(d).slice(0, 3)}<b>${numero(d)}</b></button>`).join('')}</div>${rows}</div></div>`
 }
@@ -39,7 +39,7 @@ function resultats(q) {
   q = q.trim().toLowerCase(); if (!q) return `<p class="doux mt16">Un nom, une chambre ou un mot d’un message.</p>`
   const has = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
   const r = S.resas.filter((x) => has(x.name) || has(T[x.type].nom)).slice(0, 8), c = S.convs.filter((x) => has(x.name) || x.msgs.some((m) => has((m.t || '') + ' ' + (m.fr || '')))).slice(0, 6)
-  return (r.length ? sec('Réservations', carte(r.map((x) => li({ av: ava(x, 44), t: esc(x.name), s: sejour(x), a: `go resa:${x.id}` })))) : '') + (c.length ? sec('Conversations', carte(c.map(liConv))) : '') || vide('Rien trouvé', 'Essayez un prénom.')
+  return (r.length ? sec('Réservations', carte(r.map((x) => li({ av: ava(x, 44), t: esc(x.name), s: sejour(x), a: `go client:${x.id}` })))) : '') + (c.length ? sec('Conversations', carte(c.map(liConv))) : '') || vide('Rien trouvé', 'Essayez un prénom.')
 }
 
 /* ── Une réservation ── */
@@ -49,7 +49,7 @@ const ficheDetail = (r) => carte(
   li({ av: `<span class="pic">${chan(r.chan, 24)}</span>`, t: r.ferme ? 'Personne ne peut la réserver' : CHAN[r.chan][0], s: r.ferme ? 'Travaux, famille, repos' : r.st === 'bloc' ? 'Bloquée par son calendrier' : 'Réservé par ce canal' }))
 const ficheCompte = (r) => r.st === 'bloc' ? '' : sec('Paiement', carte(li({ t: 'Séjour', d: fmt(r.total - somme(r.sup || [], (x) => x[1])) }), (r.sup || []).map((x) => li({ t: x[0], d: x[1] ? fmt(x[1]) : 'Offert' })), li({ t: 'Déjà payé', d: fmt(r.paid) }), trop(r) ? li({ t: 'À rembourser', d: `<span class="ambre">${fmt(trop(r))}</span>` }) : li({ t: 'Reste à payer', d: `<span class="${reste(r) ? 'ambre' : 'vert'}">${fmt(reste(r))}</span>` }), lienDe(r) ? li({ t: 'Lien envoyé', d: lienDe(r) }) : ''))
 const lienDe = (r) => reste(r) ? r.lien || { sofia: '9:30', agustin: '9:21' }[r.id] : ''
-const ficheReste = (r) => r.ferme && r.st !== 'ann' ? `<div class="mt24">${btn('Rouvrir la chambre', `annuleresa ${r.id}`, 'large')}</div>` : r.st === 'ann' || r.st === 'bloc' ? '' : sec('Modifier', carte(r.conv ? li({ i: 'chat', t: 'Ouvrir la conversation', a: `go chat:${r.conv}` }) : '', li({ i: 'edit', t: 'Dates et voyageurs', a: `sheet modifier:${r.id}` }), li({ i: 'plus', t: 'Ajouter un supplément', a: `sheet supplement:${r.id}` }), li({ i: 'x', t: '<span class="rouge">Annuler la réservation</span>', a: `sheet annuler:${r.id}` })))
+const ficheReste = (r) => r.ferme && r.st !== 'ann' ? `<div class="mt24">${btn('Rouvrir la chambre', `annuleresa ${r.id}`, 'large')}</div>` : r.st === 'ann' || r.st === 'bloc' ? '' : sec('Modifier', carte(li({ i: 'edit', t: 'Dates et voyageurs', a: `sheet modifier:${r.id}` }), li({ i: 'plus', t: 'Ajouter un supplément', a: `sheet supplement:${r.id}` }), li({ i: 'x', t: '<span class="rouge">Annuler la réservation</span>', a: `sheet annuler:${r.id}` })))
 const ficheTete = (r) => `<div class="centre">${ava(r, 80)}<h2 class="f2 mt12">${esc(r.name)}</h2><p class="mt8">${etat(r)}</p></div>`
 
 /* ── Ce qu'on montre à Tino : le contenu des étapes, que chaque app met en scène à sa façon ── */
@@ -81,9 +81,8 @@ const profilCorps = () => `${S.ob.fini ? '' : `<div class="mt16">${carte(li({ i:
   <div class="pile-b mt24">${S.ob.fini ? btn('Revoir sa présentation', 'revoir') : ''}${btn(S.actif ? 'Mettre Tino en pause' : 'Remettre Tino au travail', 'actif', S.actif ? 'nu' : 'tin')}</div>`
 
 const COMMUN = {
-  chat: (a) => FIL(a),
+  /* la fiche client et sa conversation : js/client.js */
   cherche: () => `${haut('Chercher')}<div style="padding:0 var(--m)"><label class="input">${ic('search', 20)}<input id="cherche" placeholder="Martina, cabane, chien…" value="${esc(S.cherche)}" autocomplete="off"></label></div><main class="ecran" data-sc="p" id="resultats">${resultats(S.cherche)}</main>`,
-  resa: (a) => { const r = resa(a); return page('Réservation', `${(APP.ficheTete || ficheTete)(r)}${ficheActions(r)}<div class="mt24">${ficheDetail(r)}</div>${ficheCompte(r)}${ficheReste(r)}`) },
   ask: () => `${haut('Parler à Tino')}<div class="scene" style="height:${S.ask.length > 2 ? 150 : 260}px;flex:none" data-tino="ecoute" data-cadre="buste" data-cle="ask"></div><main class="ecran" data-sc="ask" data-bas><div class="fil-t ${S.ask.length > 1 ? '' : 'debut'}">${dialogue()}${S.ask.length > 1 ? '' : `<div class="mt12">${carte(SUGG.map((s) => li({ t: s, a: `ask ${esc(s)}` })))}</div>`}</div></main>${basAsk()}`,
   autonomie: () => page('Ce qu’il fait seul', `<p class="doux">Éteint, vous validez.</p><div class="mt16">${carte(S.modes.map((m, i) => m[2] < 0 ? '' : li({ t: m[0], s: !vecu() ? m[1] : `${NOTES.find((n) => n[0] === m[0])[2]} % ${m[2] || NOTES.find((n) => n[0] === m[0])[2] >= 90 ? 'envoyés sans retouche' : 'sans retouche. Encore un peu.'}`, a: `mode ${i}`, on: !!m[2] })))}</div>${sec('Toujours vous', obModes(false))}<p class="doux f5 mt12">Ces deux-là ne se débloquent pas. C’est ce qui évite de louer deux fois la même chambre.</p>`),
   style: () => page('Sa façon d’écrire', `<p class="doux">Appris dans vos messages.</p><div class="mt16">${obStyle()}</div>${sec('Un exemple', obEssai())}<div class="pile-b mt12">${btn('Une autre façon', 'autreidee')}${btn('Lui montrer d’autres conversations', 'go lire')}</div>`),
@@ -123,7 +122,7 @@ function feuille({ k, a }) {
   const r = a && resa(a), c = a && conv(a)
   return ({
     pays: feuillePays, drive: FEUILLES_G.drive, gprix: () => FEUILLES_G.gprix(a),
-    contact: () => `<div class="centre">${ava(c, 80)}<h2>${esc(c.name)}</h2><p class="doux">${CHAN[c.chan][0]}${statut(c) ? ' · ' + statut(c) : ''}</p></div>${c.whyLong && c.cat === 'act' && !entree() ? `<p class="centre mt12">${c.whyLong}</p>` : ''}<div class="pile-b mt16">${c.resa ? btn('Voir la réservation', `go resa:${c.resa}`, 'pri') : c.cat !== 'perso' ? btn(`Réserver pour ${esc(c.name.startsWith('Familia') ? c.name : c.name.split(' ')[0])}`, `reserver ${c.id}`, 'pri') : ''}${c.cat !== 'perso' ? btn(c.main ? 'Rendre la main à Tino' : 'Prendre la main', `main ${c.id}`) : ''}${btn('Ranger la conversation', `sheet ranger:${c.id}`)}</div>`,
+    contact: () => `<div class="centre">${ava(c, 80)}<h2>${esc(c.name)}</h2><p class="doux">${CHAN[c.chan][0]}${statut(c) ? ' · ' + statut(c) : ''}</p></div>${c.whyLong && c.cat === 'act' && !entree() ? `<p class="centre mt12">${c.whyLong}</p>` : ''}<div class="pile-b mt16">${c.resa ? btn('Voir la réservation', `go client:${c.resa}`, 'pri') : c.cat !== 'perso' ? btn(`Réserver pour ${esc(c.name.startsWith('Familia') ? c.name : c.name.split(' ')[0])}`, `reserver ${c.id}`, 'pri') : ''}${c.cat !== 'perso' ? btn(c.main ? 'Rendre la main à Tino' : 'Prendre la main', `main ${c.id}`) : ''}${btn('Ranger la conversation', `sheet ranger:${c.id}`)}</div>`,
     ranger: () => `<h2>Ranger ${esc(c.name)}</h2><p>Où va cette conversation ?</p>${carte(li({ av: tino(40), t: 'Tino', s: 'Il répond et vous appelle au besoin', a: `ranger ${a}:tino` }), li({ i: 'lock', t: 'Perso', s: 'Tino ne lit plus et ne répond plus', a: `ranger ${a}:perso` }), S.cats.map((x) => li({ i: 'pin', t: esc(x), a: `etiquette ${a}:${x}` })), li({ i: 'plus', t: 'Nouvelle catégorie', a: 'sheet categorie' }))}`,
     joindre: () => `<h2>Joindre</h2><p></p>${carte(li({ i: 'link', t: 'Lien de paiement', s: c.resa ? 'Mercado Pago' : 'Avec la chambre et les dates', a: `lien ${a}` }), li({ i: 'bed', t: 'Les chambres libres', s: 'Avec les prix', a: `dispos ${a}` }), li({ i: 'image', t: 'Photo', a: 'rien' }), li({ i: 'pin', t: 'Où nous trouver', a: `lieu ${a}` }))}`,
     encaisser: () => choixPaye(r),
@@ -141,7 +140,7 @@ function feuille({ k, a }) {
   })[k]()
 }
 Object.assign(ACT, {
-  etiquette: (x) => { const [id, t] = x.split(':'); conv(id).tag = t; fermer(() => dire(`Rangé dans « ${esc(t)} ».`)) },
+  etiquette: (x) => { const [id, t] = x.split(':'), c = conv(id); adopte(c); c.tag = t; fermer(() => dire(`Rangé dans « ${esc(t)} ».`)) },
   reformule: () => { S.compris = null; peindre() },
   lien: (id) => { const c = conv(id), r = c.resa && resa(c.resa); if (r && reste(r)) { envoiLien(c, r, r.st === 'att' ? 0 : reste(r)); fermer(() => dire('Lien envoyé. On attend le paiement.')) } else if (r) fermer(() => dire('Tout est déjà payé.')); else ACT.reserver(id) },
   dispos: (id) => { const c = conv(id), r = c.resa && resa(c.resa), j = id === 'martina' ? 20 : r ? Math.max(AUJ, r.a) : AUJ + 1; fermer(() => { const z = el.querySelector('.saisie textarea'); if (z) { z.value = `Para el ${numero(j)} tenemos: ${libres(j).map(([t]) => ({ sui: 'suite', dbl: 'doble', dor: 'dormitorio', cab: 'cabaña' }[t.id] + ' ' + fmt(t.prix))).join(', ')} por noche.`; hauteur(z); plein(z) } }) },

@@ -3,11 +3,11 @@ const APPLIS = ['whatsapp', 'instagram', 'booking']
 /* Ce qui attend l'hôtelier sur cette appli. La pastille compte ces lignes : elle baisse quand il les traite. */
 const aFaire = (k) => k === 'booking'
   ? S.resas.filter((r) => r.chan === k && r.st === 'bloc' && r.a >= AUJ && r.a <= 31 && !S.vues.includes(r.id)).map((r) => li({ i: r.a === AUJ ? 'arrivee' : 'calendar', t: r.a === AUJ ? 'Arrive aujourd’hui' : 'Nouvelle réservation', s: sejour(r), d: '<span class="voir">Voir</span>', a: `voirresa ${r.id}` }))
-  : [...act().filter((c) => c.chan === k).map((c) => li({ av: ava(c, 48, false), t: esc(c.name), s: c.why, d: '<span class="voir">Répondre</span>', a: `go chat:${c.id}` })),
-    ...dus().filter((r) => r.chan === k && !r.conv).map((r) => li({ av: ava(r, 48, false), t: esc(r.name), s: `Doit ${fmt(reste(r))}`, d: '<span class="voir">Encaisser</span>', a: `sheet encaisser:${r.id}` }))]
+  : [...act().filter((c) => c.chan === k).map((c) => li({ av: avaF(c, 48, false), t: esc(c.name), s: c.why, d: '<span class="voir">Répondre</span>', a: `go chat:${c.id}` })),
+    ...dus().filter((r) => r.chan === k && !r.conv).map((r) => li({ av: avaF(r, 48, false), t: esc(r.name), s: `Doit ${fmt(reste(r))}`, d: '<span class="voir">Encaisser</span>', a: `sheet encaisser:${r.id}` }))]
 const faitPar = (c) => c.busy || c.tape ? 'Tino répond en ce moment' : c.cat === 'pay' ? 'Lien de paiement envoyé' : last(c).by === 'Inés' ? 'Vous avez répondu' : 'Tino a répondu'
 const passe = (k) => k === 'booking'
-  ? S.resas.filter((r) => r.chan === k && r.st === 'bloc' && (r.a > 31 && r.a < 40 || S.vues.includes(r.id))).map((r) => li({ i: 'check', t: 'Chambre bloquée', s: sejour(r), a: `go resa:${r.id}` }))
+  ? S.resas.filter((r) => r.chan === k && r.st === 'bloc' && (r.a > 31 && r.a < 40 || S.vues.includes(r.id))).map((r) => li({ i: 'check', t: 'Chambre bloquée', s: sejour(r), a: `go client:${r.id}` }))
   : S.convs.filter((c) => c.chan === k && !['act', 'perso'].includes(c.cat)).slice(0, 3).map((c) => li({ av: ava(c, 48, false), t: esc(c.name), s: faitPar(c), ds: c.h, a: `go chat:${c.id}` }))
 const deroule = (k) => {
   const f = aFaire(k), p = passe(k), titre = (t, d = '') => `<div class="tete-c"><h2>${t}</h2>${d}</div>`
@@ -36,5 +36,5 @@ ACT.appli = (k) => {
   const e = z.closest('.ecran'), nav = el.querySelector(':scope>.nav'), bas = d.getBoundingClientRect().top + h1 + 12 - nav.getBoundingClientRect().top, place = z.getBoundingClientRect().top - e.getBoundingClientRect().top - 12
   if (bas > 0) setTimeout(() => { if (S.appli === k && cur().s === 'accueil') e.scrollBy({ top: Math.min(bas, place), behavior: 'smooth' }) }, 200)
 }
-ACT.voirresa = (id) => { if (!S.vues.includes(id)) S.vues.push(id); go('resa', id) }
+ACT.voirresa = (id) => { if (!S.vues.includes(id)) S.vues.push(id); go('client', id) }
 ACT.toutvoir = (k) => { S.filtre = k === 'instagram' ? 'ig' : 'all'; go('discussions') }

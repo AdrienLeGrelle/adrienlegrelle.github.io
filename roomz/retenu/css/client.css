@@ -1,0 +1,9 @@
+/* La fiche client : deux côtés, la fiche et la conversation, qu'on glisse du doigt */
+.duo-c{flex:1;min-height:0;display:flex;margin-top:calc(var(--haut)*-1);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.duo-c::-webkit-scrollbar{display:none}
+.cote{position:relative;flex:0 0 100%;min-width:0;height:100%;padding-top:var(--haut);display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always;background:var(--fond)}
+.vers-c{position:relative}.vers-c em{position:absolute;top:0;right:0;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--notif);color:var(--notif-t);box-shadow:0 0 0 2px var(--fond);font:var(--f6);font-family:var(--police);font-weight:600;line-height:20px;font-style:normal;text-align:center}
+.fiche-c{padding-top:8px}.etats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.pic.nu{background:none}.vers-l .c>small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ava-f{display:block;flex:none;cursor:pointer}.ava-f .ava{display:block}
+.vers-f{display:flex;align-items:center;gap:4px;width:100%;min-height:44px;margin:-6px 0 6px;color:var(--t2)}
+/* le glissement de côté traverse la page et le fil jusqu'à la fiche ; de haut en bas, chacun garde le sien */
+.cote :is(.ecran,.wa-fil,.ig-fil){overscroll-behavior:auto contain}
