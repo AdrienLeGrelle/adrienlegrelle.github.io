@@ -23,7 +23,7 @@
 .qr-ok{padding:24px 0}.qr-ok>span{width:96px;height:96px;margin:0 auto 16px;border-radius:50%;background:var(--ok);color:var(--fond);display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
 @media(max-height:700px){.feuille .pave button{height:48px}.feuille>.montant{padding:8px 0}.qr{width:200px;height:200px;margin:12px auto}}
 /* Chercher qui paie : dès qu'on tape, le reste s'efface pour laisser la place aux noms */
-.ch-p{position:relative;margin:16px 0 12px}.ch-p .i44{position:absolute;right:3px;top:3px;color:var(--t2);display:none}.cherche .ch-p{margin-top:0}.cherche .ch-p .i44{display:grid}.cherche .input{padding-right:48px}.cherche :is(.rap,.total-p){display:none}.feuille>.qui-l{margin:16px 0 -8px}
+.ch-p{position:relative;margin:24px 0 12px}.ch-p .i44{position:absolute;right:3px;top:3px;color:var(--t2);display:none}.cherche .ch-p{margin-top:0}.cherche .ch-p .i44{display:grid}.cherche .input{padding-right:48px}.cherche .rap{display:none}.feuille>.qui-l{margin:16px 0 -8px}
 /* La barre verte : elle encaisse, et son bout change le montant */
 .enc{display:flex;align-items:center;height:56px;border-radius:28px;background:var(--pri);color:var(--pri-t);font-weight:600;overflow:hidden}.enc button{height:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap}.enc button:first-child{flex:1;min-width:0}.enc button+button{gap:6px;margin:6px 6px 6px 0;height:44px;padding:0 14px;border-radius:22px;background:color-mix(in srgb,var(--pri-t) 16%,transparent);font:var(--f5);font-family:var(--police);font-weight:600}.enc button:active{opacity:.6}
 /* Le « + » de la feuille d'envoi, et le numéro d'un inconnu */
