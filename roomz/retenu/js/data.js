@@ -74,7 +74,9 @@ const RESAS = () => [
   ['p11', 'Familia Cruz', 'cab', 11, 14, 4, 100, 'whatsapp', 'ok', 'women/60'], ['p12', 'Leo Funes', 'sui', 12, 14, 2, 100, 'instagram', 'ok', 'men/5'],
 ].map(([id, name, type, a, b, pers, pct, ch, st, photo, conv]) => {
   const total = T[type].prix * (b - a)
-  return { id, name, type, a, b, pers, total, paid: total * pct / 100, chan: ch, st, photo, conv }
+  // deux clients ont pris des options sur place, pas encore payées
+  const sup = { torres: [['Dîner', 72000, 4]], paula: [['Départ tardif', 20000, 1]] }[id]
+  return { id, name, type, a, b, pers, total: total + (sup || []).reduce((n, x) => n + x[1], 0), paid: total * pct / 100, chan: ch, st, photo, conv, sup }
 })
 
 /* ── Les conversations : espagnol pour le voyageur, français pour l'hôtelière ── */

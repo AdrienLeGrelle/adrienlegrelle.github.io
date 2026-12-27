@@ -111,7 +111,7 @@ function peindre() {
   el.className = `v${V} s-${ong}${t2 ? ' sur-fil' : ''}` + (APP.nuit(c) ? ' nuit' : S.clair ? ' clair' : '') + (entree() ? ' entree' : '')
   const f = (APP.ecrans[c.s] || COMMUN[c.s])
   const barre = t2 || S.pile.length === 1 && avecNav(c.s), nav0 = barre && el.querySelector(':scope>.nav')
-  const ecran = typo((CADRE ? barreEtat(c) : '') + f(c.a)), dessus = typo((S.sheet ? `<div class="voile" data-a="fermer"></div><section class="feuille" role="dialog" aria-modal="true"><i class="poignee"></i>${feuille(S.sheet)}</section>` : '')
+  const ecran = typo((CADRE ? barreEtat(c) : '') + f(c.a)), dessus = typo((S.sheet ? `<div class="voile ${PAIENT.includes(S.sheet.k) ? 'leger' : ''}" data-a="fermer"></div><section class="feuille" role="dialog" aria-modal="true"><i class="poignee"></i>${feuille(S.sheet)}</section>` : '')
     + (S.toast ? `<div class="toast" role="status">${S.toast}</div>` : '') + (CADRE ? '<i class="fin"></i>' : ''))
   // la barre du bas n'est jamais recréée d'un onglet à l'autre : sa pastille glisse, et le doigt la garde
   if (nav0) { [...el.children].forEach((n) => { if (n !== nav0) n.remove() }); nav0.insertAdjacentHTML('beforebegin', ecran); nav0.insertAdjacentHTML('afterend', dessus); majNav(nav0, ong) } else el.innerHTML = ecran + (barre ? typo(APP.nav(ong)) : '') + dessus
@@ -201,7 +201,7 @@ const ACT = {
   passer: () => { clearTimeout(APP.tc); vu(1); bouge('fondu', () => { S = { ...neuf(), clair: S.clair }; S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] } }) },
   onboarding: () => { vu(0); bouge('fondu', () => { S = { ...neuf(), clair: S.clair, pile: [{ s: 'num' }] } }) },
   go: (x) => { const [s, a] = x.split(':'); go(s, a) }, back, fermer: () => fermer(), annuler: () => { const f = S.defait; S.toast = null; S.defait = null; clearTimeout(tt); if (f) f() },
-  sheet: (x) => { const [k, ...a] = x.split(':'); if (k === 'encaisser') S.mont = null; ouvrir(k, a.join(':')) },
+  sheet: (x) => { const [k, ...a] = x.split(':'); if (k === 'encaisser') { S.mont = null; ficheDerriere(a[0]) } ouvrir(k, a.join(':')) },
   // les fils
   idee: (x) => { const [id, i] = x.split(':'); envoyer(id, null, +i) },
   envoie: (id) => { const v = texteDe('.saisie textarea'); if (!v) return; const c = conv(id), i = S.choisi[id], corrige = i !== undefined && c.drafts && c.drafts[i].t !== v; envoyer(id, v); if (corrige) dire('Correction apprise.') },
@@ -230,7 +230,7 @@ const ACT = {
     const [id, how] = x.split(':'), r = resa(id), avant = { paid: r.paid, st: r.st, total: r.total, sup: r.sup }, du = aEncaisser(r)
     if (how === 'esp') { payer(r); fermer(() => { S.defait = () => { Object.assign(r, avant); peindre() }; dire(`Encaissé ${fmt(du)}`, true) }) } else { const c = convDe(r); if (c) envoiLien(c, r, du); r.lien = '9:42'; S.mont = null; fermer(() => dire('Lien envoyé. On attend le paiement.')) }
   },
-  supplement: (x) => { const [id, i] = x.split(':'), r = resa(id), o = S.options[+i], n = /personne/.test(o[2]) ? r.pers : 1; r.total += o[1] * n; r.sup = [...(r.sup || []), [o[0], o[1] * n]]; fermer(() => dire(`${o[0]} ajouté. Il reste ${fmt(reste(r))} à payer.`)) },
+  supplement: (x) => { const [id, i] = x.split(':'), r = resa(id), o = S.options[+i], n = /personne/.test(o[2]) ? r.pers : 1; r.total += o[1] * n; r.sup = [...(r.sup || []), [o[0], o[1] * n, n]]; fermer(() => dire(`${o[0]} ajouté. Il reste ${fmt(reste(r))} à payer.`)) },
   // on essaie dans la feuille, rien ne change avant « Enregistrer »
   modif: (x) => { const [id, k, v] = x.split(':'), r = resa(id), e = S.edit && S.edit.id === id ? S.edit : (S.edit = { id, b: r.b, pers: r.pers }), n = +v; if (k === 'p') e.pers = Math.max(1, Math.min(T[r.type].pers, e.pers + n)); else { const b = e.b + n; if (b <= r.a) return; if (b > r.b && libre(r.b, b, r.type) < 1) { dire('Complet la nuit suivante.'); return } e.b = b } peindre() },
   prevenir: (id) => { const r = resa(id), e = S.edit; if (e && e.id === id) { r.total += (e.b - r.b) * T[r.type].prix; r.b = e.b; r.pers = e.pers } S.edit = null; fermer(() => dire('Modifié. Le voyageur est prévenu.')) },
