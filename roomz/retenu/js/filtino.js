@@ -33,23 +33,23 @@ function demander(t) {
   const s = S; setTimeout(() => { if (S !== s) return; S.ask.forEach((m) => { delete m.neuf }); S.pense = false; S.ask.push({ ...repliquer(t), neuf: 1 }); peintAsk() }, 1100)
 }
 
-/* ── Son onglet et sa conversation : deux côtés, comme une fiche client. À gauche Tino, à droite ses messages.
+/* ── Son onglet et sa conversation : deux côtés, comme une fiche client. À gauche ses messages, à droite Tino.
    Glisser jusqu'à lui, c'est comme toucher son onglet : la barre du bas arrive avec lui et on est vraiment dans l'onglet. ── */
 const tinoLa = () => S.ob.fini || S.ob.tard
-const duoTino = (page) => { const k = cur().s === 'ask'; return `<div class="duo-c duo-a"><section class="cote cote-t" ${k ? 'inert' : ''}>${page}</section><section class="cote cote-w" ${k ? '' : 'inert'}>${filTino()}</section></div>${reperes('Tino', 'go tino', 'go ask', +k)}` }
+const duoTino = (page) => { const k = cur().s === 'tino'; return `<div class="duo-c duo-a"><section class="cote cote-w" ${k ? 'inert' : ''}>${filTino()}</section><section class="cote cote-t" ${k ? '' : 'inert'}>${page}</section></div>${reperes('Tino', 'go tino', 'go ask', +k)}` }
 function passeTino(k) {
-  const s = k ? 'ask' : 'tino'; if (cur().s === s) return
-  S.pile = k ? [{ s: 'tino' }, { s }] : [{ s }]; el.classList.toggle('sur-fil', !!k); teinte()
-  if (!k && document.activeElement) document.activeElement.blur()
+  const s = k ? 'tino' : 'ask'; if (cur().s === s) return
+  S.pile = k ? [{ s }] : [{ s: 'tino' }, { s }]; el.classList.toggle('sur-fil', !k); teinte()
+  if (k && document.activeElement) document.activeElement.blur()
 }
 /** Déjà chez lui ? On glisse. */
-function versTino(s) { if (!['tino', 'ask'].includes(s) || !el.querySelector('.duo-a') || cur().s === s) return false; if (S.sheet) { S.sheet = null; peindre() } glisserVers(s === 'ask' ? 1 : 0); return true }
+function versTino(s) { if (!['tino', 'ask'].includes(s) || !el.querySelector('.duo-a') || cur().s === s) return false; if (S.sheet) { S.sheet = null; peindre() } glisserVers(s === 'ask' ? 0 : 1); return true }
 let tTino
 function tinoApres(e) {
   const t = el.querySelector('.duo-a'), n = el.querySelector(':scope>.nav'); if (n && !t) { n.style.transform = ''; n.inert = false } if (!t) return
-  const suit = () => { if (n) n.style.transform = `translate3d(${-t.scrollLeft}px,0,0)`; suitReperes(t) }
-  const repos = () => { if (!t.isConnected) return; const k = cur().s === 'ask';[...t.children].forEach((c, i) => { c.inert = i !== +k }); if (n) n.inert = k }
-  t.scrollLeft = e.s === 'ask' ? t.clientWidth : 0; suit(); repos()
+  const suit = () => { if (n) n.style.transform = `translate3d(${t.clientWidth - t.scrollLeft}px,0,0)`; suitReperes(t) }
+  const repos = () => { if (!t.isConnected) return; const k = cur().s === 'tino';[...t.children].forEach((c, i) => { c.inert = i !== +k }); if (n) n.inert = !k }
+  t.scrollLeft = e.s === 'tino' ? t.clientWidth : 0; suit(); repos()
   t.onscroll = () => { if (!t.isConnected || !t.clientWidth) return; suit(); passeTino(borne(Math.round(t.scrollLeft / t.clientWidth), 0, 1)); clearTimeout(tTino); tTino = setTimeout(repos, 140) }
 }
 

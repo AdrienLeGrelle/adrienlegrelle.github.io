@@ -1,6 +1,6 @@
 /* La fiche client (Adrien, 27/12) : une seule page par client, ouverte de partout. Elle a deux côtés :
-   à gauche tout ce qu'on sait de lui et l'encaissement, à droite sa conversation, dans son application. On passe de l'un à l'autre du doigt. */
-const COTES = ['client', 'chat']
+   à gauche sa conversation, dans son application, à droite tout ce qu'on sait de lui et l'encaissement (sens voulu par Adrien : d'une conversation, on glisse vers la fiche). On passe de l'un à l'autre du doigt. */
+const COTES = ['chat', 'client']
 const MES = ['diciembre', 'enero', 'febrero', 'marzo', 'abril']
 /* Ce qu'il a dit dans ses messages et qui sert à l'accueil */
 const SAVOIR = {
@@ -60,13 +60,13 @@ const ficheBloc = (r) => page('Réservation', `${(APP.ficheTete || ficheTete)(r)
 const ecranClient = () => {
   const e = cur(), q = deuxCotes(e); if (!q) { const { r } = quiEst(e); return e.s === 'client' && r ? ficheBloc(r) : FIL(e.a) }
   const k = COTES.indexOf(e.s), cote = (i, x) => `<section class="cote" ${i === k ? '' : 'inert'}>${x}</section>`
-  return `<div class="duo-c">${cote(0, fiche(q))}${cote(1, FIL(q.c.id))}</div>${reperes('Fiche', `go client:${q.r ? q.r.id : q.c.id}`, `go chat:${q.c.id}`, k, q.c.nb)}`
+  return `<div class="duo-c">${cote(0, FIL(q.c.id))}${cote(1, fiche(q))}</div>${reperes('Fiche', `go client:${q.r ? q.r.id : q.c.id}`, `go chat:${q.c.id}`, k, q.c.nb)}`
 }
 COMMUN.client = COMMUN.chat = ecranClient
 
 /* ── Où l'on est (Adrien, 27/12) : en haut à droite, un repère qui ne bouge pas quand les pages glissent ; sa pastille suit le doigt.
-   Le même chez un client et chez Tino, dans l'ordre des pages : la fiche à gauche, la conversation à droite. ── */
-const reperes = (nom, a0, a1, k, nb) => `<div class="reperes" role="group" aria-label="Où vous êtes" style="--p:${k}"><i class="pouce"></i><button class="${k ? '' : 'on'}" data-a="${a0}" aria-pressed="${!k}">${nom}</button><button class="${k ? 'on' : ''}" data-a="${a1}" aria-pressed="${!!k}" aria-label="Conversation">${ic('bulle', 20, 2.1)}${nb && !k ? `<em>${nb}</em>` : ''}</button></div>`
+   Le même chez un client et chez Tino, dans l'ordre des pages : la conversation à gauche, la fiche à droite. ── */
+const reperes = (nom, fiche, conv, k, nb) => `<div class="reperes" role="group" aria-label="Où vous êtes" style="--p:${k}"><i class="pouce"></i><button class="${k ? '' : 'on'}" data-a="${conv}" aria-pressed="${!k}" aria-label="Conversation">${ic('bulle', 20, 2.1)}${nb && k ? `<em>${nb}</em>` : ''}</button><button class="${k ? 'on' : ''}" data-a="${fiche}" aria-pressed="${!!k}">${nom}</button></div>`
 function suitReperes(t) {
   const r = el.querySelector('.reperes'); if (!r || !t.clientWidth) return
   const p = borne(t.scrollLeft / t.clientWidth, 0, 1); r.style.setProperty('--p', p)
@@ -77,9 +77,9 @@ function suitReperes(t) {
 let tCote
 function passeCote(k) {
   const e = cur(), q = deuxCotes(e); if (!q || e.s === COTES[k]) return
-  e.de = e.de || e.s; e.r = q.r && q.r.id; e.s = COTES[k]; e.a = k || !q.r ? q.c.id : q.r.id
+  e.de = e.de || e.s; e.r = q.r && q.r.id; e.s = COTES[k]; e.a = !k || !q.r ? q.c.id : q.r.id
   el.classList.remove('s-client', 's-chat'); el.classList.add('s-' + e.s); teinte()
-  if (k) { q.c.nb = 0; el.querySelectorAll('.reperes em').forEach((n) => n.remove()) } else if (document.activeElement) document.activeElement.blur()
+  if (!k) { q.c.nb = 0; el.querySelectorAll('.reperes em').forEach((n) => n.remove()) } else if (document.activeElement) document.activeElement.blur()
 }
 const glisserVers = (k) => { const t = el.querySelector('.duo-c'); if (t) t.scrollTo({ left: k * t.clientWidth, behavior: calme ? 'auto' : 'smooth' }) }
 /** Déjà chez ce client ? On glisse, on n'empile pas une page de plus. */
@@ -98,8 +98,8 @@ function cliApres(e) {
     suitReperes(t); passeCote(borne(Math.round(t.scrollLeft / t.clientWidth), 0, 1))
     clearTimeout(tCote); tCote = setTimeout(() => { if (t.isConnected) [...t.children].forEach((n, i) => { n.inert = i !== COTES.indexOf(cur().s) }) }, 140)
   }
-  // la première fois, la page s'entrouvre : on voit qu'il y a sa conversation à droite
-  if (e.s === 'client' && !S.entrouvert && !calme && !Q.has('fixe')) { S.entrouvert = true; const l = [...t.children].map((n) => n.animate([{ transform: 'none' }, { transform: 'translateX(-56px)', offset: .4 }, { transform: 'translateX(-56px)', offset: .55 }, { transform: 'none' }], { duration: 1000, delay: 550, easing: 'cubic-bezier(.3,.8,.3,1)' })); t.addEventListener('pointerdown', () => l.forEach((x) => x.cancel()), { once: true }) }
+  // la première fois, la page s'entrouvre : on voit qu'il y a sa fiche à droite
+  if (e.s === 'chat' && !S.entrouvert && !calme && !Q.has('fixe')) { S.entrouvert = true; const l = [...t.children].map((n) => n.animate([{ transform: 'none' }, { transform: 'translateX(-56px)', offset: .4 }, { transform: 'translateX(-56px)', offset: .55 }, { transform: 'none' }], { duration: 1000, delay: 550, easing: 'cubic-bezier(.3,.8,.3,1)' })); t.addEventListener('pointerdown', () => l.forEach((x) => x.cancel()), { once: true }) }
 }
 /** Une photo qu'on touche ouvre la fiche, où qu'elle soit. */
 const avaF = (o, s, badge, id) => entree() || o.cat === 'perso' ? ava(o, s, badge) : `<span class="ava-f" data-a="go client:${id || o.id}">${ava(o, s, badge)}</span>`
