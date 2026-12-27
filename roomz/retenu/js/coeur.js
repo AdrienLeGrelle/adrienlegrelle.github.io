@@ -46,7 +46,7 @@ const REGLES = () => [
 let S
 const neuf = () => ({
   pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(),
-  entree: false, r: rNeuf(), pays: null, filtreWA: '', bulleVue: false,
+  entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false,
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
   ask: [{ t: 'Bonjour Inés. Dites-moi ce que vous voulez faire.' }],
@@ -202,7 +202,12 @@ function envoiLien(c, r, somme) { c.msgs.push({ me: 1, by: 'Inés', t: somme ? '
 const retenir = (t, v) => { let g = S.regles.find((x) => x[0] === 'Appris de vous'); if (!g) S.regles.unshift(g = ['Appris de vous', []]); g[1].push([t, v]) }
 /* La rencontre avec Tino ne se rejoue pas à chaque ouverture */
 const vu = (v) => { try { if (v === undefined) return localStorage.getItem('roomz-vu3') === '1'; if (v) localStorage.setItem('roomz-vu3', '1'); else localStorage.removeItem('roomz-vu3') } catch (e) {} return false }
+/** Le code est bon : on arrive dans l'app. */
+const entrer = () => { clearTimeout(APP.tc); if (!['num', 'code'].includes(cur().s)) return; bouge('avant', () => { S.sheet = null; S.pile = [{ s: vu() ? APP.tabs[APP.debut || 0][0] : 'discussions' }]; S.entree = !vu(); S.code = ''; S.num = ''; if (S.entree) setTimeout(() => dire('WhatsApp connecté'), 450) }) }
 const ACT = {
+  // « Passer » saute tout l'onboarding : l'accueil, Tino déjà installé
+  passer: () => { clearTimeout(APP.tc); vu(1); bouge('fondu', () => { S = { ...neuf(), clair: S.clair }; S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] } }) },
+  onboarding: () => { vu(0); bouge('fondu', () => { S = { ...neuf(), clair: S.clair, pile: [{ s: 'num' }] } }) },
   go: (x) => { const [s, a] = x.split(':'); go(s, a) }, back, fermer: () => fermer(), annuler: () => { const f = S.defait; S.toast = null; S.defait = null; clearTimeout(tt); if (f) f() },
   sheet: (x) => { const [k, ...a] = x.split(':'); ouvrir(k, a.join(':')) },
   // les fils
@@ -265,8 +270,8 @@ const ACT = {
   chercher: () => {}, m: (v) => { S.m = +v; S.jour = S.m ? 32 : AUJ; peindre() },
   voix: (id) => { const c = conv(id); fermer(() => { c.msgs.push({ me: 1, by: 'Inés', voc: '0:06', t: 'Dale, ahora te confirmo.', fr: 'D’accord, je vous confirme tout de suite.', h: '9:42', neuf: 1 }); if (!c.main && c.cat !== 'perso' && !entree()) { c.main = true; c.msgs.push({ sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 }) } c.drafts = null; if (c.cat === 'act') c.cat = 'tino'; dire('Vocal envoyé') }) }, rien: () => dire('Pas dessiné dans cette maquette.'),
   // connexion
-  touche: (k) => { const l = S.pile.length && cur().s === 'code'; if (l) { S.code = k === 'x' ? S.code.slice(0, -1) : (S.code + k).slice(0, 6); if (S.code.length === 6) setTimeout(() => bouge('avant', () => { S.pile = [{ s: vu() ? APP.tabs[APP.debut || 0][0] : 'discussions' }]; S.entree = !vu(); S.code = ''; S.num = ''; if (S.entree) setTimeout(() => dire('WhatsApp connecté'), 450) }), 450) } else S.num = k === 'x' ? S.num.slice(0, -1) : (S.num + k).replace(/^0/, '').slice(0, tailleNum()); peindre() },
-  sortir: () => bouge('arriere', () => { S.sheet = null; S.pile = [{ s: 'num' }] }), reset: () => { vu(0); S = neuf(); S.pile = [{ s: 'num' }]; peindre() },
+  touche: (k) => { const l = S.pile.length && cur().s === 'code'; if (l) { S.code = k === 'x' ? S.code.slice(0, -1) : (S.code + k).slice(0, 6); if (S.code.length === 6) setTimeout(entrer, 450) } else S.num = k === 'x' ? S.num.slice(0, -1) : (S.num + k).replace(/^0/, '').slice(0, tailleNum()); peindre() },
+  sortir: () => bouge('arriere', () => { S.sheet = null; S.pile = [{ s: 'num' }] }), reset: () => { ACT.passer(); setTimeout(() => dire('Tout est remis à zéro.'), 350) },
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [f, ...x] = b.dataset.a.split(' '); if (ACT[f]) { e.preventDefault(); ACT[f](x.join(' ')) } })
 document.addEventListener('keydown', (e) => {
@@ -294,9 +299,10 @@ addEventListener('message', (e) => {
 function aller(x) {
   const [s, a, b] = x.split(':'); S.sheet = null; S.toast = null; S.entree = false
   if (s === 'entree' || s === 'rencontre') { S.entree = true; S.pile = [{ s: 'discussions' }]; peindre(); if (s === 'rencontre') ouvreRencontre(); return }
+  if (s === 'num' || s === 'code') { vu(0); S.pile = [{ s: 'num' }, ...(s === 'code' ? [{ s }] : [])]; peindre(); return }
   if (s === 'profil') S.premier = false
   if (s === 'ob') { S.ob = { ...S.ob, fini: false, tard: false, n: +(a || 0), p: +(b || 0), conn: +(a || 0) > 1 ? [...CONNECT] : ['whatsapp'] }; S.pile = [{ s: 'tino' }] } else if (s === 'profil') { S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = APP.ecrans.profil ? [{ s: 'tino' }, { s: 'profil' }] : [{ s: 'tino' }] }
-  else if (s === 'pret') { S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = [{ s: APP.tabs[APP.debut || 0][0] }] } // l'accueil, Tino déjà installé
+  else if (s === 'pret') { vu(1); S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = [{ s: APP.tabs[APP.debut || 0][0] }] } // l'accueil, Tino déjà installé
   else if (s === 'debut') S.pile = [{ s: APP.tabs[APP.debut || 0][0] }]
   else if (s === 'f') { S.pile = [{ s: 'accueil' }]; S.sheet = { k: a, a: b } } else S.pile = estTab(s) && !a ? [{ s }] : [{ s: APP.tabs[APP.debut || 0][0] }, { s, a }]
   peindre()

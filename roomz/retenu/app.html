@@ -8,17 +8,16 @@
 <title>Roomz</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/base.css?v=0275261480"><link rel="stylesheet" href="css/canaux.css?v=0275261480"><link rel="stylesheet" href="css/app.css?v=0275261480"><link rel="stylesheet" href="css/paye.css?v=0275261480">
+<link rel="stylesheet" href="css/base.css?v=70546fd50d"><link rel="stylesheet" href="css/canaux.css?v=70546fd50d"><link rel="stylesheet" href="css/app.css?v=70546fd50d"><link rel="stylesheet" href="css/paye.css?v=70546fd50d">
 </head>
 <body>
 <div id="app"></div><div id="bandeau" aria-hidden="true"></div>
-<script src="js/icones.js?v=0275261480"></script><script src="js/data.js?v=0275261480"></script><script src="js/connexion.js?v=0275261480"></script><script src="js/coeur.js?v=0275261480"></script><script src="js/canaux.js?v=0275261480"></script><script src="js/commun.js?v=0275261480"></script><script src="js/rencontre.js?v=0275261480"></script><script src="js/paye.js?v=0275261480"></script><script src="js/analyse.js?v=0275261480"></script><script src="js/modes.js?v=0275261480"></script><script src="js/app.js?v=0275261480"></script>
+<script src="js/icones.js?v=70546fd50d"></script><script src="js/data.js?v=70546fd50d"></script><script src="js/connexion.js?v=70546fd50d"></script><script src="js/coeur.js?v=70546fd50d"></script><script src="js/canaux.js?v=70546fd50d"></script><script src="js/commun.js?v=70546fd50d"></script><script src="js/rencontre.js?v=70546fd50d"></script><script src="js/paye.js?v=70546fd50d"></script><script src="js/analyse.js?v=70546fd50d"></script><script src="js/modes.js?v=70546fd50d"></script><script src="js/chambres.js?v=70546fd50d"></script><script src="js/app.js?v=70546fd50d"></script>
 <script>
   document.title = APP.nom; S = neuf(); if (Q.has('clair')) S.clair = true
-  if (Q.get('e') || vu()) aller(Q.get('e') || 'pret')
-  else { S.pile = [{ s: 'num' }]; peindre() } // la première fois : le numéro, le code, WhatsApp, puis Tino ; ensuite, l'accueil
+  aller(Q.get('e') || 'pret') // l'app s'ouvre sur l'accueil ; l'onboarding se relance dans Hôtel, ou avec ?e=num
 </script>
-<script type="module" src="js/tino.js?v=0275261480"></script>
-<script src="../maj.js?v=0275261480" data-v="0275261480" data-base="../"></script>
+<script type="module" src="js/tino.js?v=70546fd50d"></script>
+<script src="../maj.js?v=70546fd50d" data-v="70546fd50d" data-base="../"></script>
 </body>
 </html>

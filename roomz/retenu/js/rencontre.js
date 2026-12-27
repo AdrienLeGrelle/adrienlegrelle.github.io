@@ -18,9 +18,9 @@ document.addEventListener('input', (e) => { if (e.target.id === 'qpays') el.quer
 /* Le numéro se remplit rond par rond, découpé comme dans le pays choisi */
 const rondsNum = () => { let i = 0; return lePays()[3].map((k) => `<span>${Array.from({ length: k }, () => { const c = S.num[i]; return `<i class="${c ? 'mis' : i === S.num.length ? 'ici' : ''}">${(i++, c || '')}</i>` }).join('')}</span>`).join('') }
 /* Le numéro et le code : la même page, centrée, le pavé en bas */
-const pageEntree = (corps, bas = '') => `<main class="ecran entre-e"><div class="entre-c"><span class="entre-l">${ic('bulle', 26, 2.2)}</span>${corps}</div>${bas}${pave()}</main>`
-COMMUN.num = () => pageEntree(`<h1 class="f2">Votre numéro<br>WhatsApp</h1><button class="entre-p" data-a="sheet pays" aria-label="Pays : ${lePays()[1]}, changer"><span class="drap">${lePays()[0]}</span>+${lePays()[2]}${ic('chevD', 16, 2.2)}</button><div class="entre-n" role="status" aria-label="${S.num ? enGroupes(S.num) : 'Numéro vide'}">${rondsNum()}</div><p class="f5 doux">Vous recevez un code sur WhatsApp.</p>`, `<button class="btn pri large" data-a="go code" ${S.num.length < tailleNum() ? 'disabled' : ''}>Recevoir le code</button>`)
-COMMUN.code = () => `${haut('')}${pageEntree(`<h1 class="f2">Votre code</h1><div class="cases">${Array.from({ length: 6 }, (_, i) => `<i class="${i === S.code.length ? 'ici' : ''}">${S.code[i] || ''}</i>`).join('')}</div><p class="f5 doux">Envoyé sur WhatsApp au<br>+${lePays()[2]} ${enGroupes(S.num || lePays()[4])}</p>`)}`
+const pageEntree = (corps, bas = '') => `<button class="entre-x" data-a="passer">Passer</button><main class="ecran entre-e"><div class="entre-c"><span class="entre-l">${ic('bulle', 26, 2)}</span>${corps}</div>${bas}${pave()}</main>`
+COMMUN.num = () => pageEntree(`<h1 class="f2">Votre numéro<br>WhatsApp</h1><button class="entre-p" data-a="sheet pays" aria-label="Pays : ${lePays()[1]}, changer"><span class="drap">${lePays()[0]}</span>+${lePays()[2]}${ic('chevD', 16, 2.2)}</button><div class="entre-n" role="status" aria-label="${S.num ? enGroupes(S.num) : 'Numéro vide'}">${rondsNum()}</div><p class="aide">Vous recevez un code sur WhatsApp.</p>`, `<button class="btn pri large" data-a="go code" ${S.num.length < tailleNum() ? 'disabled' : ''}>Recevoir le code</button>`)
+COMMUN.code = () => `${haut('')}${pageEntree(`<h1 class="f2">Votre code</h1><div class="cases">${Array.from({ length: 6 }, (_, i) => `<i class="${i === S.code.length ? 'ici' : ''}">${S.code[i] || ''}</i>`).join('')}</div><p class="aide">Envoyé sur WhatsApp au<br>+${lePays()[2]} ${enGroupes(S.num || lePays()[4])}</p>`)}`
 
 /* ── On arrive dans WhatsApp ── */
 const entree = () => !!S.entree && !S.ob.fini
@@ -33,7 +33,7 @@ const listeEntree = () => {
   <div class="pleine"><button class="wa-ligne" data-a="rencontre"><span class="t-ava">${tino(56)}</span><span class="wa-c"><span class="l1"><b>Tino</b><time class="${S.r.msgs.length ? '' : 'nv'}">9:42</time></span><span class="l2"><span class="ap">${derTino()}</span>${S.r.msgs.length ? ic('pin', 17) : '<i>1</i>'}</span></span></button>${listeWA(l)}</div></main>${bulleTino()}`
 }
 /* La petite bulle qui pousse vers Tino */
-const bulleTino = () => { const n = S.bulleVue; S.bulleVue = true; return `<button class="bulle-t ${n ? '' : 'arrive'}" data-a="rencontre"><b>${S.r.msgs.length ? 'Finir avec Tino' : 'Rencontrez Tino'}</b><small>${S.r.msgs.length ? 'Il vous attend' : 'Il installe tout avec vous'}</small></button>` }
+const bulleTino = () => { const n = S.bulleVue; S.bulleVue = true; return `<button class="bulle-t ${n ? '' : 'arrive'}" data-a="rencontre"><b>${S.g.hotel ? 'Finir avec Tino' : 'Rencontrez Tino'}</b><small>${S.g.hotel ? 'Il vous attend' : 'Il installe tout avec vous'}</small></button>` }
 
 /* ── La conversation avec Tino ── */
 const HOTEL_DEFAUT = HOTEL.nom, SITE = 'posadalaquebrada.com'

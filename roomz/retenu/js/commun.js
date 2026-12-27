@@ -108,7 +108,7 @@ const COMMUN = {
   /* se connecter (num, code) et la conversation avec Tino : js/rencontre.js */
 }
 const pave = () => `<div class="pave">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'x'].map((k) => k === '' ? '<span></span>' : `<button data-a="touche ${k}" ${k === 'x' ? 'aria-label="Effacer"' : ''}>${k === 'x' ? ic('effacer', 26, 1.8) : k}</button>`).join('')}</div>`
-const hotelCorps = () => `${sec('Votre hôtel', carte(li({ i: 'building', t: 'Établissement', a: 'go etablissement' }), li({ i: 'bed', t: 'Chambres et prix', a: 'go chambres' }), li({ i: 'plus', t: 'Suppléments', a: 'go options' }), li({ i: 'globe', t: 'Page de réservation', a: 'go pageresa' })))}
+const hotelCorps = () => `${carte(li({ i: 'play', t: 'Voir l’onboarding', s: 'Du numéro à « Ready. »', a: 'onboarding' }))}${sec('Votre hôtel', carte(li({ i: 'building', t: 'Établissement', a: 'go etablissement' }), li({ i: 'bed', t: 'Chambres et prix', a: 'go chambres' }), li({ i: 'plus', t: 'Suppléments', a: 'go options' }), li({ i: 'globe', t: 'Page de réservation', a: 'go pageresa' })))}
   ${sec('Ce qui est relié', carte(li({ i: 'chat', t: 'Messageries et calendriers', s: 'WhatsApp, Instagram, Booking…', a: 'go canaux' }), li({ i: 'card', t: 'Paiements', s: 'Mercado Pago', a: 'go paiements' })))}
   ${sec('Vous et l’équipe', carte(li({ i: 'users', t: 'Équipe', s: pluriel(S.equipe.length, 'personne'), a: 'go equipe' }), li({ i: 'lock', t: 'Zone Perso', a: 'go perso' }), li({ i: 'trendUp', t: 'Chiffres du mois', a: 'go chiffres' }), li({ i: 'soleil', t: 'Affichage clair', a: 'clair', on: S.clair })))}
   <div class="pile-b mt24">${btn('Remettre la maquette à zéro', 'reset')}${btn('Se déconnecter', 'sortir', 'nu')}</div>`
@@ -125,7 +125,7 @@ const ed = (r) => S.edit && S.edit.id === r.id ? S.edit : r
 function feuille({ k, a }) {
   const r = a && resa(a), c = a && conv(a)
   return ({
-    pays: feuillePays,
+    pays: feuillePays, drive: FEUILLES_G.drive, gprix: () => FEUILLES_G.gprix(a),
     contact: () => `<div class="centre">${ava(c, 80)}<h2>${esc(c.name)}</h2><p class="doux">${CHAN[c.chan][0]}${statut(c) ? ' · ' + statut(c) : ''}</p></div>${c.whyLong && c.cat === 'act' && !entree() ? `<p class="centre mt12">${c.whyLong}</p>` : ''}<div class="pile-b mt16">${c.resa ? btn('Voir la réservation', `go resa:${c.resa}`, 'pri') : c.cat !== 'perso' ? btn(`Réserver pour ${esc(c.name.startsWith('Familia') ? c.name : c.name.split(' ')[0])}`, `reserver ${c.id}`, 'pri') : ''}${c.cat !== 'perso' ? btn(c.main ? 'Rendre la main à Tino' : 'Prendre la main', `main ${c.id}`) : ''}${btn('Ranger la conversation', `sheet ranger:${c.id}`)}</div>`,
     ranger: () => `<h2>Ranger ${esc(c.name)}</h2><p>Où va cette conversation ?</p>${carte(li({ av: tino(40), t: 'Tino', s: 'Il répond et vous appelle au besoin', a: `ranger ${a}:tino` }), li({ i: 'lock', t: 'Perso', s: 'Tino ne lit plus et ne répond plus', a: `ranger ${a}:perso` }), S.cats.map((x) => li({ i: 'pin', t: esc(x), a: `etiquette ${a}:${x}` })))}`,
     joindre: () => `<h2>Joindre</h2><p></p>${carte(li({ i: 'link', t: 'Lien de paiement', s: c.resa ? 'Mercado Pago' : 'Avec la chambre et les dates', a: `lien ${a}` }), li({ i: 'bed', t: 'Les chambres libres', s: 'Avec les prix', a: `dispos ${a}` }), li({ i: 'image', t: 'Photo', a: 'rien' }), li({ i: 'pin', t: 'Où nous trouver', a: `lieu ${a}` }))}`,
