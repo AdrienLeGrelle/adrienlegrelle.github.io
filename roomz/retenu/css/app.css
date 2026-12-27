@@ -135,3 +135,9 @@
 .mois3 button{height:48px;display:grid;place-items:center;position:relative}.mois3 b{position:absolute;font:var(--f5);font-family:var(--police);font-weight:600}.mois3 .passe{opacity:.45}.mois3 .on{opacity:1}.mois3 .on::before{content:"";position:absolute;width:32px;height:32px;border-radius:50%;background:var(--t)}.mois3 .on b{color:var(--fond)}
 /* la barre du bas garde sa place et ses lettres chez Tino : seule sa couleur change, elle ne saute pas sous le doigt */
 #app.s-tino{--nav-m:16px}#app.s-tino>.nav{--police:-apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.4px}
+/* Les applis connectées de l'accueil (js/applis.js) : des icônes de téléphone et leur pastille, un tiroir en dessous */
+#app{--notif:#ff3b30;--notif-t:#fff}
+.applis-r{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0 14px}.applis-r button{display:flex;flex-direction:column;align-items:center;gap:8px;font:var(--f5);font-family:var(--police);font-weight:600;transition:opacity .25s}.ouverte .applis-r button:not(.on){opacity:.4}
+.appli{position:relative;display:block;transition:transform .25s cubic-bezier(.2,1.5,.4,1)}.appli .chan{border-radius:var(--r-jour)}.applis-r button:active .appli{transform:scale(.92)}
+.appli em{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--notif);color:var(--notif-t);font:var(--f5);font-family:var(--police);font-weight:600;line-height:24px;font-style:normal;text-align:center}
+.applis-d{overflow:hidden}.applis-d>div{border-top:1px solid var(--filet);padding-bottom:4px}.applis .li+.li::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--filet)}
