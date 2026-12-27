@@ -63,9 +63,9 @@ function image(now) {
   if (!c || !c.isConnected) return
   const dt = Math.max(0, Math.min(.05, (now - avant) / 1000 || .016)) /* jamais négatif : sinon il se tord à l'arrivée */; avant = now
   const t = (now - t0) / 1000, g = (now - depuis) / 1000
-  const bx = c.getBoundingClientRect(); if (bx.bottom < 0 || bx.top > innerHeight || bx.right <= 0 || bx.left >= innerWidth) { boucle = requestAnimationFrame(image); return }
-  // pendant que le doigt glisse sur la barre, Tino tient la pose : tout va au geste
-  if (posee && document.querySelector('.nav.tire')) { boucle = requestAnimationFrame(image); return }
+  const bx = c.getBoundingClientRect(); if (posee && (bx.bottom < 0 || bx.top > innerHeight || bx.right <= 0 || bx.left >= innerWidth)) { boucle = requestAnimationFrame(image); return }
+  // pendant que le doigt glisse, sur la barre ou d'un côté à l'autre, Tino tient la pose : tout va au geste
+  if (posee && document.querySelector('.nav.tire,#app.glisse')) { boucle = requestAnimationFrame(image); return }
   posee = true; vers(p, but, 1 - Math.exp(-dt * 7.5)); viser(1 - Math.exp(-dt * 5))
   // il tourne : un tour complet, puis il revient de face ; le doigt passe avant tout
   if (tourA >= 0) { tourA += dt / 3.4; const u = Math.min(1, tourA), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; lacet = 360 * e; if (tourA >= 1) { tourA = -1; lacet = 0 } }

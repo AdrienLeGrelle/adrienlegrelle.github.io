@@ -102,6 +102,7 @@ const pluriel = (n, un, des) => `${n} ${n > 1 ? des || un + 's' : un}`
 const typo = (h) => h.replace(/>([^<]+)/g, (m, t) => '>' + t.replace(/ ([?!:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (h|min|\$)(?![a-zé])/g, '$1\u00a0$2'))
 const DEFILS = {}
 function peindre() {
+  if (poseDuo) poseDuo() // un glissement en cours se pose d'abord là où il en est
   const pos = {}; el.querySelectorAll('[data-sc]').forEach((n) => { pos[n.dataset.sc] = [n.scrollTop, n.scrollLeft] })
   const c = cur(), cle = cleEcran(c), meme = peindre.cle === cle
   // un onglet, ou l'écran d'où l'on vient, se retrouve là où on l'avait laissé
@@ -138,7 +139,7 @@ const back = () => cur().s === 'ask' && !S.sheet && S.pile.length > 1 && S.pile[
 const ouvrir = (k, a) => bouge('feuille', () => { if (k === 'modifier') S.edit = null; S.sheet = { k, a } })
 const fermer = (puis) => { bouge('feuille', () => { S.sheet = null; S.neuve = null }); if (puis) setTimeout(puis, 320) }
 /** Repeindre sans gêner quelqu'un qui écrit. */
-const doux = () => { const f = document.activeElement; if (f && f.matches && f.matches('textarea,input') && f.value) return; peindre() }
+const doux = () => { if (poseDuo) { setTimeout(doux, 200); return } const f = document.activeElement; if (f && f.matches && f.matches('textarea,input') && f.value) return; peindre() }
 let tt
 function dire(t, annuler) { S.toast = `<span>${t}</span>${annuler ? '<button data-a="annuler">Annuler</button>' : ''}`; peindre(); clearTimeout(tt); tt = setTimeout(() => { S.toast = null; S.defait = null; const n = el.querySelector('.toast'); if (n) n.remove() }, annuler ? 4200 : 2800) }
 

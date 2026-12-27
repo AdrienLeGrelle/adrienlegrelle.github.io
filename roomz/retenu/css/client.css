@@ -1,13 +1,18 @@
 /* La fiche client : deux côtés, la conversation et la fiche, qu'on glisse du doigt */
 .duo-c{flex:1;min-height:0;display:flex;margin-top:calc(var(--haut)*-1);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.duo-c::-webkit-scrollbar{display:none}
 .cote{position:relative;flex:0 0 100%;min-width:0;height:100%;padding-top:var(--haut);display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always;background:var(--fond)}
-/* où l'on est : 44 px pour la bulle, 64 pour le nom ; --p va de 0 (la conversation) à 1 (la fiche) */
-.reperes{position:absolute;z-index:5;top:calc(var(--haut) + 2px);right:14px;height:40px;padding:3px;border-radius:20px;display:flex;background:#7878804d;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
-.reperes .pouce{position:absolute;left:3px;top:3px;bottom:3px;width:calc(44px + var(--p)*20px);border-radius:17px;background:var(--pri);transform:translate3d(calc(var(--p)*44px),0,0);box-shadow:0 1px 4px #0004}
-.reperes button{position:relative;width:44px;display:grid;place-items:center;color:var(--t);font:var(--f5);font-family:var(--police);font-weight:600;transition:color .15s}.reperes button+button{width:64px}.reperes .on{color:var(--pri-t)}.reperes button::after{content:"";position:absolute;inset:-5px 0}
+/* où l'on est : deux cases égales, la pastille ne fait que se déplacer (ni largeur, ni flou : c'est ce qui saccadait) */
+.reperes{position:absolute;z-index:5;top:calc(var(--haut) + 2px);right:14px;height:40px;padding:3px;border-radius:20px;display:flex;background:var(--carte2)}
+.reperes .pouce{position:absolute;left:3px;top:3px;bottom:3px;width:56px;border-radius:17px;background:var(--pri);will-change:transform}
+.reperes button{position:relative;width:56px;display:grid;place-items:center;color:var(--t);font:var(--f5);font-family:var(--police);font-weight:600;transition:color .15s}.reperes .on{color:var(--pri-t)}.reperes button::after{content:"";position:absolute;inset:-5px 0}
+/* la pastille et la barre du bas suivent la page sans une ligne de code pendant le geste ; sans scroll-timeline, js/client.js prend le relais */
+@supports (animation-timeline:--duo) and (timeline-scope:--duo){#app{timeline-scope:--duo}.duo-c{scroll-timeline:--duo x}.reperes .pouce{animation:repere 1s linear both!important;animation-timeline:--duo!important}.nav.suit{animation:suit-n 1s linear both!important;animation-timeline:--duo!important}}
+@keyframes repere{from{transform:translate3d(0,0,0)}to{transform:translate3d(100%,0,0)}}@keyframes suit-n{from{transform:translate3d(calc(100% + 2*var(--nav-m)),0,0)}to{transform:translate3d(0,0,0)}}
+/* le flou masqué de l'en-tête coûte cher quand la page glisse, et son dégradé suffit */
+.cote .wa-tete::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 .reperes em{position:absolute;top:-5px;left:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--notif);color:var(--notif-t);box-shadow:0 0 0 2px var(--fond);font:var(--f6);font-family:var(--police);font-weight:600;line-height:20px;font-style:normal;text-align:center}
 /* il prend la place des boutons d'appel, qui ne servaient à rien ici */
-.cote .wa-tete .duo,.cote .ig-tete .qui~.i44{display:none}.cote :is(.wa-tete,.ig-tete){padding-right:136px}
+.cote .wa-tete .duo,.cote .ig-tete .qui~.i44{display:none}.cote :is(.wa-tete,.ig-tete){padding-right:140px}
 .fiche-c{padding-top:8px}.etats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.pic.nu{background:none}.vers-l .c>small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ava-f{display:block;flex:none;cursor:pointer}.ava-f .ava{display:block}
 .vers-f{display:flex;align-items:center;gap:4px;width:100%;min-height:44px;margin:-6px 0 6px;color:var(--t2)}
