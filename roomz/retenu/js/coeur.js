@@ -100,18 +100,24 @@ const pluriel = (n, un, des) => `${n} ${n > 1 ? des || un + 's' : un}`
 /* ── Dessiner ── */
 /** Les espaces françaises : jamais un « ? » seul à la ligne. */
 const typo = (h) => h.replace(/>([^<]+)/g, (m, t) => '>' + t.replace(/ ([?!:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (h|min|\$)(?![a-zé])/g, '$1\u00a0$2'))
+const DEFILS = {}
 function peindre() {
   const pos = {}; el.querySelectorAll('[data-sc]').forEach((n) => { pos[n.dataset.sc] = [n.scrollTop, n.scrollLeft] })
   const c = cur(), cle = c.s + (c.a || ''), meme = peindre.cle === cle
+  // un onglet, ou l'écran d'où l'on vient, se retrouve là où on l'avait laissé
+  if (peindre.cle) DEFILS[peindre.cle] = pos
+  const garde = meme ? pos : (estTab(c.s) || peindre.retour) && DEFILS[cle] || {}; peindre.retour = false
   el.className = `v${V} s-${c.s}` + (APP.nuit(c) ? ' nuit' : S.clair ? ' clair' : '') + (entree() ? ' entree' : '')
   const f = (APP.ecrans[c.s] || COMMUN[c.s])
-  el.innerHTML = typo((CADRE ? barreEtat(c) : '') + f(c.a) + (APP.tabs.some((t) => t[0] === c.s) && S.pile.length === 1 && !(c.s === 'tino' && APP.obPlein && !S.ob.fini && !S.ob.tard) ? APP.nav(c.s) : '')
-    + (S.sheet ? `<div class="voile" data-a="fermer"></div><section class="feuille" role="dialog" aria-modal="true"><i class="poignee"></i>${feuille(S.sheet)}</section>` : '')
+  const barre = S.pile.length === 1 && avecNav(c.s), nav0 = barre && el.querySelector(':scope>.nav')
+  const ecran = typo((CADRE ? barreEtat(c) : '') + f(c.a)), dessus = typo((S.sheet ? `<div class="voile" data-a="fermer"></div><section class="feuille" role="dialog" aria-modal="true"><i class="poignee"></i>${feuille(S.sheet)}</section>` : '')
     + (S.toast ? `<div class="toast" role="status">${S.toast}</div>` : '') + (CADRE ? '<i class="fin"></i>' : ''))
+  // la barre du bas n'est jamais recréée d'un onglet à l'autre : sa pastille glisse, et le doigt la garde
+  if (nav0) { [...el.children].forEach((n) => { if (n !== nav0) n.remove() }); nav0.insertAdjacentHTML('beforebegin', ecran); nav0.insertAdjacentHTML('afterend', dessus); majNav(nav0, c.s) } else el.innerHTML = ecran + (barre ? typo(APP.nav(c.s)) : '') + dessus
   el.querySelectorAll('textarea').forEach(hauteur)
-  el.querySelectorAll('[data-sc]').forEach((n) => { const p = pos[n.dataset.sc]; if (n.dataset.bas !== undefined) n.scrollTop = 1e6; else if (p && (meme || n.dataset.garde !== undefined)) { n.scrollTop = p[0]; n.scrollLeft = p[1] } })
-  const j = el.querySelector('[data-centre] .on'); if (j) { const b = j.closest('[data-centre]'); b.scrollLeft = j.offsetLeft - b.clientWidth / 2 + j.clientWidth / 2 }
-  peindre.cle = cle
+  el.querySelectorAll('[data-sc]').forEach((n) => { const p = garde[n.dataset.sc]; if (n.dataset.bas !== undefined) n.scrollTop = 1e6; else if (p) { n.scrollTop = p[0]; n.scrollLeft = p[1] } })
+  const j = el.querySelector('[data-centre] .on'); if (j) { const b = j.closest('[data-centre]'); if (!garde[b.dataset.sc] || peindre.jour !== S.jour) b.scrollLeft = j.offsetLeft - b.clientWidth / 2 + j.clientWidth / 2 }
+  peindre.cle = cle; peindre.jour = S.jour
   if (window.TINO) TINO.placer(el)
   if (APP.apres) APP.apres(c)
   if (c.s === 'chat') conv(c.a).msgs.forEach((m) => { delete m.neuf })
@@ -124,8 +130,8 @@ function bouge(dir, f) {
   document.startViewTransition(() => { f(); peindre() }).finished.catch(() => {})
 }
 const estTab = (s) => APP.tabs.some((t) => t[0] === s)
-const go = (s, a) => { S.idee = 0; const top = estTab(s) && !a; if (top && cur().s === s && S.pile.length === 1) { const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
-const back = () => bouge('arriere', () => { S.sheet = null; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
+const go = (s, a) => { S.idee = 0; const top = estTab(s) && !a; if (top && cur().s === s && S.pile.length === 1) { const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
+const back = () => bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
 const ouvrir = (k, a) => bouge('feuille', () => { if (k === 'modifier') S.edit = null; S.sheet = { k, a } })
 const fermer = (puis) => { bouge('feuille', () => { S.sheet = null; S.neuve = null }); if (puis) setTimeout(puis, 320) }
 /** Repeindre sans gêner quelqu'un qui écrit. */
@@ -220,17 +226,16 @@ const ACT = {
   filtre: (f) => { S.filtre = f; peindre() }, boite: (b) => { S.boite = b; S.sheet = null; peindre() },
   categorie: () => { const v = texteDe('#cat'); if (!v) return; S.cats.push(v); fermer(() => { S.filtre = 'c:' + v; dire(`Catégorie « ${esc(v)} » créée.`) }) },
   resolu: (id) => { const c = conv(id); c.cat = 'tino'; c.nb = 0; S.fait++; dire('Réglé.') },
-  // calendrier
-  jour: (d) => { S.jour = +d; peindre() }, mois: (v) => { S.mois = v === '1'; peindre() },
+  // calendrier : le reste est dans glisse.js
   creer: (x) => {
     const [t, a, b, how] = x.split(':'), nom = texteDe('#nom') || (S.neuve && S.neuve.nom); if (libre(+a, +b, t) < 1) return
     if (!nom) { const z = el.querySelector('#nom'); if (z) z.focus(); dire('Il manque le nom du voyageur.'); return }
     const total = T[t].prix * (b - a), c = S.neuve && S.neuve.conv && conv(S.neuve.conv), r = { id: 'n' + S.resas.length, name: nom, type: t, a: +a, b: +b, pers: T[t].pers, total, paid: how === 'esp' ? total : 0, chan: c ? c.chan : 'whatsapp', st: how === 'esp' ? 'ok' : 'att', photo: c ? c.photo : '', conv: c ? c.id : undefined }
-    S.resas.push(r); S.jour = +a; S.neuve = null
+    S.resas.push(r); S.jour = +a; S.m = moisDe(+a); S.neuve = null
     if (c) { c.resa = r.id; if (how === 'lien') { envoiLien(c, r); c.drafts = null; c.cat = 'pay' } } else if (how === 'lien') r.lien = '9:42'
     fermer(() => dire(how === 'esp' ? `Réservé et payé. ${T[t].nom} pour ${esc(nom)}.` : 'Lien envoyé. La chambre est gardée 30 minutes.'))
   },
-  bloquer: (x) => { const [t, a, b] = x.split(':'); if (libre(+a, +b, t) < 1) return; S.resas.push({ id: 'f' + S.resas.length, name: 'Fermée', type: t, a: +a, b: +b, pers: 0, total: 0, paid: 0, chan: 'site', st: 'bloc', ferme: 1, photo: '' }); S.jour = +a; fermer(() => dire(`${T[t].nom} fermée du ${dd(+a)} au ${dd(+b)}.`)) },
+  bloquer: (x) => { const [t, a, b] = x.split(':'); if (libre(+a, +b, t) < 1) return; S.resas.push({ id: 'f' + S.resas.length, name: 'Fermée', type: t, a: +a, b: +b, pers: 0, total: 0, paid: 0, chan: 'site', st: 'bloc', ferme: 1, photo: '' }); S.jour = +a; S.m = moisDe(+a); fermer(() => dire(`${T[t].nom} fermée du ${dd(+a)} au ${dd(+b)}.`)) },
   reserver: (id) => { const c = conv(id), v = { martina: { t: 'dbl', a: 20, b: 22 } }[id] || premier(AUJ); S.neuve = { ...v, nom: c.name, conv: id }; ouvrir('creer') },
   neuve: (x) => { const [k, v] = x.split('='); S.neuve = { ...S.neuve, [k]: isNaN(v) ? v : +v }; if (S.neuve.b <= S.neuve.a) S.neuve.b = S.neuve.a + 1; const n = texteDe('#nom'), q = texteDe('#tel'); peindre(); const z = el.querySelector('#nom'), y = el.querySelector('#tel'); if (z) z.value = n; if (y) y.value = q },
   // réservations
@@ -267,7 +272,7 @@ const ACT = {
   regle: () => { const v = texteDe('#regle'); if (!v) return; S.compris = v; peindre() },
   regleok: () => { retenir(S.compris, ''); S.compris = null; fermer(() => dire('Règle notée. Tino l’applique.')) },
   copier: () => dire('Lien copié.'), clair: () => { S.clair = !S.clair; peindre() },
-  chercher: () => {}, m: (v) => { S.m = +v; S.jour = S.m ? 32 : AUJ; peindre() },
+  chercher: () => {},
   voix: (id) => { const c = conv(id); fermer(() => { c.msgs.push({ me: 1, by: 'Inés', voc: '0:06', t: 'Dale, ahora te confirmo.', fr: 'D’accord, je vous confirme tout de suite.', h: '9:42', neuf: 1 }); if (!c.main && c.cat !== 'perso' && !entree()) { c.main = true; c.msgs.push({ sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 }) } c.drafts = null; if (c.cat === 'act') c.cat = 'tino'; dire('Vocal envoyé') }) }, rien: () => dire('Pas dessiné dans cette maquette.'),
   // connexion
   touche: (k) => { const l = S.pile.length && cur().s === 'code'; if (l) { S.code = k === 'x' ? S.code.slice(0, -1) : (S.code + k).slice(0, 6); if (S.code.length === 6) setTimeout(entrer, 450) } else S.num = k === 'x' ? S.num.slice(0, -1) : (S.num + k).replace(/^0/, '').slice(0, tailleNum()); peindre() },

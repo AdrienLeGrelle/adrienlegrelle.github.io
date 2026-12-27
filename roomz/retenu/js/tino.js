@@ -26,7 +26,7 @@ const POSES = {
 }
 // Le robot ne bouge pas : c'est la caméra qui s'approche. [haut, bas, largeur minimale] dans une image de 880 × 1040
 const CADRES = { corps: [84, 1030, 690], buste: [66, 700, 520], tete: [70, 560, 420], large: [60, 1030, 940] }
-let cadre = CADRES.corps, vue = null, place = null
+let posee = false, cadre = CADRES.corps, vue = null, place = null
 
 const cible = (g) => {
   const q = P0(), k = POSES[g] || {}
@@ -64,7 +64,9 @@ function image(now) {
   const dt = Math.max(0, Math.min(.05, (now - avant) / 1000 || .016)) /* jamais négatif : sinon il se tord à l'arrivée */; avant = now
   const t = (now - t0) / 1000, g = (now - depuis) / 1000
   const bx = c.getBoundingClientRect(); if (bx.bottom < 0 || bx.top > innerHeight) { boucle = requestAnimationFrame(image); return }
-  vers(p, but, 1 - Math.exp(-dt * 7.5)); viser(1 - Math.exp(-dt * 5))
+  // pendant que le doigt glisse sur la barre, Tino tient la pose : tout va au geste
+  if (posee && document.querySelector('.nav.tire')) { boucle = requestAnimationFrame(image); return }
+  posee = true; vers(p, but, 1 - Math.exp(-dt * 7.5)); viser(1 - Math.exp(-dt * 5))
   // il tourne : un tour complet, puis il revient de face ; le doigt passe avant tout
   if (tourA >= 0) { tourA += dt / 3.4; const u = Math.min(1, tourA), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; lacet = 360 * e; if (tourA >= 1) { tourA = -1; lacet = 0 } }
   else if (!tient) { lacet += vit * dt; vit *= Math.exp(-dt * 2.6); if (Math.abs(vit) < 40) { const f = Math.round(lacet / 360) * 360; lacet += (f - lacet) * (1 - Math.exp(-dt * 2.4)) } }
@@ -87,12 +89,14 @@ function image(now) {
 function placer(racine) {
   const n = racine.querySelector('[data-tino]')
   if (!n) { if (c && c.parentNode) c.remove(); return }
-  if (!c) { try { init() } catch (e) { n.innerHTML = '<img src="../img/tino.png" alt="Tino">'; return } }
+  if (!c) { try { init() } catch (e) { c = null; n.innerHTML = '<img src="../img/tino.png" alt="Tino">'; return } }
   const neuf = c.dataset.cle !== n.dataset.cle; c.dataset.cle = n.dataset.cle || ''
   cadre = CADRES[n.dataset.cadre || 'corps']; n.appendChild(c); place = n; mesurer(); if (n.dataset.net !== undefined || calme) vue = null
   if (neuf || geste !== n.dataset.tino) { if (!retour || neuf) jouer(n.dataset.tino || 'repos') }
   if (neuf && n.dataset.tour !== undefined) tour()
-  if (!boucle) { avant = performance.now(); boucle = requestAnimationFrame(image) }
+  posee = false; if (!boucle) { avant = performance.now(); boucle = requestAnimationFrame(image) }
 }
+/** Tino se prépare dès que l'app est calme : son onglet s'ouvre sans à-coup, même en glissant. */
+if (!FIXE) setTimeout(() => { if (c) return; try { init(); mesurer(); bot.apply(p); stage.renderer.render(stage.scene, stage.camera) } catch (e) { c = null } }, 900)
 window.TINO = { placer, jouer, tour, get etat() { return { geste, lacet, image: !!boucle } } }
 dispatchEvent(new Event('tino-pret'))

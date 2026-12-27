@@ -12,17 +12,21 @@ const portrait = (k) => `https://randomuser.me/api/portraits/${k}.jpg`
 const TEINTES = ['#C7D7FE', '#FBD5C0', '#CDEBD5', '#F6E2A8', '#E3D3F5', '#BFE6EA']
 const ava = (o, s = 48, badge = true) => {
   const n = o.name || '?', t = TEINTES[(n.charCodeAt(0) + n.length) % 6]
-  return `<span class="ava" style="width:${s}px;height:${s}px;--t:${t};font-size:${s * .38}px"><b>${esc(n[0])}</b>${o.photo ? `<img src="${portrait(o.photo)}" alt="" onerror="this.remove()">` : ''}${badge && o.chan ? `<i>${chan(o.chan, Math.max(16, s * .36))}</i>` : ''}</span>`
+  return `<span class="ava" style="width:${s}px;height:${s}px;--t:${t};font-size:${s * .38}px"><b>${esc(n[0])}</b>${o.photo ? `<img src="${portrait(o.photo)}" decoding="sync" alt="" onerror="this.remove()">` : ''}${badge && o.chan ? `<i>${chan(o.chan, Math.max(16, s * .36))}</i>` : ''}</span>`
 }
-const tino = (s = 40, c = '') => `<span class="tino ${c}" style="width:${s}px;height:${s}px"><img src="../img/tino-tete.png" alt="Tino"></span>`
+const tino = (s = 40, c = '') => `<span class="tino ${c}" style="width:${s}px;height:${s}px"><img src="../img/tino-tete.png" decoding="sync" draggable="false" alt="Tino"></span>`
 
 /* ── Le calendrier : décembre 2026, on est le vendredi 18 ── */
 const AUJ = 18
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 const dow = (d) => (d + 1) % 7            // le 1er décembre 2026 est un mardi
 const jour = (d) => JOURS[dow(d)]
-const dd = (d) => d > 31 ? `${d - 31} janv.` : `${d} déc.`
-const quand = (d) => d === AUJ ? 'Aujourd’hui' : d === AUJ + 1 ? 'Demain' : d === AUJ - 1 ? 'Hier' : `${jour(d)[0].toUpperCase()}${jour(d).slice(1)} ${d > 31 ? d - 31 : d}`
+/* Les jours se comptent d'affilée depuis le 1er décembre : nom, abrégé, premier jour, nombre de jours */
+const MOIS = [['Décembre', 'déc.', 1, 31], ['Janvier', 'janv.', 32, 31], ['Février', 'févr.', 63, 28], ['Mars', 'mars', 91, 31], ['Avril', 'avr.', 122, 30]]
+const NBM = 4, FINCAL = 121 // le calendrier montre quatre mois, jusqu'au 31 mars
+const moisDe = (d) => MOIS.filter((m) => m[2] <= d).length - 1, numero = (d) => d - MOIS[moisDe(d)][2] + 1
+const dd = (d) => `${numero(d)} ${MOIS[moisDe(d)][1]}`
+const quand = (d) => d === AUJ ? 'Aujourd’hui' : d === AUJ + 1 ? 'Demain' : d === AUJ - 1 ? 'Hier' : `${jour(d)[0].toUpperCase()}${jour(d).slice(1)} ${numero(d)}`
 
 /* ── L'hôtel : des types avec un stock, jamais de chambre nommée ── */
 const TYPES = [
@@ -60,6 +64,8 @@ const RESAS = () => [
   ['ab2', 'Airbnb', 'dbl', 30, 33, 2, 0, 'airbnb', 'bloc', ''],
   ['soto', 'Familia Soto', 'cab', 30, 33, 4, 30, 'whatsapp', 'ok', 'men/36'],
   ['j1', 'Bruno Silva', 'sui', 33, 37, 2, 30, 'whatsapp', 'ok', 'men/18'], ['j2', 'Familia Acosta', 'cab', 34, 40, 4, 30, 'whatsapp', 'ok', 'women/52'], ['j3', 'Ola Nilsen', 'dbl', 35, 38, 2, 100, 'site', 'ok', 'women/71'], ['j4', 'Booking', 'dbl', 36, 41, 2, 0, 'booking', 'bloc', ''], ['j5', 'Coral de Salta', 'dor', 40, 43, 6, 30, 'instagram', 'ok', ''], ['j6', 'Pilar Vera', 'sui', 44, 48, 2, 30, 'whatsapp', 'ok', 'women/34'], ['j7', 'Familia Ortiz', 'cab', 47, 53, 4, 30, 'whatsapp', 'ok', 'men/73'],
+  ['g1', 'Familia Bravo', 'cab', 57, 61, 4, 30, 'whatsapp', 'ok', 'men/40'], ['g2', 'Lena Vogt', 'dbl', 59, 64, 2, 100, 'site', 'ok', 'women/24'], ['g3', 'Booking', 'dbl', 64, 68, 2, 0, 'booking', 'bloc', ''], ['g4', 'Tango Sur', 'dor', 66, 70, 6, 30, 'instagram', 'ok', ''], ['g5', 'Camila Ferro', 'sui', 67, 71, 2, 30, 'whatsapp', 'ok', 'women/55'], ['g6', 'Familia Godoy', 'cab', 74, 79, 4, 30, 'whatsapp', 'ok', 'men/29'], ['g7', 'Owen Reed', 'dbl', 75, 78, 2, 100, 'site', 'ok', 'men/8'], ['g8', 'Airbnb', 'sui', 76, 80, 2, 0, 'airbnb', 'bloc', ''],
+  ['g9', 'Escuela Norte', 'dor', 82, 86, 6, 30, 'whatsapp', 'ok', ''], ['g10', 'Julia Prado', 'dbl', 88, 93, 2, 30, 'whatsapp', 'ok', 'women/19'], ['g11', 'Familia Lagos', 'cab', 95, 99, 4, 30, 'whatsapp', 'ok', 'women/40'], ['g12', 'Iván Peralta', 'sui', 101, 105, 2, 30, 'instagram', 'ok', 'men/55'], ['g13', 'Booking', 'dbl', 108, 112, 2, 0, 'booking', 'bloc', ''],
   ['p1', 'Marcos Lima', 'dbl', 1, 4, 2, 100, 'whatsapp', 'ok', 'men/15'], ['p2', 'Clara Ruiz', 'sui', 2, 5, 2, 100, 'instagram', 'ok', 'women/90'],
   ['p3', 'Los Cóndores', 'dor', 4, 7, 6, 100, 'whatsapp', 'ok', ''], ['p4', 'Familia Rey', 'cab', 5, 8, 4, 100, 'whatsapp', 'ok', 'men/61'],
   ['p5', 'Emma Weber', 'dbl', 5, 8, 2, 100, 'site', 'ok', 'women/8'], ['p6', 'Pablo Sosa', 'dbl', 6, 9, 2, 100, 'whatsapp', 'ok', 'men/46'],

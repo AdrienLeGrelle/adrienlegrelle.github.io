@@ -2,7 +2,7 @@
 /* Le petit écran de Tino : ce qu'il fait, en vrai, à côté de lui. */
 const MINI = {
   conv: ['chat', 'Messages', () => `<p class="mb eux">¡Hola! ¿Tienen lugar el 20? 😊</p><p class="mb moi m1"><i></i><i></i><i></i></p><p class="mb moi m2">¡Hola Martina! Sí, tenemos lugar.</p><small class="m3">${ic('check', 14, 2.6)}Répondu en 4 s</small>`],
-  cal: ['calendar', 'Décembre', () => `<div class="mcal">${Array.from({ length: 21 }, (_, i) => i + 14).map((d) => `<span class="${[15, 16, 18, 19, 24, 25, 26, 30].includes(d) ? 'pris' : ''} ${d === 20 || d === 21 ? 'pose' : ''}">${d > 31 ? d - 31 : d}</span>`).join('')}</div><small class="m3">${ic('check', 14, 2.6)}Martina, 20 → 22</small>`],
+  cal: ['calendar', 'Décembre', () => `<div class="mcal">${Array.from({ length: 21 }, (_, i) => i + 14).map((d) => `<span class="${[15, 16, 18, 19, 24, 25, 26, 30].includes(d) ? 'pris' : ''} ${d === 20 || d === 21 ? 'pose' : ''}">${numero(d)}</span>`).join('')}</div><small class="m3">${ic('check', 14, 2.6)}Martina, 20 → 22</small>`],
   pay: ['', 'Mercado Pago', () => `<div class="mpay"><small>Acompte de Martina</small><b>${fmt(57000)}</b></div><small class="m1b">${ic('clock', 14, 2.4)}Lien envoyé</small><small class="m3">${ic('check', 14, 2.6)}Payé</small>`],
   toi: ['hand', 'À vous', () => `<p class="mq">Dernière double, du 20 au 22.</p><p class="mq doux">Je la donne à Martina ?</p><div class="mduo m1b"><span>Oui</span><span>Non</span></div>`],
 }
@@ -11,7 +11,7 @@ const mini = (k) => { const m = MINI[k]; return `<div class="mini ${k}" aria-hid
 const teteB = (t, d) => `<header class="tete-b grand bleu">${t}${d}</header>`
 const enTravail = () => ['conv', 'cal', 'pay'][(S.tour || 0) % 3]
 /* Tino a son onglet, au milieu et plus grand */
-const navR = (s) => `<nav class="nav">${APP.tabs.map(([k, l, i]) => `<button class="${k === s ? 'on' : ''} ${k === 'tino' ? 'mid' : ''}" data-a="go ${k}" ${k === s ? 'aria-current="page"' : ''}>${k === 'tino' ? tino(36) : ic(i, 24, 1.9)}${l}${k === 'discussions' && act().length ? `<em>${act().length}</em>` : ''}</button>`).join('')}</nav>`
+const navR = (s) => `<nav class="nav" data-glisse="nav" style="--n:${APP.tabs.length};--i:${rangTab(s)}"><i class="pouce"></i>${APP.tabs.map(([k, l, i]) => `<button class="${k === s ? 'on' : ''} ${k === 'tino' ? 'mid' : ''}" data-a="go ${k}" ${k === s ? 'aria-current="page"' : ''}>${k === 'tino' ? tino(36) : ic(i, 24, 1.9)}${l}${k === 'discussions' && act().length ? `<em>${act().length}</em>` : ''}</button>`).join('')}</nav>`
 const obBarres = (n, i, auto) => `<div class="barres">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'fait' : k === i ? (auto ? 'en' : 'fait') : ''}"><b></b></i>`).join('')}</div>`
 /* Repris de « Fil » (3) : l'anneau de remplissage du calendrier et la rangée de filtres */
 const anneau = (p, s = 40, w = 3) => { const r = (s - w) / 2, c = 2 * Math.PI * r; return `<svg class="ann-s" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" fill="none" stroke-width="${w}"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" stroke="var(--carte2)"/>${p ? `<circle cx="${s / 2}" cy="${s / 2}" r="${r}" stroke="var(--tino)" stroke-linecap="round" stroke-dasharray="${p * c} ${c}" transform="rotate(-90 ${s / 2} ${s / 2})"/>` : ''}</svg>` }
@@ -33,8 +33,7 @@ const APP = {
       <div class="mt12">${carte(tete('Arrivées du jour', '<button data-a="go calendrier">Calendrier</button>'), ...arr(AUJ).map(liResa))}</div></main>`
     },
     encaisser: () => page('Encaisser', `<div class="centre"><p class="doux">Qui paie ?</p><p class="f1">${fmt(somme(dus(), reste))}</p></div><div class="mt24">${dus().length ? carte(dus().map((r) => li({ av: ava(r, 44), t: esc(r.name), s: T[r.type].nom, d: fmt(reste(r)), ds: 'à payer', a: `sheet encaisser:${r.id}` }))) : vide('Tout est payé', 'Personne ne vous doit rien ce soir.')}</div>${sec('En attente du paiement', carte(S.resas.filter((r) => r.st === 'att').map((r) => li({ av: ava(r, 44), t: esc(r.name), s: 'Lien envoyé, chambre gardée', d: fmt(acompte(r)), ds: 'acompte', a: `go resa:${r.id}` }))))}`),
-    calendrier: () => `<main class="ecran avecnav" data-sc="c"><div class="grand">${titreMois()}<button class="i44 vert-p" data-a="sheet creer" aria-label="Nouvelle réservation">${ic('plus', 24, 2.4)}</button></div><div class="seg"><button class="${S.mois ? 'on' : ''}" data-a="mois 1">Mois</button><button class="${S.mois ? '' : 'on'}" data-a="mois 0">Chambres</button></div>
-      ${S.mois ? `<div class="mois3 mt16">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((j) => `<span class="f6 doux">${j}</span>`).join('')}${'<span></span>'.repeat(VIDES())}${joursMois().map((d) => `<button class="${d === S.jour ? 'on' : ''} ${d < AUJ ? 'passe' : ''}" data-a="jour ${d}" aria-label="${dd(d)}, ${occ(d).length} chambres prises">${anneau(occ(d).length / TOT)}<b>${d > 31 ? d - 31 : d}</b></button>`).join('')}</div>` : `<div class="mt8">${frise(S.m ? 32 : AUJ - 2, 16)}</div>`}<div class="mt24"><h2>${quand(S.jour)}</h2>${jourDetail(S.jour)}</div></main>`,
+    calendrier: () => calendrierR(), // js/glisse.js
     discussions: () => {
       if (entree()) return listeEntree()
       const l = filtrer(S.filtre), ig = S.filtre === 'ig'
@@ -55,6 +54,7 @@ const APP = {
   // la rencontre avec Tino et l'écran sans contact restent de nuit
   nuit: (c) => ['tap', 'num', 'code', 'guide'].includes(c.s) || c.s === 'tino' && !S.ob.fini && !S.ob.tard,
   apres: (c) => {
+    if (c.s === 'calendrier') calApres()
     anaAvance(); gApres(c); jouerModes(); if (c.s === 'rencontre') { S.r.msgs.forEach((m) => { delete m.neuf }); rAvance() }
     // le code reçu se remplit tout seul, comme sur iPhone
     clearTimeout(APP.tc); if (c.s === 'code' && S.code.length < 6 && !Q.has('fixe')) APP.tc = setTimeout(() => { if (cur().s === 'code') ACT.touche('482913'[S.code.length]) }, S.code ? 130 : 1500)
