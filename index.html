@@ -2738,7 +2738,7 @@ function start(d){
 }
 // app en pause : le message prend tout l'écran et rien d'autre ne démarre (ni envoi, ni données). false pour rouvrir : les écrans restés sur la pause se rechargent seuls
 // PASS : les comptes qui peuvent entrer quand même. Sans compte connecté, on propose de se connecter
-const PAUSE=true,PASS=['f0cc85ac-c04c-459e-912b-f73b5e70324f'/* Efflam */];
+const PAUSE=false,PASS=['f0cc85ac-c04c-459e-912b-f73b5e70324f'/* Efflam */];
 function pauseScreen(login){
   document.body.insertAdjacentHTML('beforeend','<div class="pause" role="alert"><div><i>⏸️</i><h1>Désolé, on arrête là pour ce soir.</h1><p>Efflam et Adrien font une pause.</p>'+(login?'<button type="button" id="pslog">J’ai un accès</button>':'')+'</div></div>');
   const hide=v=>document.querySelectorAll('.top,#app,#dock,.tabs').forEach(e=>e.hidden=e.inert=v);hide(true);
