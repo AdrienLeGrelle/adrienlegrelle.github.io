@@ -201,7 +201,7 @@ const texteDe = (sel) => { const z = el.querySelector(sel); return z ? z.value.t
 function envoiLien(c, r, somme) { c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), neuf: 1 }); c.h = '9:42'; r.lien = '9:42' }
 const retenir = (t, v) => { let g = S.regles.find((x) => x[0] === 'Appris de vous'); if (!g) S.regles.unshift(g = ['Appris de vous', []]); g[1].push([t, v]) }
 /* La rencontre avec Tino ne se rejoue pas à chaque ouverture */
-const vu = (v) => { try { if (v === undefined) return localStorage.getItem('roomz-vu2') === '1'; if (v) localStorage.setItem('roomz-vu2', '1'); else localStorage.removeItem('roomz-vu2') } catch (e) {} return false }
+const vu = (v) => { try { if (v === undefined) return localStorage.getItem('roomz-vu3') === '1'; if (v) localStorage.setItem('roomz-vu3', '1'); else localStorage.removeItem('roomz-vu3') } catch (e) {} return false }
 const ACT = {
   go: (x) => { const [s, a] = x.split(':'); go(s, a) }, back, fermer: () => fermer(), annuler: () => { const f = S.defait; S.toast = null; S.defait = null; clearTimeout(tt); if (f) f() },
   sheet: (x) => { const [k, ...a] = x.split(':'); ouvrir(k, a.join(':')) },

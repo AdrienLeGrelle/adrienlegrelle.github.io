@@ -1,7 +1,7 @@
 /* L'entrée : le numéro avec son pays, puis WhatsApp, puis Tino qui installe tout dans une conversation. Tout est simulé. */
 /* pays : drapeau, nom, indicatif, découpage du numéro, exemple */
 const PAYS = {
-  AR: ['🇦🇷', 'Argentine', '54', [3, 3, 4], '3885550142'], BO: ['🇧🇴', 'Bolivie', '591', [1, 3, 4], '71234567'], BR: ['🇧🇷', 'Brésil', '55', [2, 5, 4], '11961234567'], CL: ['🇨🇱', 'Chili', '56', [1, 4, 4], '961234567'],
+  AR: ['🇦🇷', 'Argentine', '54 9', [3, 3, 4], '3885550142'], BO: ['🇧🇴', 'Bolivie', '591', [1, 3, 4], '71234567'], BR: ['🇧🇷', 'Brésil', '55', [2, 5, 4], '11961234567'], CL: ['🇨🇱', 'Chili', '56', [1, 4, 4], '961234567'],
   CO: ['🇨🇴', 'Colombie', '57', [3, 3, 4], '3211234567'], EC: ['🇪🇨', 'Équateur', '593', [2, 3, 4], '991234567'], ES: ['🇪🇸', 'Espagne', '34', [3, 3, 3], '612345678'], US: ['🇺🇸', 'États-Unis', '1', [3, 3, 4], '2015550123'],
   FR: ['🇫🇷', 'France', '33', [1, 2, 2, 2, 2], '612345678'], MX: ['🇲🇽', 'Mexique', '52', [2, 4, 4], '5512345678'], PY: ['🇵🇾', 'Paraguay', '595', [3, 3, 3], '961456789'], PE: ['🇵🇪', 'Pérou', '51', [3, 3, 3], '912345678'], UY: ['🇺🇾', 'Uruguay', '598', [2, 3, 3], '94231234'],
 }
@@ -15,8 +15,12 @@ const listePays = (q) => { const l = Object.entries(PAYS).filter(([, p]) => sans
 const feuillePays = () => `<h2>Votre pays</h2><label class="input mt12">${ic('search', 20)}<input id="qpays" placeholder="Chercher" autocomplete="off"></label><div id="lpays" class="mt12">${listePays('')}</div>`
 document.addEventListener('input', (e) => { if (e.target.id === 'qpays') el.querySelector('#lpays').innerHTML = listePays(e.target.value) })
 
-COMMUN.num = () => `<main class="ecran" style="display:flex;flex-direction:column"><div style="flex:1;display:flex;flex-direction:column;justify-content:center">${chan('whatsapp', 64)}<h1 class="f1 mt16">Votre WhatsApp.</h1><p class="f3 doux mt8">Un code. Zéro mot de passe.</p><div class="tel mt24"><button data-a="sheet pays" aria-label="Pays : ${lePays()[1]}, changer"><span class="drap">${lePays()[0]}</span>+${lePays()[2]}${ic('chevD', 16, 2.6)}</button><span class="tel-n ${S.num ? '' : 'vide'}">${S.num ? enGroupes(S.num) + '<i></i>' : '<i></i>' + enGroupes(lePays()[4])}</span></div></div>${pave()}<div class="mt12"><button class="btn pri large" data-a="go code" ${S.num.length < tailleNum() ? 'disabled' : ''}>Recevoir le code</button></div></main>`
-COMMUN.code = () => `${haut('')}<main class="ecran" style="display:flex;flex-direction:column"><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><h1 class="f1">Le code.</h1><p class="f3 doux mt8">Envoyé sur WhatsApp au +${lePays()[2]} ${enGroupes(S.num || lePays()[4])}</p><div class="cases mt24">${Array.from({ length: 6 }, (_, i) => `<i class="${i === S.code.length ? 'ici' : ''}">${S.code[i] || ''}</i>`).join('')}</div></div>${pave()}</main>`
+/* Le numéro se remplit rond par rond, découpé comme dans le pays choisi */
+const rondsNum = () => { let i = 0; return lePays()[3].map((k) => `<span>${Array.from({ length: k }, () => { const c = S.num[i]; return `<i class="${c ? 'mis' : i === S.num.length ? 'ici' : ''}">${(i++, c || '')}</i>` }).join('')}</span>`).join('') }
+/* Le numéro et le code : la même page, centrée, le pavé en bas */
+const pageEntree = (corps, bas = '') => `<main class="ecran entre-e"><div class="entre-c"><span class="entre-l">${ic('bulle', 26, 2.2)}</span>${corps}</div>${bas}${pave()}</main>`
+COMMUN.num = () => pageEntree(`<h1 class="f2">Votre numéro<br>WhatsApp</h1><button class="entre-p" data-a="sheet pays" aria-label="Pays : ${lePays()[1]}, changer"><span class="drap">${lePays()[0]}</span>+${lePays()[2]}${ic('chevD', 16, 2.2)}</button><div class="entre-n" role="status" aria-label="${S.num ? enGroupes(S.num) : 'Numéro vide'}">${rondsNum()}</div><p class="f5 doux">Vous recevez un code sur WhatsApp.</p>`, `<button class="btn pri large" data-a="go code" ${S.num.length < tailleNum() ? 'disabled' : ''}>Recevoir le code</button>`)
+COMMUN.code = () => `${haut('')}${pageEntree(`<h1 class="f2">Votre code</h1><div class="cases">${Array.from({ length: 6 }, (_, i) => `<i class="${i === S.code.length ? 'ici' : ''}">${S.code[i] || ''}</i>`).join('')}</div><p class="f5 doux">Envoyé sur WhatsApp au<br>+${lePays()[2]} ${enGroupes(S.num || lePays()[4])}</p>`)}`
 
 /* ── On arrive dans WhatsApp ── */
 const entree = () => !!S.entree && !S.ob.fini

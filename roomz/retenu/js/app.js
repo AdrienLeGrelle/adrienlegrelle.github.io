@@ -59,7 +59,7 @@ const APP = {
     // le code reçu se remplit tout seul, comme sur iPhone
     clearTimeout(APP.tc); if (c.s === 'code' && S.code.length < 6 && !Q.has('fixe')) APP.tc = setTimeout(() => { if (cur().s === 'code') ACT.touche('482913'[S.code.length]) }, S.code ? 130 : 1500)
     // iOS teinte la barre d'état avec le fond de la page : on lui donne la couleur du haut de l'écran
-    if (innerWidth < 600) { const f = getComputedStyle(el).getPropertyValue('--haut-fond').trim() || getComputedStyle(el).getPropertyValue('--fond').trim(); document.documentElement.style.background = document.body.style.background = f; document.querySelector('meta[name=theme-color]').content = f }
+    if (innerWidth < 600) { const f = getComputedStyle(el).getPropertyValue('--haut-fond').trim() || getComputedStyle(el).getPropertyValue('--fond').trim(); document.documentElement.style.background = document.body.style.background = f; document.querySelector('meta[name=theme-color]').content = f; document.getElementById('bandeau').style.background = f; document.documentElement.style.colorScheme = el.classList.contains('clair') ? 'light' : 'dark' }
      clearInterval(APP.tm); if (c.s === 'tino' && S.pile.length === 1 && (S.ob.fini || S.ob.tard) && S.actif && !Q.has('fixe')) APP.tm = setInterval(() => { const z = el.querySelector('.place-m'); if (z) { S.tour = (S.tour || 0) + 1; z.innerHTML = typo(mini(enTravail())) } }, 5200)
     const s = el.querySelector('.soldes'); if (s) { const f = () => { const i = Math.round(s.scrollLeft / s.clientWidth); el.querySelectorAll('.pts i').forEach((n, k) => n.classList.toggle('on', k === i)) }; s.onscroll = f; f() } },
 }
