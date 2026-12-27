@@ -534,6 +534,7 @@ body.arena #app{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
 .pause i{font-style:normal;font-size:64px}
 .pause h1{margin:18px 0 12px;font-size:32px;line-height:1.15}
 .pause p{margin:0;font-size:19px;color:var(--mu)}
+.pause button{margin-top:36px;padding:12px;border:0;background:none;color:var(--mu);font-size:15px;text-decoration:underline}
 .flash{position:fixed;inset:0;z-index:80;display:none;place-items:center;text-align:center;padding:24px;background:var(--red);color:#0d0d0e;overflow:hidden}
 .flash.on{display:grid}
 .flash.win{background:#19c37d}
@@ -2360,6 +2361,7 @@ async function startReal(){
   REAL=true;DB=window.ARENA_MOCK||supaDB();if(window.ARENA_MOCK)window.__arena={S:()=>S,SYNC:()=>[...SYNC.keys()],PEND:()=>[...PEND.keys()]};
   const qs=new URLSearchParams(location.search);[['equipe','arena-inv'],['defi','arena-defi']].forEach(([a,b])=>{if(qs.get(a))localStorage.setItem(b,qs.get(a))});
   let u=null;try{u=await DB.init()}catch(e){}
+  if(PAUSE&&!PASS.includes(u?.id)){pauseScreen(!u);return}
   if(!u){loginScreen();return}
   try{await DB.member();await enter()}catch(e){gate('<h1>Pas de réseau</h1><p class="mu">Impossible de joindre l’arène. Vérifie ta connexion et rouvre l’app.</p>')}
 }
@@ -2734,14 +2736,16 @@ function start(d){
   if(!S.seen)openSheet(shRules);
   botLoop(true);audLoad();
 }
-// app en pause : le message prend tout l'écran et rien d'autre ne démarre (ni connexion, ni envoi, ni données). false pour rouvrir : les écrans restés sur la pause se rechargent seuls
-const PAUSE=true;
-function pauseScreen(){
-  document.body.insertAdjacentHTML('beforeend','<div class="pause" role="alert"><div><i>⏸️</i><h1>Désolé, on arrête là pour ce soir.</h1><p>Efflam et Adrien font une pause.</p></div></div>');
-  document.querySelectorAll('.top,#app,#dock,.tabs').forEach(e=>e.hidden=e.inert=true);
+// app en pause : le message prend tout l'écran et rien d'autre ne démarre (ni envoi, ni données). false pour rouvrir : les écrans restés sur la pause se rechargent seuls
+// PASS : les comptes qui peuvent entrer quand même. Sans compte connecté, on propose de se connecter
+const PAUSE=true,PASS=['f0cc85ac-c04c-459e-912b-f73b5e70324f'/* Efflam */];
+function pauseScreen(login){
+  document.body.insertAdjacentHTML('beforeend','<div class="pause" role="alert"><div><i>⏸️</i><h1>Désolé, on arrête là pour ce soir.</h1><p>Efflam et Adrien font une pause.</p>'+(login?'<button type="button" id="pslog">J’ai un accès</button>':'')+'</div></div>');
+  const hide=v=>document.querySelectorAll('.top,#app,#dock,.tabs').forEach(e=>e.hidden=e.inert=v);hide(true);
+  $('#pslog')?.addEventListener('click',()=>{$('.pause').remove();hide(false);loginScreen()});
   setTimeout(majAuto,4000);setInterval(majAuto,6e4);document.addEventListener('visibilitychange',majAuto);
 }
-const boot=()=>{if(PAUSE)pauseScreen();else if((window.ARENA_MOCK||(CFG.url&&CFG.key&&window.supabase)))startReal();else start({})};
+const boot=()=>{if((window.ARENA_MOCK||(CFG.url&&CFG.key&&window.supabase)))startReal();else if(PAUSE)pauseScreen();else start({})};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 }
 </script>
