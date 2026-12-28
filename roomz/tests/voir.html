@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1b1e"><meta name="color-scheme" content="dark"><link rel="apple-touch-icon" href="../img/icone.png"><title>Test</title>
+<style>
+:root{--haut:env(safe-area-inset-top,0px)}
+@supports (-webkit-touch-callout:none){@media (orientation:portrait){:root{--haut:calc(env(safe-area-inset-top,0px) + min(44px,env(safe-area-inset-top,0px)))}}}
+*{box-sizing:border-box;margin:0}body{display:flex;flex-direction:column;height:100dvh;background:#1a1b1e;color:#f4f5f6;font:600 15px/20px -apple-system,Inter,system-ui,sans-serif}
+header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(6px + var(--haut)) 12px 6px 4px}
+a{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:22px;color:inherit;-webkit-tap-highlight-color:transparent}
+h1{flex:1;min-width:0;font:inherit}
+nav{flex:0 1 auto;display:flex;gap:6px;max-width:55%;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+button{flex:none;width:44px;height:44px;border:0;border-radius:22px;background:#2a2c31;color:#c9ccd2;font:inherit;cursor:pointer}button.on{background:#f4f5f6;color:#111}
+a:focus-visible,button:focus-visible{outline:2px solid #8ab4ff;outline-offset:-2px}
+iframe{flex:1;width:100%;min-height:0;border:0;background:#000}iframe.attend{opacity:0}
+</style></head><body>
+<header><a id="r" aria-label="Retour aux tests"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><h1 id="h"></h1><nav id="n" aria-label="Écrans à comparer"></nav></header>
+<iframe id="f" title="L’écran à essayer"></iframe>
+<script src="fil.js?v=fcba9b39af"></script>
+<script>
+// voir.html?t=<id du test>&n=<lettre> : l'écran en vrai ; les lettres passent de l'un à l'autre, sur la même page
+const q = new URLSearchParams(location.search), t = TESTS.find((x) => x.id === q.get('t'))
+if (!t) location.replace('../index.html#tests')
+else {
+  let i = Math.max(0, t.ecrans.findIndex((_, k) => LETTRE(k) === q.get('n'))), page = ''
+  r.href = `../index.html#tests:${t.id}`
+  n.innerHTML = t.ecrans.map((x, k) => `<button data-k="${k}" aria-label="${LETTRE(k)}, ${x.nom}">${LETTRE(k)}</button>`).join('')
+  // le style du test se pose par-dessus la page ouverte ; elle reste cachée jusque-là, jamais l'ancien écran en éclair
+  const habille = () => {
+    const d = f.contentDocument, x = t.ecrans[i], montre = () => f.classList.remove('attend')
+    const avant = d.getElementById('test-css')
+    if (!x.css) { avant?.remove(); return montre() }
+    const l = Object.assign(d.createElement('link'), { rel: 'stylesheet', href: new URL(x.css + VERSION, location.href).href })
+    l.onload = l.onerror = () => { avant?.remove(); l.id = 'test-css'; montre() }
+    d.head.append(l)
+  }
+  const peindre = () => {
+    const x = t.ecrans[i]
+    h.textContent = document.title = x.nom
+    n.querySelectorAll('button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i) })
+    if (x.page === page) return habille()
+    page = x.page; f.classList.add('attend'); f.contentWindow.location.replace(new URL(page, location.href))
+  }
+  f.onload = () => { if (f.contentWindow.location.href !== 'about:blank') habille() }
+  n.onclick = (e) => { const b = e.target.closest('button'); if (!b || +b.dataset.k === i) return; i = +b.dataset.k; history.replaceState(null, '', `?t=${t.id}&n=${LETTRE(i)}`); peindre() }
+  peindre()
+}
+</script><script src="../maj.js?v=fcba9b39af" data-v="fcba9b39af" data-base="../"></script>
+</body></html>
