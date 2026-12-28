@@ -1,11 +1,11 @@
 /* Encaisser : espèces, lien, ou sans contact (le téléphone de l'hôtel sert de terminal). Tout est simulé. */
 const ondes = (s = 24) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9.500a5 5 0 0 1 0 5M10 7a10 10 0 0 1 0 10M14 4.500a15 15 0 0 1 0 15M18 2.500a20 20 0 0 1 0 19"/></svg>`
-/* Le montant se change à la main (Adrien, 27/12) : « Modifier », sous « À encaisser », dans la feuille. Moins que prévu, le reste demeure à payer ; plus, la différence devient un supplément. */
+/* Deux choix côte à côte (Adrien, 29/12, à la place du lien « Modifier », pas ergonomique) : le montant dû, déjà choisi, ou un champ qui invite à taper le sien (« Pas ce montant ? », curseur qui clignote). Moins que prévu, le reste demeure à payer ; plus, la différence devient un supplément. */
 /* Les feuilles qui laissent voir la fiche derrière elles */
 const PAIENT = ['encaisser', 'especes', 'montant', 'libre', 'qr']
 const aEncaisser = (r) => S.mont && S.mont.id === r.id ? S.mont.n : reste(r)
 const payer = (r) => { const n = aEncaisser(r), plus = n - reste(r); if (plus > 0) { r.total += plus; r.sup = [...(r.sup || []), ['Ajustement', plus]] } r.paid += n; r.st = 'ok'; S.mont = null; S.fait++ }
-const feuilleMontant = (r) => { const { n } = S.mont, d = reste(r) - n; return `<h2>Encaisser combien ?</h2><p class="f1 centre montant ${n ? '' : 'nul'}" role="status">${fmt(n)}</p><p class="centre doux">${!d ? 'Le compte juste' : d > 0 ? `Il restera ${fmt(d)} à payer` : `${fmt(-d)} en plus, notés en supplément`}</p>${pave('ajuste', '000')}<button class="btn pri large mt12" data-a="ajusteok" ${n ? '' : 'disabled'}>${n ? `Encaisser ${fmt(n)}` : 'Tapez le montant'}</button>` }
+const feuilleMontant = (r) => { const { n } = S.mont, d = reste(r) - n; return `<h2>Encaisser combien ?</h2><p class="f1 centre montant ${n ? '' : 'nul'}" role="status">${fmt(n)}</p><p class="centre doux">${!d ? 'Le compte juste' : d > 0 ? `Il restera ${fmt(d)} à payer` : `${fmt(-d)} en plus, notés en supplément`}</p>${pave('ajuste', '000')}<button class="btn pri large mt12" data-a="ajusteok" ${n ? '' : 'disabled'}>${n ? `Valider ${fmt(n)}` : 'Tapez le montant'}</button>` }
 /* Ce qui fait le prix (Adrien, 27/12) : les nuits, les options. La même liste sur la feuille et sur la fiche. */
 const lignesPrix = (r) => {
   const n = r.b - r.a, base = r.total - somme(r.sup || [], (x) => x[1]), nuit = base / n
@@ -16,7 +16,7 @@ const addition = (r) => {
   const du = aEncaisser(r), ecart = du - reste(r), l = lignesPrix(r).map(([t, s, v]) => [t, s, v ? fmt(v) : 'Offert'])
   if (r.paid) l.push(['Déjà payé', '', `− ${fmt(r.paid)}`])
   if (ecart) l.push(ecart < 0 ? ['Restera à payer', '', `− ${fmt(-ecart)}`] : ['Ajustement', '', fmt(ecart)])
-  return `<dl class="add-p">${l.map(([t, s, v]) => `<div><dt>${t}${s ? ` <small>${s}</small>` : ''}</dt><dd>${v}</dd></div>`).join('')}<div class="tot"><dt>À encaisser<button data-a="ajuster ${r.id}">${ic('edit', 16, 2.2)}Modifier</button></dt><dd class="f2">${fmt(du)}</dd></div></dl>`
+  return `<dl class="add-p">${l.map(([t, s, v]) => `<div><dt>${t}${s ? ` <small>${s}</small>` : ''}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="combien" role="group" aria-label="Montant à encaisser"><button class="${ecart ? '' : 'on'}" data-a="letout ${r.id}" aria-pressed="${!ecart}"><small>Le tout</small><b>${fmt(reste(r))}</b></button><button class="${ecart ? 'on' : 'vide'}" data-a="ajuster ${r.id}" aria-pressed="${!!ecart}"><small>${ecart ? 'Votre montant' : 'Pas ce montant ?'}</small><b>${ecart ? fmt(du) : '<i class="car" aria-hidden="true"></i>Tapez-le ici'}</b></button></div>`
 }
 /* Le client est nommé sur sa fiche, juste derrière : ici, l'addition et trois boutons, pour que la fiche reste visible */
 const choixPaye = (r) => `${addition(r)}<div class="moyens"><button data-a="tap ${r.id}"><span class="tu-i bleu-i">${ondes(26)}</span>Sans contact</button><button data-a="sheet especes:${r.id}"><span class="tu-i vert-i">${ic('billet', 26)}</span>Espèces</button><button data-a="encaisse ${r.id}:lien">${chan('mercadopago', 44)}Mercado Pago</button></div>`
@@ -82,6 +82,7 @@ Object.assign(ACT, {
   tapstop: () => { clearTimeout(tapT); S.extras = S.extras.filter((x) => x.st !== 'neuf'); S.tap = null; back() },
   tapfin: (x) => { const [id, recu] = x.split(':'), hors = !!extra(id), c = filPaye(id), du = S.tap.du; S.tap = null; if (recu && c) adopte(c); if (recu && c) c.msgs.push({ me: 1, by: 'Tino', t: `¡Gracias! Recibimos tu pago de ${fmt(du)}. Acá va tu recibo.`, fr: `Merci ! Nous avons bien reçu votre paiement de ${fmt(du)}. Voici votre reçu.`, h: '9:42' }); bouge('arriere', () => { const f = S.pile.filter((p) => p.s !== 'tap'); S.pile = COTES.includes(f[f.length - 1].s) ? f : [{ s: 'accueil' }, ...(hors ? [{ s: 'encaisser' }] : [])] }); setTimeout(() => dire(recu ? 'Payé. Le reçu est parti.' : 'Payé.'), 350) },
   // le montant changé à la main : le premier chiffre remplace celui proposé
+  letout: () => { S.mont = null; peindre() },
   ajuster: (id) => { S.mont = { id, n: aEncaisser(resa(id)), neuf: 1 }; ouvrir('montant', id) },
   ajuste: (k) => { S.mont.n = taper(S.mont.neuf && k !== 'x' ? 0 : S.mont.n, k); S.mont.neuf = 0; peindre() },
   ajusteok: () => { if (S.mont.n) ouvrir('encaisser', S.mont.id) },
