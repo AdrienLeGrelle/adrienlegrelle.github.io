@@ -2760,7 +2760,7 @@ function start(d){
 // app en pause : le message prend tout l'écran et rien d'autre ne démarre (ni envoi, ni données). false pour rouvrir : les écrans restés sur la pause se rechargent seuls
 // PASS : les comptes qui peuvent entrer quand même. Sans compte connecté, on propose de se connecter
 // la pause se termine toute seule à PAUSE_FIN (minuit, heure de Paris)
-const PAUSE_FIN=Date.parse('2026-12-29T00:00:00+01:00'),PAUSE=Date.now()<PAUSE_FIN,PASS=[];
+const PAUSE_FIN=Date.parse('2026-12-29T00:00:00+01:00'),PAUSE=false,PASS=[];
 function pauseScreen(login){
   document.body.insertAdjacentHTML('beforeend','<div class="pause" role="alert"><div><i>⏸️</i><h1>C’est fini pour aujourd’hui.</h1><p>Bravo à tous. À demain !</p>'+(login&&PASS.length?'<button type="button" id="pslog">J’ai un accès</button>':'')+'</div></div>');
   const hide=v=>document.querySelectorAll('.top,#app,#dock,.tabs').forEach(e=>e.hidden=e.inert=v);hide(true);
