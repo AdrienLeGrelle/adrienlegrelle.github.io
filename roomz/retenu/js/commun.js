@@ -63,7 +63,6 @@ const obModes = (f) => carte(S.modes.map((m, i) => [m, i]).filter(([m]) => f ===
 const ESSAIS = [['¡Hola! Podés llegar desde las 14 h 😊 Y tu perro es bienvenido.', 'Bonjour ! Vous pouvez arriver dès 14 h. Et votre chien est le bienvenu.'], ['¡Hola! Te esperamos desde las 14 h. El perrito también está invitado 🐶', 'Bonjour ! On vous attend dès 14 h. Le petit chien est invité aussi.'], ['¡Hola! El ingreso es desde las 14 h. Con el perro no hay problema 🙌', 'Bonjour ! L’arrivée se fait dès 14 h. Pas de souci avec le chien.']]
 const obEssai = () => `<div class="wa mini"><div class="wa-fond"></div><div class="bulle eux tete queue">¡Hola! ¿A qué hora puedo llegar? Viajo con mi perro 🐶<span class="fr">Bonjour ! À quelle heure puis-je arriver ? Je voyage avec mon chien.</span></div><div class="bulle moi tete queue neuf">${ESSAIS[S.idee][0]}<span class="fr">${ESSAIS[S.idee][1]}</span></div></div>`
 const BILAN = () => [pluriel(connectes().length, 'connexion'), 'Style d’écriture chargé', ((k) => k ? `${pluriel(k, 'sujet géré', 'sujets gérés')} seul` : 'Mode Proposition')(S.modes.filter((m) => m[2] === 1).length)]
-const question = () => { const i = S.questions.findIndex((q) => !q.ok); if (i < 0) return ''; const q = S.questions[i]; return `<div class="carte pad"><b class="fort">${q.q}</b><p class="doux f5">${q.de}</p><div class="pile-b mt12">${q.r.map((r, j) => btn(r, /^Autre/.test(r) ? 'sheet regle' : `apprendre ${i}:${j}`)).join('')}</div></div>` }
 
 /* Les étapes 1 à 5, dans les mots de Tino */
 const VUES = () => [null,
@@ -76,9 +75,8 @@ const suite = (v) => `<button class="btn tin large" data-a="${S.ob.n >= 5 ? 'emb
 
 /* ── Tino une fois au travail ── */
 const pausee = () => S.ob.fini && !S.actif ? `<div class="mt12 mb12">${carte(`<div class="li"><span class="pic">${ic('pause', 20)}</span><span class="c"><b>Tino est en pause</b></span>${btn('Reprendre', 'actif', 'mini')}</div>`)}</div>` : ''
-const profilCorps = () => `${S.ob.fini ? '' : `<div class="mt16">${carte(li({ i: 'livre', t: 'Finir de lui apprendre la maison', s: '2 minutes', a: 'reprendre' }))}</div>`}${question() ? sec(`Il lui manque ${pluriel(S.questions.filter((q) => !q.ok).length, 'réponse')}`, question()) : ''}
-  ${sec('Son travail', carte(li({ i: 'cible', t: 'Ce qu’il fait seul', s: `${S.modes.filter((m) => m[2] === 1).length} sujets sur 4`, a: 'go autonomie' }), li({ i: 'edit', t: 'Sa façon d’écrire', s: 'La vôtre', a: 'go style' }), li({ i: 'livre', t: 'Ce qu’il sait de l’hôtel', s: `${somme(S.regles, (g) => g[1].length)} règles`, a: 'go regles' }), S.ob.fini ? li({ i: 'rules', t: 'Ce qu’il a fait aujourd’hui', s: pluriel(S.log.length, 'action'), a: 'go journal' }) : ''))}
-  <div class="pile-b mt24">${S.ob.fini ? btn('Revoir sa présentation', 'revoir') : ''}${btn(S.actif ? 'Mettre Tino en pause' : 'Remettre Tino au travail', 'actif', S.actif ? 'nu' : 'tin')}</div>`
+/* Les questions et les conseils sont derrière les deux cercles (js/savoir.js) ; « Ce qu'il fait » et « Pause » sont dans les trois cartes au-dessus */
+const profilCorps = () => `<div class="mt16">${carte(S.ob.fini ? '' : li({ i: 'livre', t: 'Finir de lui apprendre la maison', s: '2 minutes', a: 'reprendre' }), li({ i: 'livre', t: 'Ce qu’il sait de l’hôtel', a: 'go regles' }), li({ i: 'edit', t: 'Sa façon d’écrire', a: 'go style' }), S.ob.fini ? li({ i: 'rules', t: 'Ce qu’il a fait aujourd’hui', a: 'go journal' }) : '')}</div>`
 
 const COMMUN = {
   /* la fiche client et sa conversation : js/client.js */
@@ -121,6 +119,7 @@ function feuille({ k, a }) {
     contact: () => `<div class="centre">${ava(c, 80)}<h2>${esc(c.name)}</h2><p class="doux">${CHAN[c.chan][0]}${statut(c) ? ' · ' + statut(c) : ''}</p></div>${c.whyLong && c.cat === 'act' && !entree() ? `<p class="centre mt12">${c.whyLong}</p>` : ''}<div class="pile-b mt16">${c.resa ? btn('Voir la réservation', `go client:${c.resa}`, 'pri') : c.cat !== 'perso' ? btn(`Réserver pour ${esc(c.name.startsWith('Familia') ? c.name : c.name.split(' ')[0])}`, `reserver ${c.id}`, 'pri') : ''}${c.cat !== 'perso' ? btn(c.main ? 'Rendre la main à Tino' : 'Prendre la main', `main ${c.id}`) : ''}${btn('Ranger la conversation', `sheet ranger:${c.id}`)}</div>`,
     ranger: () => `<h2>Ranger ${esc(c.name)}</h2><p>Où va cette conversation ?</p>${carte(li({ av: tino(40), t: 'Tino', s: 'Il répond et vous appelle au besoin', a: `ranger ${a}:tino` }), li({ i: 'lock', t: 'Perso', s: 'Tino ne lit plus et ne répond plus', a: `ranger ${a}:perso` }), S.cats.map((x) => li({ i: 'pin', t: esc(x), a: `etiquette ${a}:${x}` })), li({ i: 'plus', t: 'Nouvelle catégorie', a: 'sheet categorie' }))}`,
     joindre: () => `<h2>Joindre</h2><p></p>${carte(li({ i: 'link', t: 'Lien de paiement', s: c.resa ? 'Mercado Pago' : 'Avec la chambre et les dates', a: `lien ${a}` }), li({ i: 'bed', t: 'Les chambres libres', s: 'Avec les prix', a: `dispos ${a}` }), li({ i: 'image', t: 'Photo', a: 'rien' }), li({ i: 'pin', t: 'Où nous trouver', a: `lieu ${a}` }))}`,
+    formation: () => feuilleFormation(), conseils: () => feuilleConseils(),
     encaisser: () => choixPaye(r),
     especes: () => feuilleEspeces(r),
     montant: () => feuilleMontant(r), lienprix: () => feuilleLienPrix(), libre: () => feuilleLibre(a), qr: () => feuilleQR(extra(a)), qrenvoi: () => feuilleQRenvoi(extra(a)), qrnum: () => feuilleQRnum(extra(a)), qrpays: () => feuillePays('Son pays'),

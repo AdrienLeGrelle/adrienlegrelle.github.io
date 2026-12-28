@@ -39,7 +39,7 @@ const tinoLa = () => S.ob.fini || S.ob.tard
 const duoTino = (page) => { const k = cur().s === 'tino'; return `<div class="duo-c duo-a"><section class="cote cote-w" ${k ? 'inert' : ''}>${filTino()}</section><section class="cote cote-t" ${k ? '' : 'inert'}>${page}</section></div>${reperes('Tino', 'go tino', 'go ask', +k)}` }
 function passeTino(k) {
   const s = k ? 'tino' : 'ask'; if (cur().s === s) return
-  S.pile = k ? [{ s }] : [{ s: 'tino' }, { s }]; el.classList.toggle('sur-fil', !k); teinte()
+  S.pile = k ? [{ s }] : [{ s: 'tino' }, { s }]; el.classList.toggle('sur-fil', !k); teinte(); jaugeMonte()
   if (k && document.activeElement) document.activeElement.blur()
 }
 /** Déjà chez lui ? On glisse. */

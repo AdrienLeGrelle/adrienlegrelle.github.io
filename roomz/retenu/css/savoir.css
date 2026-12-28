@@ -1,0 +1,10 @@
+/* Les deux cercles à gauche de Tino, et leurs feuilles (js/savoir.js) */
+.tino-s{position:relative}.jauges{position:absolute;z-index:1;left:0;top:0;bottom:0;width:84px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.jauges button{display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap;transition:transform .12s}.jauges button:active{transform:scale(.95)}.jauges button>b{margin-top:6px;font:var(--f5);font-family:var(--police);font-weight:600}.jauges button>small{font:var(--f6);font-family:var(--police);color:var(--t2)}
+.jauge{--cote:76px;position:relative;display:grid;place-items:center;flex:none;width:var(--cote);height:var(--cote)}.jauge svg:not(.ic){position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:var(--carte2);stroke-width:7;stroke-linecap:round}.jauge circle{transition:stroke .4s}.jauge .on{stroke:var(--tino)}
+.jauge>b{position:relative;font:var(--f3);font-family:var(--police);font-weight:700}.jauge>b small{font:var(--f6);font-family:var(--police)}.jauge .ic{color:var(--tino)}
+@media(max-width:350px){.jauges{width:76px}.jauge{--cote:64px}.tino-s>.scene{transform:translateX(20px)}}
+.feuille .jauge svg:not(.ic){stroke:var(--sur-feuille)}.feuille .jauge .on{stroke:var(--tino)}.tete-j{gap:16px}
+.q-j.neuf{animation:q-j .35s cubic-bezier(.2,.8,.2,1) both}@keyframes q-j{from{opacity:0;transform:translateX(32px)}}.q-j b{display:block}.q-j .pale{opacity:.4}
+.mot-j{margin-top:12px;padding:12px 16px;border-radius:var(--r-carte);background:var(--tino-f)}.mot-j small{display:block;margin-top:4px;font:var(--f5);font-family:var(--police);color:var(--t2)}
+.fin-j>span{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:var(--ok);color:var(--fond);display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}

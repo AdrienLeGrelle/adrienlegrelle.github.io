@@ -32,6 +32,7 @@ const QUESTIONS = () => [
   { q: 'À quelle heure sert-on le petit-déjeuner ?', r: ['7 h à 10 h', '8 h à 10 h 30', 'Autre heure'], de: 'Demandé 4 fois cette semaine' },
   { q: 'Peut-on laisser ses bagages avant 14 h ?', r: ['Oui, gratuitement', 'Oui, payant', 'Non'], de: 'Demandé par Hugo ce matin' },
   { q: 'Peut-on payer en dollars ?', r: ['Oui', 'Seulement sur place', 'Non'], de: 'Demandé par Julien hier' },
+  { q: 'Le wifi marche dans les chambres ?', r: ['Oui, partout', 'Seulement à la réception', 'Non'], de: 'Demandé 2 fois cette semaine' },
 ]
 /* Brouillons envoyés sans retouche : dès 90 %, il peut répondre seul sur ce sujet */
 const NOTES = [['Infos pratiques', 41, 98], ['Prix et disponibilités', 27, 93], ['Relances', 9, 86], ['Liens de paiement', 12, 96]]
@@ -45,7 +46,7 @@ const REGLES = () => [
 
 let S
 const neuf = () => ({
-  pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(),
+  pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(), conseils: CONSEILS(), jv: 0, fq: {},
   appli: 'whatsapp', toutes: false, vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
@@ -84,7 +85,7 @@ const acompte = (r) => r.ac ? Math.min(r.ac, r.total) : Math.round(r.total * .3)
 const deDec = (r) => r.a <= 31, directs = () => S.resas.filter((r) => deDec(r) && (r.st === 'ok' || r.st === 'att')).length
 /** Tino a déjà une histoire ici ? Pas avant l'embauche, ni le jour même. */
 const vecu = () => S.ob.fini && !S.premier
-const dureeTino = () => !S.ob.fini ? 'S’installe. Rien ne part sans vous.' : !S.actif ? 'En pause. Vous répondez à tout.' : vecu() ? `Au travail. ${pluriel(S.log.length, 'réponse')} ce matin.` : 'Au travail. C’est son premier jour.'
+const dureeTino = () => !S.ob.fini ? 'S’installe. Rien ne part sans vous.' : !S.actif ? 'En pause. Vous répondez à tout.' : vecu() ? 'Au travail.' : 'Au travail. C’est son premier jour.'
 const auTravail = () => S.ob.fini && S.actif
 const somme = (l, f) => l.reduce((n, x) => n + f(x), 0)
 const encaisse = () => somme(S.resas.filter((r) => r.a <= 31), (r) => r.paid) + somme(S.extras, (x) => x.paid)
@@ -270,7 +271,6 @@ const ACT = {
   embaucher: () => { vu(1); S.entree = false; peindre.cle = ''; S.log = [['9:42', 'A commencé à travailler', 'Son premier jour', '']]; S.ob.fini = true; S.ob.n = 5; S.premier = true; S.convs.forEach((c) => c.msgs.forEach((m) => { if (m.by === 'Tino') m.by = 'Inés' })); bouge('fondu', () => { S.pile = [{ s: 'tino' }] }); setTimeout(() => dire('Tino est au travail.'), 350) },
   autreidee: () => { S.idee = (S.idee + 1) % 3; peindre() },
   revoir: () => { vu(0); S.ob = { ...S.ob, ana: null, n: 0, p: 0, fini: false, tard: false }; bouge('fondu', () => { S.pile = [{ s: 'tino' }] }) },
-  apprendre: (x) => { const [i, j] = x.split(':'); const q = S.questions[+i]; q.ok = q.r[+j]; retenir(q.q.replace(/ \?$/, ''), q.ok); if (window.TINO) TINO.jouer('content', 1500); dire('Compris. Je répondrai ça à partir de maintenant.') },
   // l'hôtel
   acces: (x) => { const [id, i] = x.split(':'), m = S.equipe.find((e) => e.id === id); if (id === 'ines') { dire('La propriétaire garde tous les accès.'); return } m.acc[+i] = m.acc[+i] ? 0 : 1; m.role = (Object.entries(ROLES).find(([, v]) => v.join() === m.acc.join()) || ['Sur mesure'])[0]; peindre() },
   role: (x) => { const [id, r] = x.split(':'), m = S.equipe.find((e) => e.id === id); m.role = r; m.acc = [...ROLES[r]]; peindre() },

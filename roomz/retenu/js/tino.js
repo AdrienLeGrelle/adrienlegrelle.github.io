@@ -91,6 +91,7 @@ function placer(racine) {
   if (!n) { if (c && c.parentNode) c.remove(); return }
   if (!c) { try { init() } catch (e) { c = null; n.innerHTML = '<img src="../img/tino.png" alt="Tino">'; return } }
   const neuf = c.dataset.cle !== n.dataset.cle; c.dataset.cle = n.dataset.cle || ''
+  c.style.animation = neuf ? '' : 'none' // déjà là : l'écran se redessine, lui ne réapparaît pas
   cadre = CADRES[n.dataset.cadre || 'corps']; n.appendChild(c); place = n; mesurer(); if (n.dataset.net !== undefined || calme) vue = null
   if (neuf || geste !== n.dataset.tino) { if (!retour || neuf) jouer(n.dataset.tino || 'repos') }
   if (neuf && n.dataset.tour !== undefined) tour()
