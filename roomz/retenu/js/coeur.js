@@ -46,7 +46,7 @@ const REGLES = () => [
 let S
 const neuf = () => ({
   pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(),
-  appli: 'whatsapp', vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
+  appli: 'whatsapp', toutes: false, vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
   ask: [{ t: 'Bonjour Inés. Dites-moi ce que vous voulez faire.' }],
@@ -69,8 +69,9 @@ function enrichir(l) {
 const cur = () => S.pile[S.pile.length - 1]
 const conv = (id) => S.convs.find((c) => c.id === id) || filDe(id)
 const resa = (id) => S.resas.find((r) => r.id === id)
-const ORDRE = ['martina', 'ramon', 'graciela']
-const act = () => S.convs.filter((c) => c.cat === 'act').sort((a, b) => ORDRE.indexOf(a.id) - ORDRE.indexOf(b.id))
+/* L'ordre dans lequel on répond : le même sur l'accueil et quand on passe d'une personne à la suivante */
+const ORDRE = ['martina', 'ramon', 'graciela', 'nora', 'ibarra', 'beatriz', 'mateus', 'tomas', 'lucia', 'chloe', 'gaston', 'sol', 'elena', 'bruno'], rang = (c) => (ORDRE.indexOf(c.id) + 1) || 99
+const act = () => S.convs.filter((c) => c.cat === 'act').sort((a, b) => rang(a) - rang(b))
 const last = (c) => [...c.msgs].reverse().find((m) => !m.sys && !m.note)
 const occ = (d, t) => S.resas.filter((r) => r.a <= d && d < r.b && (!t || r.type === t) && r.st !== 'ann')
 const libre = (a, b, t) => { let m = 9; for (let d = a; d < b; d++) m = Math.min(m, T[t].n - occ(d, t).length); return m }
@@ -139,13 +140,15 @@ const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.inc
 const back = () => cur().s === 'ask' && !S.sheet && S.pile.length > 1 && S.pile[S.pile.length - 2].s === 'tino' && versTino('tino') ? null : cur().de && cur().de !== cur().s && !S.sheet ? glisserVers(COTES.indexOf(cur().de)) : bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
 const ouvrir = (k, a) => bouge('feuille', () => { if (k === 'modifier') S.edit = null; S.sheet = { k, a } })
 const fermer = (puis) => { bouge('feuille', () => { S.sheet = null; S.neuve = null }); if (puis) setTimeout(puis, 320) }
+/** On est déjà dans la conversation de quelqu'un d'autre : ce qui arrive à celui-ci ne doit pas y fermer le clavier. */
+const ailleurs = (c) => cur().s === 'chat' && cur().a !== c.id
 /** Repeindre sans gêner quelqu'un qui écrit. */
-const doux = () => { if (poseDuo) { setTimeout(doux, 200); return } const f = document.activeElement; if (f && f.matches && f.matches('textarea,input') && f.value) return; peindre() }
+const doux = (c) => { if (c && ailleurs(c)) return; if (poseDuo) { setTimeout(doux, 200, c); return } const f = document.activeElement; if (f && f.matches && f.matches('textarea,input') && f.value) return; peindre() }
 let tt
-function dire(t, annuler) { S.toast = `<span>${t}</span>${annuler ? '<button data-a="annuler">Annuler</button>' : ''}`; peindre(); clearTimeout(tt); tt = setTimeout(() => { S.toast = null; S.defait = null; const n = el.querySelector('.toast'); if (n) n.remove() }, annuler ? 4200 : 2800) }
+function dire(t, annuler, c) { S.toast = `<span>${t}</span>${annuler ? '<button data-a="annuler">Annuler</button>' : ''}`; if (c && ailleurs(c)) { const n = el.querySelector('.toast'); if (n) n.remove(); el.insertAdjacentHTML('beforeend', typo(`<div class="toast" role="status">${S.toast}</div>`)) } else peindre(); clearTimeout(tt); tt = setTimeout(() => { S.toast = null; S.defait = null; const n = el.querySelector('.toast'); if (n) n.remove() }, annuler ? 4200 : 2800) }
 
 /* ── Les conversations ── */
-function repond(c, t, fr, ms, puis) { setTimeout(() => { c.tape = true; doux(); setTimeout(() => { c.tape = false; if (t) c.msgs.push({ t, fr, h: '9:42', neuf: 1 }); c.h = '9:42'; if (puis) puis(); doux() }, 1500) }, ms) }
+function repond(c, t, fr, ms, puis) { setTimeout(() => { c.tape = true; doux(c); setTimeout(() => { c.tape = false; if (t) c.msgs.push({ t, fr, h: '9:42', neuf: 1 }); c.h = '9:42'; if (puis) puis(); doux(c) }, 1500) }, ms) }
 /** Une proposition corrigée reste une proposition : Tino garde le fil. Un message écrit de zéro, c'est l'hôtelier qui prend la main. */
 function envoyer(id, texte, i) {
   const c = conv(id), n = i !== undefined ? i : c.drafts && S.choisi[id] !== undefined ? S.choisi[id] : -1, d = n >= 0 ? c.drafts[n] : null, m = d ? (texte && texte !== d.t ? { t: texte, pay: d.pay } : { ...d }) : { t: (texte || '').trim() }
@@ -158,38 +161,52 @@ function envoyer(id, texte, i) {
   // écrire soi-même, c'est prendre la main : Tino se tait ici. Envoyer sa proposition la lui laisse.
   if (!d && c.cat !== 'perso' && !c.main && !entree()) { c.main = true; c.etapeMain = 1; c.msgs.push({ sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 }) }
   c.drafts = null
-  let annule = false
-  S.defait = () => { annule = true; Object.assign(c, avant); peindre() }
+  let annule = false, enchaine = false
+  S.defait = () => { annule = true; Object.assign(c, avant); if (enchaine) { const e = { s: 'chat', a: id }; bouge('arriere', () => { S.sheet = null; if (S.pile.length > 1) S.pile[S.pile.length - 1] = e; else S.pile.push(e) }) } else peindre() }
   const apres = () => {
     if (annule) return
     if (id === 'martina' && suite === 0 && d) {
       c.cat = 'tino'; c.etape = 1
       repond(c, '¡Dale, reservala! 🙌', 'D’accord, réservez-la !', 0, () => {
-        c.cat = 'act'; c.nb = cur().s === 'chat' ? 0 : 1; c.why = 'Elle a dit oui'; c.whyLong = 'La double sera gardée 30 minutes, le temps du paiement.'
+        c.cat = 'act'; c.nb = cur().s === 'chat' && cur().a === id ? 0 : 1; c.why = 'Elle a dit oui'; c.whyLong = 'La double sera gardée 30 minutes, le temps du paiement.'
         c.msgs.push({ note: 'Elle dit oui. Le lien garde la double 30 minutes. Elle est confirmée une fois payée.', neuf: 1 })
         c.drafts = [{ t: '¡Genial! Te dejo el link de la seña. Apenas se acredita, la habitación queda confirmada.', fr: 'Super ! Voici le lien de l’acompte. Dès qu’il est reçu, la chambre est confirmée.', pay: 57000 }]
       })
     } else if (id === 'martina' && suite === 1 && d) {
       c.etape = 2; c.cat = 'pay'
       S.resas.push({ id: 'martina', name: c.name, type: 'dbl', a: 20, b: 22, pers: 2, total: 190000, paid: 0, chan: 'whatsapp', st: 'att', photo: c.photo, conv: 'martina' }); c.resa = 'martina'
-      c.msgs.push({ sys: 'Double retenue 30 minutes', neuf: 1 }); doux()
+      c.msgs.push({ sys: 'Double retenue 30 minutes', neuf: 1 }); doux(c)
       repond(c, 'Listo, ya pagué ✅', 'C’est bon, j’ai payé.', 1400, () => {
         const r = resa('martina'); r.st = 'ok'; r.paid = acompte(r); c.cat = 'tino'
         c.msgs.push({ sys: 'Acompte reçu, réservation confirmée', neuf: 1 }); if (S.actif) c.msgs.push({ me: 1, by: 'Tino', t: '¡Recibido, Martina! Te esperamos el domingo 20 desde las 14 h.', fr: 'Bien reçu, Martina ! On vous attend dimanche 20 dès 14 h.', h: '9:42', neuf: 1 })
         S.log.unshift(['9:42', 'Martina a payé l’acompte', `${fmt(r.paid)} · double confirmée`, 'martina'])
-        dire('Martina a payé l’acompte. C’est confirmé.')
+        dire('Martina a payé l’acompte. C’est confirmé.', false, c)
       })
     } else {
       if (c.cat !== 'perso') c.cat = 'tino'
       if (id === 'ramon') repond(c, '¡Gracias, un genio! 🙏', 'Merci, vous êtes au top !', 300)
       if (id === 'graciela') repond(c, 'Muchísimas gracias Inés, qué alivio ❤️', 'Merci infiniment Inés, quel soulagement.', 300)
-      doux()
+      if (c.rep) { repond(c, ...c.rep, 300); c.rep = null }
+      doux(c)
     }
   }
   setTimeout(apres, 4300)
   if (c.cat === 'act') c.cat = 'tino'
   dire('Envoyé', true)
+  // parti de l'accueil, on répond à la chaîne, comme des stories (Adrien, 29/12) : le temps de voir partir sa réponse, et la personne suivante arrive
+  if (avant.cat === 'act' && !entree() && S.pile.length === 2 && S.pile[0].s === 'accueil' && cur().s === 'chat') {
+    const page = cur(), passe = () => {
+      if (annule || cur() !== page || page.s !== 'chat' || S.sheet || texteDe('.saisie textarea')) return
+      if (poseDuo) { setTimeout(passe, 200); return }
+      enchaine = true; const n = suivant(c)
+      if (S.toast && S.defait) S.toast = `<span>${n ? `Envoyé à ${prenom(c)}` : 'Tout le monde a sa réponse'}</span><button data-a="annuler">Annuler</button>`
+      if (n) bouge('avant', () => { S.pile[1] = { s: 'chat', a: n.id } }); else bouge('arriere', () => { peindre.retour = true; S.pile.pop() })
+    }
+    setTimeout(passe, 900)
+  }
 }
+/** À qui répondre ensuite : la même appli d'abord, dans l'ordre de l'accueil, puis les autres. */
+const suivant = (c) => { const l = act().filter((x) => x !== c), m = l.filter((x) => x.chan === c.chan), q = m.length ? m : l; return q.find((x) => rang(x) > rang(c)) || q[0] }
 
 const texteDe = (sel) => { const z = el.querySelector(sel); return z ? z.value.trim() : '' }
 function envoiLien(c, r, somme) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), neuf: 1 }); c.h = '9:42'; r.lien = '9:42' }
