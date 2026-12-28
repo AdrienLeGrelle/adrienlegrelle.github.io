@@ -1,17 +1,13 @@
-/* Les applis connectées, sur l'accueil : trois icônes comme sur un téléphone, avec leur pastille. Un appui déroule ce qu'il y a à faire, puis ce qui s'est passé. */
+/* Les applis connectées, sur l'accueil : trois icônes comme sur un téléphone, avec leur pastille. Un appui déroule ce qu'il y a à faire. */
 const APPLIS = ['whatsapp', 'instagram', 'booking']
 /* Ce qui attend l'hôtelier sur cette appli. La pastille compte ces lignes : elle baisse quand il les traite. */
 const aFaire = (k) => k === 'booking'
   ? S.resas.filter((r) => r.chan === k && r.st === 'bloc' && r.a >= AUJ && r.a <= 31 && !S.vues.includes(r.id)).map((r) => li({ i: r.a === AUJ ? 'arrivee' : 'calendar', t: r.a === AUJ ? 'Arrive aujourd’hui' : 'Nouvelle réservation', s: sejour(r), d: '<span class="voir">Voir</span>', a: `voirresa ${r.id}` }))
   : [...act().filter((c) => c.chan === k).map((c) => li({ av: avaF(c, 48, false), t: esc(c.name), s: c.why, d: '<span class="voir">Répondre</span>', a: `go chat:${c.id}` })),
     ...dus().filter((r) => r.chan === k && !r.conv).map((r) => li({ av: avaF(r, 48, false), t: esc(r.name), s: `Doit ${fmt(reste(r))}`, d: '<span class="voir">Encaisser</span>', a: `sheet encaisser:${r.id}` }))]
-const faitPar = (c) => c.busy || c.tape ? 'Tino répond en ce moment' : c.cat === 'pay' ? 'Lien de paiement envoyé' : last(c).by === 'Inés' ? 'Vous avez répondu' : 'Tino a répondu'
-const passe = (k) => k === 'booking'
-  ? S.resas.filter((r) => r.chan === k && r.st === 'bloc' && (r.a > 31 && r.a < 40 || S.vues.includes(r.id))).map((r) => li({ i: 'check', t: 'Chambre bloquée', s: sejour(r), a: `go client:${r.id}` }))
-  : S.convs.filter((c) => c.chan === k && !['act', 'perso'].includes(c.cat)).slice(0, 3).map((c) => li({ av: ava(c, 48, false), t: esc(c.name), s: faitPar(c), ds: c.h, a: `go chat:${c.id}` }))
 const deroule = (k) => {
-  const f = aFaire(k), p = passe(k), titre = (t, d = '') => `<div class="tete-c"><h2>${t}</h2>${d}</div>`
-  return `${titre(f.length ? 'À faire' : 'Tout est à jour')}${f.join('')}${p.length ? titre('Déjà fait', k === 'booking' ? '<button data-a="go calendrier">Calendrier</button>' : `<button data-a="toutvoir ${k}">Tout voir</button>`) + p.join('') : ''}`
+  const f = aFaire(k)
+  return `<div class="tete-c"><h2>${f.length ? 'À faire' : 'Tout est à jour'}</h2>${k === 'booking' ? '<button data-a="go calendrier">Calendrier</button>' : `<button data-a="toutvoir ${k}">Tout voir</button>`}</div>${f.join('')}`
 }
 const applis = () => `<div class="carte applis ${S.appli ? 'ouverte' : ''}"><div class="applis-r">${APPLIS.map((k) => {
   const n = aFaire(k).length
