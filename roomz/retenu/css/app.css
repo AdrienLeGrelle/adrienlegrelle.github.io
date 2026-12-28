@@ -139,8 +139,9 @@
 .applis-d{overflow:hidden}.applis-d>div{border-top:1px solid var(--filet);padding-bottom:4px}.applis .li+.li::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--filet)}
 .applis-d .file{position:relative;overflow:hidden;padding-top:4px}.file-0{padding:16px 16px 4px;text-align:center;color:var(--t2)}.file-s{position:relative}.file-s::before{content:"";position:absolute;z-index:1;top:0;left:16px;right:16px;height:1px;background:var(--filet)}
 .file-b{position:relative;z-index:2;display:block;width:100%;height:48px;text-align:center;color:var(--acc);font:var(--f4);font-family:var(--police);font-weight:600}
-/* repliée : le fondu est posé dessus, fixe ; seules les lignes déjà presque effacées sont un peu floues */
-.file.plie{height:304px}.file.plie .file-b{position:absolute;left:0;right:0;bottom:0;height:172px;padding-top:124px;background:linear-gradient(transparent,var(--carte) 78%)}.file .li{transition:filter .3s}.file.plie .li:nth-child(3){filter:blur(.6px)}.file.plie .file-s .li{filter:blur(2px)}
+/* repliée : un fondu léger, fixe, posé dessus dès la deuxième ligne, et un flou qui monte doucement (Adrien, 29/12 : « plus haut, plus discret ») ; il laisse passer le doigt */
+.file.plie{height:304px}.file.plie::after{content:"";position:absolute;z-index:1;inset:80px 0 0;pointer-events:none;background:linear-gradient(transparent,color-mix(in srgb,var(--carte) 12%,transparent) 20%,color-mix(in srgb,var(--carte) 36%,transparent) 42%,color-mix(in srgb,var(--carte) 68%,transparent) 62%,var(--carte) 86%)}
+.file.plie .file-b{position:absolute;left:0;right:0;bottom:0;height:84px;padding-top:36px}.file .li{transition:filter .3s}.file.plie .li:nth-child(2){filter:blur(.25px)}.file.plie .li:nth-child(3){filter:blur(.6px)}.file.plie .file-s .li{filter:blur(1.2px)}
 .puce .points{gap:3px}.puce .points i{width:4px;height:4px}
 /* Parler à Tino (js/filtino.js) : les questions toutes prêtes au-dessus de la barre de saisie, les listes dans la largeur d'une bulle */
 .a-fil{--sous:118px}.a-fil>*{flex:none}.wa-carte{align-self:flex-start;width:88%;margin-top:8px}.a-saisie{flex-wrap:wrap}.a-saisie .bande{flex:0 0 calc(100% + 28px);margin-inline:-14px;padding:4px 14px}.a-saisie .puce{color:var(--wt)}
