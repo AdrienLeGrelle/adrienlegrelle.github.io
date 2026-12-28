@@ -49,7 +49,7 @@ const D = {
       <button class="bloc tinoc" data-a="go agent">${tino(56)}<span><b>Tino, votre agent</b><small>${S.actif ? 'Il répond aux voyageurs' : 'En pause'}</small></span><i class="${S.actif ? 'vif' : ''}"></i>${ic('chevR', 18)}</button>
       <div class="bloc">${ligne(ic('trendUp'), 'Chiffres du mois', fmt(enc()), 'go stats')}${ligne(ic('users'), 'Équipe', `${S.equipe.length} personnes`, 'go equipe')}${ligne(ic('bed'), 'Chambres et prix', `${TYPES.length} types`, 'go chambres')}${ligne(ic('globe'), 'Page de réservation', 'En ligne', 'go site')}</div>
       <div class="bloc">${ligne(chan('whatsapp', 28), 'WhatsApp', 'Connecté')}${ligne(chan('instagram', 28), 'Instagram', 'Connecté')}${ligne(chan('booking', 28), 'Booking et Airbnb', 'Calendriers lus')}${ligne(chan('mercadopago', 28), 'Mercado Pago', 'Lié')}</div>
-      <div class="bloc">${ligne(ic('rules'), 'Règles de la maison', '6 règles')}${ligne(ic('play'), 'Revoir la mise en route', '', 'go ob')}</div>`, { nav: TABS().includes('hotel') })
+      <div class="bloc">${ligne(ic('rules'), 'Règles de la maison', '6 règles')}${ligne(ic('play'), 'Revoir la mise en route', '', 'go ob')}${ligne(ic('chevL'), 'Toutes les idées', '', 'idees')}</div>`, { nav: TABS().includes('hotel') })
   },
   agent(c) {
     return page(c, tete('Tino'), `<div class="hero">${`<img class="corpsT" src="img/tino-${S.actif ? 'salut' : 'propose'}.png" alt="">`}<h2>${S.actif ? 'Il répond aux voyageurs' : 'Il est en pause'}</h2><button class="sec" data-a="actif">${S.actif ? 'Mettre en pause' : 'Le relancer'}</button></div>
