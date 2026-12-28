@@ -6,7 +6,7 @@ document.documentElement.classList.toggle('fixe', Q.has('fixe'))
 
 /* Ce que l'app sait d'un voyageur en plus de sa conversation */
 const PSEUDO = { emily: 'emilyc.travels', lucas: 'lucas.benitez' }
-const HOTEL = { nom: 'Posada La Quebrada', lieu: 'Tilcara, Jujuy' }
+const HOTEL = { nom: 'Posada La Quebrada', lieu: 'Tilcara, Jujuy', tel: '+54 388 555-0142', insta: '@posadalaquebrada', page: 'reserva.app/la-quebrada', monnaie: 'Peso argentin' }
 
 /* L'apprentissage de Tino : cinq étapes, les mêmes partout, présentées autrement dans chaque app */
 const ETAPES = [
@@ -29,10 +29,10 @@ const TRAITS = () => [
   ['Vous dites le prénom', '« ¡Hola Martina! »', 1, '8 sur 10'], ['Vous aimez les emojis', '😊 🙌', 1, '1 sur 3'],
 ]
 const QUESTIONS = () => [
-  { q: 'À quelle heure sert-on le petit-déjeuner ?', r: ['7 h à 10 h', '8 h à 10 h 30', 'Autre heure'], de: 'Demandé 4 fois cette semaine' },
-  { q: 'Peut-on laisser ses bagages avant 14 h ?', r: ['Oui, gratuitement', 'Oui, payant', 'Non'], de: 'Demandé par Hugo ce matin' },
-  { q: 'Peut-on payer en dollars ?', r: ['Oui', 'Seulement sur place', 'Non'], de: 'Demandé par Julien hier' },
-  { q: 'Le wifi marche dans les chambres ?', r: ['Oui, partout', 'Seulement à la réception', 'Non'], de: 'Demandé 2 fois cette semaine' },
+  { q: 'À quelle heure sert-on le petit-déjeuner ?', r: ['7 h à 10 h', '8 h à 10 h 30', 'Autre heure'], de: 'Demandé 4 fois cette semaine', g: 'Vie sur place', k: 'Heure du petit-déjeuner' },
+  { q: 'Peut-on laisser ses bagages avant 14 h ?', r: ['Oui, gratuitement', 'Oui, payant', 'Non'], de: 'Demandé par Hugo ce matin', g: 'Arrivée et départ', k: 'Bagages avant 14 h' },
+  { q: 'Peut-on payer en dollars ?', r: ['Oui', 'Seulement sur place', 'Non'], de: 'Demandé par Julien hier', g: 'Réservation et paiement', k: 'Payer en dollars' },
+  { q: 'Le wifi marche dans les chambres ?', r: ['Oui, partout', 'Seulement à la réception', 'Non'], de: 'Demandé 2 fois cette semaine', g: 'Vie sur place', k: 'Wifi dans les chambres' },
 ]
 /* Brouillons envoyés sans retouche : dès 90 %, il peut répondre seul sur ce sujet */
 const NOTES = [['Infos pratiques', 41, 98], ['Prix et disponibilités', 27, 93], ['Relances', 9, 86], ['Liens de paiement', 12, 96]]
@@ -211,7 +211,7 @@ const suivant = (c) => { const l = act().filter((x) => x !== c), m = l.filter((x
 
 const texteDe = (sel) => { const z = el.querySelector(sel); return z ? z.value.trim() : '' }
 function envoiLien(c, r, somme) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), neuf: 1 }); c.h = '9:42'; r.lien = '9:42' }
-const retenir = (t, v) => { let g = S.regles.find((x) => x[0] === 'Appris de vous'); if (!g) S.regles.unshift(g = ['Appris de vous', []]); g[1].push([t, v]) }
+const retenir = (t, v, ou = 'Vos règles') => { let g = S.regles.find((x) => x[0] === ou); if (!g) S.regles.push(g = [ou, []]); g[1].push([t, v]) }
 /* La rencontre avec Tino ne se rejoue pas à chaque ouverture */
 const vu = (v) => { try { if (v === undefined) return localStorage.getItem('roomz-vu3') === '1'; if (v) localStorage.setItem('roomz-vu3', '1'); else localStorage.removeItem('roomz-vu3') } catch (e) {} return false }
 /** Le code est bon : on arrive dans l'app. */
