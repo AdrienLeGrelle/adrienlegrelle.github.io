@@ -6,6 +6,9 @@ const PAIENT = ['encaisser', 'especes', 'montant', 'libre', 'qr']
 const aEncaisser = (r) => S.mont && S.mont.id === r.id ? S.mont.n : reste(r)
 const payer = (r) => { const n = aEncaisser(r), plus = n - reste(r); if (plus > 0) { r.total += plus; r.sup = [...(r.sup || []), ['Ajustement', plus]] } r.paid += n; r.st = 'ok'; S.mont = null; S.fait++ }
 const feuilleMontant = (r) => { const { n } = S.mont, d = reste(r) - n; return `<h2>Encaisser combien ?</h2><p class="f1 centre montant ${n ? '' : 'nul'}" role="status">${fmt(n)}</p><p class="centre doux">${!d ? 'Le compte juste' : d > 0 ? `Il restera ${fmt(d)} à payer` : `${fmt(-d)} en plus, notés en supplément`}</p>${pave('ajuste', '000')}<button class="btn pri large mt12" data-a="ajusteok" ${n ? '' : 'disabled'}>${n ? `Valider ${fmt(n)}` : 'Tapez le montant'}</button>` }
+/* Nouvelle réservation : le crayon au bout de la barre verte (Adrien, 29/12) change le montant du lien, sans l'envoyer. Même pavé que « Encaisser combien ? ». */
+const prixNeuve = (n) => T[n.t].prix * (n.b - n.a), lienNeuve = (n) => n.ac || acompte({ total: prixNeuve(n) })
+const feuilleLienPrix = () => { const { n } = S.lienp, d = prixNeuve(S.neuve) - n; return `<div class="tete-f">${ib('chevL', 'sheet creer', 'Retour', 'plein')}<div><h2>Quel montant ?</h2><p class="doux">${nuits(S.neuve.b - S.neuve.a)} · ${fmt(prixNeuve(S.neuve))}</p></div></div><p class="f1 centre montant ${n ? '' : 'nul'}" role="status">${fmt(n)}</p><p class="centre doux">${!d ? 'Tout est payé d’avance' : d > 0 ? `Il restera ${fmt(d)} à payer` : `${fmt(-d)} en plus, notés en supplément`}</p>${pave('lienp', '000')}<button class="btn pri large mt12" data-a="lienpok" ${n ? '' : 'disabled'}>${n ? `Valider ${fmt(n)}` : 'Tapez le montant'}</button>` }
 /* Ce qui fait le prix (Adrien, 27/12) : les nuits, les options. La même liste sur la feuille et sur la fiche. */
 const lignesPrix = (r) => {
   const n = r.b - r.a, base = r.total - somme(r.sup || [], (x) => x[1]), nuit = base / n
@@ -42,7 +45,7 @@ const liExtra = (x) => li({ av: x.how === 'tap' ? `<span class="pic bleu-i rap-p
 /* La page : le hors réservation, la recherche, puis ceux qui ont le plus de chances de payer (ils sont là et ils doivent). */
 const listePaie = () => {
   const q = sansAccent(S.cherchePaie.trim())
-  if (!q) return `${dus().length ? carte(dus().map((r) => li({ av: avaF(r, 44), t: esc(r.name), s: T[r.type].nom, d: fmt(reste(r)), ds: 'à payer', a: `sheet encaisser:${r.id}` }))) : vide('Tout est payé', 'Personne ne vous doit rien ce soir.')}${sec('En attente du paiement', carte(S.resas.filter((r) => r.st === 'att').map((r) => li({ av: avaF(r, 44), t: esc(r.name), s: 'Lien envoyé, chambre gardée', d: fmt(acompte(r)), ds: 'acompte', a: `go client:${r.id}` })), extras('att').map(liExtra)))}${extras('ok').length ? sec('Encaissé aujourd’hui', carte(extras('ok').map(liExtra))) : ''}`
+  if (!q) return `${dus().length ? carte(dus().map((r) => li({ av: avaF(r, 44), t: esc(r.name), s: T[r.type].nom, d: fmt(reste(r)), ds: 'à payer', a: `sheet encaisser:${r.id}` }))) : vide('Tout est payé', 'Personne ne vous doit rien ce soir.')}${sec('En attente du paiement', carte(S.resas.filter((r) => r.st === 'att').map((r) => li({ av: avaF(r, 44), t: esc(r.name), s: 'Lien envoyé, chambre gardée', d: fmt(acompte(r)), ds: acompte(r) < r.total ? 'acompte' : 'à payer', a: `go client:${r.id}` })), extras('att').map(liExtra)))}${extras('ok').length ? sec('Encaissé aujourd’hui', carte(extras('ok').map(liExtra))) : ''}`
   // tous les clients : ceux qui doivent d'abord ; à qui ne doit rien, on fait payer un montant libre
   const r = S.resas.filter((x) => !['bloc', 'ann'].includes(x.st) && (sansAccent(x.name).includes(q) || sansAccent(T[x.type].nom).includes(q))).sort((a, b) => !!reste(b) - !!reste(a) || Math.abs(a.a - AUJ) - Math.abs(b.a - AUJ))
   const c = S.convs.filter((x) => x.cat !== 'perso' && !S.resas.some((y) => y.conv === x.id && !['bloc', 'ann'].includes(y.st)) && sansAccent(x.name).includes(q))
@@ -86,6 +89,10 @@ Object.assign(ACT, {
   ajuster: (id) => { S.mont = { id, n: aEncaisser(resa(id)), neuf: 1 }; ouvrir('montant', id) },
   ajuste: (k) => { S.mont.n = taper(S.mont.neuf && k !== 'x' ? 0 : S.mont.n, k); S.mont.neuf = 0; peindre() },
   ajusteok: () => { if (S.mont.n) ouvrir('encaisser', S.mont.id) },
+  // le montant du lien d'une nouvelle réservation ; le nom et le numéro déjà tapés sont gardés
+  lienprix: () => { S.neuve.nom = texteDe('#nom'); S.neuve.tel = texteDe('#tel'); S.lienp = { n: lienNeuve(S.neuve), neuf: 1 }; ouvrir('lienprix') },
+  lienp: (k) => { S.lienp.n = taper(S.lienp.neuf && k !== 'x' ? 0 : S.lienp.n, k); S.lienp.neuf = 0; peindre() },
+  lienpok: () => { if (S.lienp.n) { S.neuve.ac = S.lienp.n; ouvrir('creer') } },
   // hors réservation
   libre: (how) => { const [k, id] = how.split(':'), r = id && resa(id); S.libre = { n: 0, m: '', qui: id ? { name: (r || conv(id)).name, conv: r ? (convDe(r) || {}).id : id } : null }; if (id) ficheDerriere(id); ouvrir('libre', k) },
   quivide: () => { S.cherchePaie = ''; peindre() },

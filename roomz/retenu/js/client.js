@@ -21,7 +21,8 @@ function filDe(id) {
   const lieu = { sui: ['una suite', 'une suite'], dbl: ['una doble', 'une double'], dor: ['un dormitorio', 'un dortoir'], cab: ['una cabaña', 'une cabane'] }[r.type]
   const es = `${numero(r.a)} al ${numero(r.b)} de ${MES[moisDe(r.b)]}`, fr = `du ${dd(r.a)} au ${dd(r.b)}`, neuve = /^n\d/.test(r.id)
   const msgs = [{ t: `¡Hola! Quiero reservar ${lieu[0]} del ${es}. Somos ${r.pers}.`, fr: `Bonjour ! Je veux réserver ${lieu[1]} ${fr}. Nous sommes ${r.pers}.`, h: neuve ? '9:42' : '18:20' }]
-  msgs.push(r.st === 'att' ? { me: 1, by: 'Tino', t: '¡Genial! Te dejo el link de la seña. Apenas se acredita, queda confirmada.', fr: 'Super ! Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: neuve ? '9:42' : '18:21', pay: acompte(r) }
+  const tout = acompte(r) >= r.total
+  msgs.push(r.st === 'att' ? { me: 1, by: 'Tino', t: `¡Genial! Te dejo el link ${tout ? 'de pago' : 'de la seña'}. Apenas se acredita, queda confirmada.`, fr: `Super ! Voici le lien ${tout ? 'de paiement' : 'de l’acompte'}. Dès qu’il est reçu, c’est confirmé.`, h: neuve ? '9:42' : '18:21', pay: acompte(r) }
     : { me: 1, by: 'Tino', t: `¡Listo! Tu reserva está confirmada. Te esperamos el ${numero(r.a)} desde las 14 h.`, fr: `C’est fait ! Votre réservation est confirmée. On vous attend le ${dd(r.a)} dès 14 h.`, h: '18:24' })
   return S.fils[id] = { id, name: r.name, photo: r.photo, chan: ['instagram', 'messenger'].includes(r.chan) ? r.chan : 'whatsapp', h: neuve ? '9:42' : 'Hier', nb: 0, cat: r.st === 'att' ? 'pay' : 'tino', resa: r.id, msgs }
 }

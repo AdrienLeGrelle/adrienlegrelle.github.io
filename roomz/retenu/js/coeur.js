@@ -78,7 +78,8 @@ const arr = (d) => S.resas.filter((r) => r.a === d && r.st !== 'bloc' && r.st !=
 const dep = (d) => S.resas.filter((r) => r.b === d && r.st !== 'bloc' && r.st !== 'ann')
 const dus = () => S.resas.filter((r) => r.st === 'ok' && r.a <= AUJ && r.b > AUJ && r.paid < r.total)
 const reste = (r) => Math.max(0, r.total - r.paid), trop = (r) => Math.max(0, r.paid - r.total)
-const acompte = (r) => Math.round(r.total * .3)
+/** L'acompte : 30 %, ou le montant choisi au crayon de « Nouvelle réservation » (r.ac). */
+const acompte = (r) => r.ac ? Math.min(r.ac, r.total) : Math.round(r.total * .3)
 const deDec = (r) => r.a <= 31, directs = () => S.resas.filter((r) => deDec(r) && (r.st === 'ok' || r.st === 'att')).length
 /** Tino a déjà une histoire ici ? Pas avant l'embauche, ni le jour même. */
 const vecu = () => S.ob.fini && !S.premier
@@ -215,16 +216,18 @@ const ACT = {
   resolu: (id) => { const c = conv(id); c.cat = 'tino'; c.nb = 0; S.fait++; dire('Réglé.') },
   // calendrier : le reste est dans glisse.js
   creer: (x) => {
-    const [t, a, b, how] = x.split(':'), nom = texteDe('#nom') || (S.neuve && S.neuve.nom); if (libre(+a, +b, t) < 1) return
+    const [t, a, b, how] = x.split(':'), nom = texteDe('#nom') || (S.neuve && S.neuve.conv && S.neuve.nom); if (libre(+a, +b, t) < 1) return
     if (!nom) { const z = el.querySelector('#nom'); if (z) z.focus(); dire('Il manque le nom du voyageur.'); return }
     const total = T[t].prix * (b - a), c = S.neuve && S.neuve.conv && conv(S.neuve.conv), r = { id: 'n' + S.resas.length, name: nom, type: t, a: +a, b: +b, pers: T[t].pers, total, paid: how === 'esp' ? total : 0, chan: c ? c.chan : 'whatsapp', st: how === 'esp' ? 'ok' : 'att', photo: c ? c.photo : '', conv: c ? c.id : undefined }
+    // un lien au montant changé : au-delà du prix, la différence est un supplément, comme dans Encaisser
+    const ac = how === 'lien' && S.neuve && S.neuve.ac; if (ac) { r.ac = ac; if (ac > total) { r.total = ac; r.sup = [['Ajustement', ac - total]] } }
     S.resas.push(r); S.jour = +a; S.m = moisDe(+a); S.neuve = null
-    if (c) { c.resa = r.id; if (how === 'lien') { envoiLien(c, r); c.drafts = null; c.cat = 'pay' } } else if (how === 'lien') r.lien = '9:42'
+    if (c) { c.resa = r.id; if (how === 'lien') { envoiLien(c, r, acompte(r) < r.total ? 0 : r.total); c.drafts = null; c.cat = 'pay' } } else if (how === 'lien') r.lien = '9:42'
     fermer(() => dire(how === 'esp' ? `Réservé et payé. ${T[t].nom} pour ${esc(nom)}.` : 'Lien envoyé. La chambre est gardée 30 minutes.'))
   },
   bloquer: (x) => { const [t, a, b] = x.split(':'); if (libre(+a, +b, t) < 1) return; S.resas.push({ id: 'f' + S.resas.length, name: 'Fermée', type: t, a: +a, b: +b, pers: 0, total: 0, paid: 0, chan: 'site', st: 'bloc', ferme: 1, photo: '' }); S.jour = +a; S.m = moisDe(+a); fermer(() => dire(`${T[t].nom} fermée du ${dd(+a)} au ${dd(+b)}.`)) },
   reserver: (id) => { const c = conv(id), v = { martina: { t: 'dbl', a: 20, b: 22 } }[id] || premier(AUJ); S.neuve = { ...v, nom: c.name, conv: id }; ouvrir('creer') },
-  neuve: (x) => { const [k, v] = x.split('='); S.neuve = { ...S.neuve, [k]: isNaN(v) ? v : +v }; if (S.neuve.b <= S.neuve.a) S.neuve.b = S.neuve.a + 1; const n = texteDe('#nom'), q = texteDe('#tel'); peindre(); const z = el.querySelector('#nom'), y = el.querySelector('#tel'); if (z) z.value = n; if (y) y.value = q },
+  neuve: (x) => { const [k, v] = x.split('='); S.neuve = { ...S.neuve, [k]: isNaN(v) ? v : +v, ac: 0 }; if (S.neuve.b <= S.neuve.a) S.neuve.b = S.neuve.a + 1; const n = texteDe('#nom'), q = texteDe('#tel'); peindre(); const z = el.querySelector('#nom'), y = el.querySelector('#tel'); if (z) z.value = n; if (y) y.value = q },
   // réservations
   checkin: (id) => { const r = resa(id); r.in = !r.in; dire(r.in ? 'Arrivée notée.' : 'Arrivée annulée.') },
   encaisse: (x) => {
