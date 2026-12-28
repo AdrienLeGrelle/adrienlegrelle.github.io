@@ -11,7 +11,7 @@ const passe = (k) => k === 'booking'
   : S.convs.filter((c) => c.chan === k && !['act', 'perso'].includes(c.cat)).slice(0, 3).map((c) => li({ av: ava(c, 48, false), t: esc(c.name), s: faitPar(c), ds: c.h, a: `go chat:${c.id}` }))
 const deroule = (k) => {
   const f = aFaire(k), p = passe(k), titre = (t, d = '') => `<div class="tete-c"><h2>${t}</h2>${d}</div>`
-  return `${titre(f.length ? 'À faire' : 'Tout est à jour')}${f.join('')}${p.length ? titre('C’est passé', k === 'booking' ? '<button data-a="go calendrier">Calendrier</button>' : `<button data-a="toutvoir ${k}">Tout voir</button>`) + p.join('') : ''}`
+  return `${titre(f.length ? 'À faire' : 'Tout est à jour')}${f.join('')}${p.length ? titre('Déjà fait', k === 'booking' ? '<button data-a="go calendrier">Calendrier</button>' : `<button data-a="toutvoir ${k}">Tout voir</button>`) + p.join('') : ''}`
 }
 const applis = () => `<div class="carte applis ${S.appli ? 'ouverte' : ''}"><div class="applis-r">${APPLIS.map((k) => {
   const n = aFaire(k).length
