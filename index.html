@@ -1806,14 +1806,35 @@ function syAttach(){const id=SY.id;const a=new Audio();a.src=URL.createObjectURL
     a.addEventListener('ended',()=>{if(!SY||!SY.run||SY.audio!==a)return;if(SY.cal)calDone();else if(!SY.sid||syNow()>=SY.end-2)finishChal(true)}); // à plusieurs, seule l'heure commune dit si c'est fini
     if(SY.at&&SY.at-sNow()>1500){a.muted=true;const pr=a.play();const un=()=>{if(SY&&SY.audio===a&&!SY.started){a.pause();a.currentTime=0}a.muted=false};pr&&pr.then?pr.then(un,un):un()}
     else{SY.started=true;if(SY.at&&sNow()>SY.at)a.currentTime=(sNow()-SY.at)/1000;
-      const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}})}
+      const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY&&SY.audio===a){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}})}
 }
 // un toucher suffit à l'iPhone pour autoriser le son
 function syUnlock(){
   if(!SY||!SY.run)return;SY.tap=true;$('#sytap')?.remove();try{SY.ac?.resume?.()}catch(e){}
   const a=SY.audio;if(!a)return;
-  if(SY.blocked){if(SY.sid)try{a.currentTime=Math.max(0,syNow())}catch(e){}SY.blocked=false;a.play()?.catch(()=>{if(SY&&SY.audio===a)SY.blocked=true})}
+  if(SY.blocked){if(SY.sid)try{a.currentTime=Math.max(0,syNow())}catch(e){}SY.blocked=false;SY.w=null;a.play()?.catch(()=>{if(SY&&SY.audio===a)SY.blocked=true})}
   else if(SY.sid&&!SY.started&&!SY.unl){SY.unl=1;a.muted=true;const un=()=>{if(SY&&SY.audio===a&&!SY.started){a.pause();a.currentTime=0}a.muted=false},p=a.play();p&&p.then?p.then(un,un):un()}
+}
+// sans musique : un battement et la voix, sur l'horloge du téléphone
+function syBeat(dl){SY.t0=performance.now()+dl*1000;
+    try{SY.ac=ac=ac||new(window.AudioContext||window.webkitAudioContext)();SY.ac.resume?.();SY.out=SY.ac.createGain();SY.out.connect(SY.ac.destination);
+      if(S.snd){const t0=SY.ac.currentTime+dl;for(let b=Math.max(0,Math.ceil(-dl/.6));b<SY.end/.6;b++){const t=t0+b*.6,o=SY.ac.createOscillator(),g=SY.ac.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(b%2?.12:.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(SY.out);o.start(t);o.stop(t+.2)}}}catch(e){}}
+// la musique ne part pas, ou s'est coupée : on la relance, sinon le défi continue sans elle (avant, tout restait figé)
+function sySecours(){
+  const a=SY.audio,t=SY.sid?syNow():a.currentTime,ko=!!a.error;SY.audio=null;SY.blocked=false;SY.w=null;try{a.pause()}catch(e){}URL.revokeObjectURL(SY.url);
+  // fichier illisible : on l'oublie, il sera retéléchargé
+  if(ko){delete AUD[SY.id];localStorage.removeItem('arena-music-'+SY.id);setTimeout(musicSync,4000)}
+  syBeat(-t);$('#syk').textContent='Sans musique : suis la voix et l’écran'}
+function syVeille(){
+  const a=SY.audio;if(!a||SY.cal)return;
+  if(a.error){sySecours();return}
+  if(SY.sid||!SY.started)return;
+  const n=performance.now(),w=SY.w;
+  if(!w||a.currentTime!==w.t||n-w.l>1000){SY.w={t:a.currentTime,n,l:n,k:0};return} // ça avance, ou le téléphone revient de veille
+  w.l=n;const d=n-w.n;
+  if(SY.blocked){if(d>8000)sySecours();return} // on laisse le temps de toucher l'écran
+  if(d>1000&&!w.k){w.k=1;a.play()?.catch(()=>{})}
+  else if(d>3000)sySecours();
 }
 function startChal(id,cal,sx,auto){
   if(!myTeam()){toast('Rejoins une équipe d’abord');return}
@@ -1825,9 +1846,7 @@ function startChal(id,cal,sx,auto){
   SY={id,cal,cues:cal?[{t:0,k:'up'}]:cu,run:true,i:-1,reps:0,tx:0,sid:sx?.id||null,at:sx?.at||0,ann:{},auto:!!auto,tap:!auto};
   SY.total=cal?0:cu.filter(x=>x.k==='down').length;SY.end=cal?Infinity:chEnd(id,cu);
   if(AUD[id])syAttach();
-  else{const dl=SY.at?(SY.at-sNow())/1000:3;SY.t0=performance.now()+dl*1000;
-    try{SY.ac=ac=ac||new(window.AudioContext||window.webkitAudioContext)();SY.ac.resume?.();SY.out=SY.ac.createGain();SY.out.connect(SY.ac.destination);
-      if(S.snd){const t0=SY.ac.currentTime+dl;for(let b=Math.max(0,Math.ceil(-dl/.6));b<SY.end/.6;b++){const t=t0+b*.6,o=SY.ac.createOscillator(),g=SY.ac.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(b%2?.12:.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(SY.out);o.start(t);o.stop(t+.2)}}}catch(e){}}
+  else syBeat(SY.at?(SY.at-sNow())/1000:3);
   try{navigator.wakeLock?.request('screen').then(l=>{if(SY)SY.lock=l;else l.release()}).catch(()=>{})}catch(e){}
   const el=$('#sally');
   el.innerHTML=cal?`<div class="sy-top"><span><b id="syr">0</b> pompes</span><span id="syt">0:00</span><button type="button" data-sy="caldone">Terminer</button></div>
@@ -1846,14 +1865,16 @@ function startChal(id,cal,sx,auto){
 }
 function syTick(){
   if(!SY||!SY.run)return;
+  syVeille();
   const el=$('#sally'),t=syNow();
   if(SY.cal){$('#syt').textContent=mmss(t);SY.raf=requestAnimationFrame(syTick);return}
   if(t<0){if(SY.sid&&!SY.audio&&t<-1&&AUD[SY.id]){try{SY.out?.disconnect()}catch(e){}syAttach()}syTaunt(true);const c=Math.ceil(-t);if(SY.cd!==c){SY.cd=c;$('#sytm').textContent=c>59?mmss(c):c;if(c<=5){syTone(500,500,.08,.3);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}if(SY.sid)$('#sylc').textContent=cvLiveTxt()}SY.raf=requestAnimationFrame(syTick);return}
-  if(SY.audio&&!SY.started){SY.started=true;const a=SY.audio;a.muted=false;try{a.currentTime=Math.max(0,t)}catch(e){}const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}});SY.raf=requestAnimationFrame(syTick);return}
+  if(SY.audio&&!SY.started){SY.started=true;const a=SY.audio;a.muted=false;try{a.currentTime=Math.max(0,t)}catch(e){}const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(SY&&SY.audio===a){SY.blocked=true;$('#syk').textContent='Touche l’écran pour lancer la musique'}});SY.raf=requestAnimationFrame(syTick);return}
   if(SY.sid){const b=$('#systop');if(b&&!SY.live){SY.live=1;b.textContent='J’abandonne';el.classList.remove('wait');document.activeElement?.blur?.();$('#syl').className='sy-l';$('#syl').textContent='';SY.tn=0;SY.say=0}
     // la musique suit l'heure commune, même si un téléphone a ramé
     const a=SY.audio;if(a&&SY.started&&!a.paused&&!SY.blocked&&Math.abs(a.currentTime-t)>.3&&t<(a.duration||1e9)&&performance.now()-(SY.fix||0)>3000){SY.fix=performance.now();try{a.currentTime=t}catch(e){}}}
   if(t>=SY.end){finishChal(true);return}
+  if(SY.blocked&&!SY.sid){$('#syk').textContent='Touche l’écran pour lancer la musique';SY.raf=requestAnimationFrame(syTick);return}
   if(!SY.go){SY.go=1;$('#syk').textContent=CH[SY.id].n}
   const cu=SY.cues;let i=-1;while(i+1<cu.length&&cu[i+1].t<=t)i++;
   if(i!==SY.i){
