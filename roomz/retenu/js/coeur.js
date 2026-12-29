@@ -227,7 +227,9 @@ function envoyer(id, texte, i) {
 const suivant = (c) => { const l = act().filter((x) => x !== c), m = l.filter((x) => x.chan === c.chan), q = m.length ? m : l; return q.find((x) => rang(x) > rang(c)) || q[0] }
 
 const texteDe = (sel) => { const z = el.querySelector(sel); return z ? z.value.trim() : '' }
-function envoiLien(c, r, somme) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), neuf: 1 }); c.h = '9:42'; r.lien = '9:42' }
+function envoiLien(c, r, somme) { adopte(c); remplace(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), pour: motifLien(r, somme || acompte(r)), neuf: 1 }); c.h = '9:42'; r.lien = '9:42'; return c.msgs[c.msgs.length - 1] }
+/* Ce que paie un lien, écrit sur sa carte */
+const motifLien = (r, n) => n === reste(r) ? 'Reste à payer' : r.st === 'att' && n === acompte(r) ? 'Acompte' : `${T[r.type].nom} · ${nuits(r.b - r.a)}`
 const retenir = (t, v, ou = 'Vos consignes') => { let g = S.regles.find((x) => x[0] === ou); if (!g) S.regles.push(g = [ou, []]); g[1].push([t, v]) }
 /* La rencontre avec Tino ne se rejoue pas à chaque ouverture */
 const vu = (v) => { try { if (v === undefined) return localStorage.getItem('roomz-vu3') === '1'; if (v) localStorage.setItem('roomz-vu3', '1'); else localStorage.removeItem('roomz-vu3') } catch (e) {} return false }
@@ -267,7 +269,7 @@ const ACT = {
   checkin: (id) => { const r = resa(id); r.in = !r.in; dire(r.in ? 'Arrivée notée.' : 'Arrivée annulée.') },
   encaisse: (x) => {
     const [id, how] = x.split(':'), r = resa(id), avant = { paid: r.paid, st: r.st, total: r.total, sup: r.sup }, du = aEncaisser(r)
-    if (how === 'esp') { payer(r); fermer(() => { S.defait = () => { Object.assign(r, avant); peindre() }; dire(`Encaissé ${fmt(du)}`, true) }) } else { const c = convDe(r); if (c) envoiLien(c, r, du); r.lien = '9:42'; S.mont = null; fermer(() => dire('Lien envoyé. On attend le paiement.')) }
+    if (how === 'esp') { payer(r); fermer(() => { S.defait = () => { Object.assign(r, avant); peindre() }; dire(`Encaissé ${fmt(du)}`, true) }) } else { const c = convDe(r); if (c) { const m = envoiLien(c, r, r.st === 'att' && du === acompte(r) && du < r.total ? 0 : du); m.suivi = 1; paieBientot(c, m, () => r.st !== 'ann' && reste(r), () => payer(r, m.pay)) } r.lien = '9:42'; S.mont = null; fermer(() => dire('Lien envoyé. On attend le paiement.')) }
   },
   supplement: (x) => { const [id, i] = x.split(':'), r = resa(id), o = S.options[+i], n = /personne/.test(o[2]) ? r.pers : 1; r.total += o[1] * n; r.sup = [...(r.sup || []), [o[0], o[1] * n, n]]; fermer(() => dire(`${o[0]} ajouté. Il reste ${fmt(reste(r))} à payer.`)) },
   // on essaie dans la feuille, rien ne change avant « Enregistrer »

@@ -1,0 +1,13 @@
+/* Le « + » d'une conversation : des tuiles qui montrent ce qu'on envoie */
+.vue{display:block;width:100%;height:100%}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.tu{grid-column:1/-1;display:block;min-width:0;overflow:hidden;border-radius:var(--r-carte);background:var(--carte2);text-align:left;transition:transform .12s}.tu:active{transform:scale(.97)}.tu.demi{grid-column:auto}.tu>b{display:block;padding:10px 14px 12px;font:var(--f5);font-family:var(--police);font-weight:600}.tu.demi>.vue,.tu-p{height:96px}
+.tu-v{display:flex;gap:8px;padding:10px 10px 0}.tu-v>span{flex:1;min-width:0;text-align:center}.tu-v .vue{height:68px;border-radius:var(--r-jour)}.tu-v small{display:block;margin-top:4px;font:var(--f6);font-family:var(--police);color:var(--t2);white-space:nowrap}
+.tu-p{position:relative;display:block}.tu-p .vue{position:absolute;left:50%;top:18px;width:84px;height:64px;margin-left:-42px;border-radius:var(--r-jour);box-shadow:0 0 0 3px var(--carte2)}.tu-p .vue:nth-child(1){transform:translateX(-32px) rotate(-10deg)}.tu-p .vue:nth-child(2){transform:translateX(32px) rotate(10deg)}
+/* La carte Mercado Pago : la même sur la tuile et dans la feuille */
+.mp{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r-carte);background:linear-gradient(120deg,#0072b8,#00568f);color:#fff}.mp .chan{box-shadow:0 0 0 2px #ffffff40}.mp>span:not(.chan){flex:1;min-width:0}.mp b{display:block;font:var(--f2);font-family:var(--police);letter-spacing:var(--ls2);white-space:nowrap}.mp small{display:block;font:var(--f5);font-family:var(--police);color:#ffffffd9}.mp.nul b{opacity:.55}.tu.mp b{font:var(--f3);font-family:var(--police);font-weight:700}.mp+.add-p{margin-top:12px}
+.feuille:has(>.mp) .pave button{height:48px}.puce .ic{display:inline-block;vertical-align:-4px;margin-right:6px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photos button{overflow:hidden;border-radius:var(--r-carte);background:var(--carte2);text-align:left;transition:transform .12s}.photos button:active{transform:scale(.97)}.photos .vue{height:104px}.photos small{display:block;padding:8px 12px 10px;font:var(--f5);font-family:var(--police);font-weight:600}.photos button:first-child{grid-column:1/-1}
+/* Dans la conversation : l'image, et l'état du paiement au bas de la carte */
+.bulle .vue{width:236px;max-width:100%;height:164px;border-radius:12px;margin:0 0 7px}
+.lien{flex-wrap:wrap}.lien .lien-e{flex-basis:100%;display:flex;align-items:center;gap:6px;padding-top:8px;border-top:1px solid #ffffff26;font-weight:600;opacity:1}.clair .lien .lien-e{border-color:#0000001a}.lien-e.ok .ic{animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.tu-v>span:only-child .vue{height:96px}

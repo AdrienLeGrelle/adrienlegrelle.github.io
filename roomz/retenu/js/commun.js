@@ -116,7 +116,7 @@ function feuille({ k, a }) {
     pays: () => feuillePays(), drive: FEUILLES_G.drive, gprix: () => FEUILLES_G.gprix(a),
     contact: () => `<div class="centre">${ava(c, 80)}<h2>${esc(c.name)}</h2><p class="doux">${CHAN[c.chan][0]}${statut(c) ? ' · ' + statut(c) : ''}</p></div>${c.whyLong && c.cat === 'act' && !entree() ? `<p class="centre mt12">${c.whyLong}</p>` : ''}<div class="pile-b mt16">${c.resa ? btn('Voir la réservation', `go client:${c.resa}`, 'pri') : c.cat !== 'perso' ? btn(`Réserver pour ${esc(c.name.startsWith('Familia') ? c.name : c.name.split(' ')[0])}`, `reserver ${c.id}`, 'pri') : ''}${c.cat !== 'perso' ? btn(c.main ? 'Rendre la main à Tino' : 'Prendre la main', `main ${c.id}`) : ''}${btn('Ranger la conversation', `sheet ranger:${c.id}`)}</div>`,
     ranger: () => `<h2>Ranger ${esc(c.name)}</h2><p>Où va cette conversation ?</p>${carte(li({ av: tino(40), t: 'Tino', s: 'Il répond et vous appelle au besoin', a: `ranger ${a}:tino` }), li({ i: 'lock', t: 'Perso', s: 'Tino ne lit plus et ne répond plus', a: `ranger ${a}:perso` }), S.cats.map((x) => li({ i: 'pin', t: esc(x), a: `etiquette ${a}:${x}` })), li({ i: 'plus', t: 'Nouvelle catégorie', a: 'sheet categorie' }))}`,
-    joindre: () => `<h2>Joindre</h2><p></p>${carte(li({ i: 'link', t: 'Lien de paiement', s: c.resa ? 'Mercado Pago' : 'Avec la chambre et les dates', a: `lien ${a}` }), li({ i: 'bed', t: 'Les chambres libres', s: 'Avec les prix', a: `dispos ${a}` }), li({ i: 'image', t: 'Photo', a: 'rien' }), li({ i: 'pin', t: 'Où nous trouver', a: `lieu ${a}` }))}`,
+    joindre: () => feuilleJoindre(c), photos: () => feuillePhotos(c), lienpay: () => feuilleLien(c), // js/joindre.js
     habitudes: () => `<h2>Ses habitudes</h2><p>Apprises dans vos messages.</p>${obStyle()}<div class="mt12">${btn('Lui montrer d’autres conversations', 'go lire', 'large')}</div>`,
     formation: () => feuilleFormation(), conseils: () => feuilleConseils(),
     encaisser: () => choixPaye(r),
@@ -136,9 +136,7 @@ function feuille({ k, a }) {
 Object.assign(ACT, {
   etiquette: (x) => { const [id, t] = x.split(':'), c = conv(id); adopte(c); c.tag = t; fermer(() => dire(`Rangé dans « ${esc(t)} ».`)) },
   reformule: () => { S.compris = null; peindre() },
-  lien: (id) => { const c = conv(id), r = c.resa && resa(c.resa); if (r && reste(r)) { envoiLien(c, r, r.st === 'att' ? 0 : reste(r)); fermer(() => dire('Lien envoyé. On attend le paiement.')) } else if (r) fermer(() => dire('Tout est déjà payé.')); else ACT.reserver(id) },
-  dispos: (id) => { const c = conv(id), r = c.resa && resa(c.resa), j = id === 'martina' ? 20 : r ? Math.max(AUJ, r.a) : AUJ + 1; fermer(() => { const z = el.querySelector('.saisie textarea'); if (z) { z.value = `Para el ${numero(j)} tenemos: ${libres(j).map(([t]) => ({ sui: 'suite', dbl: 'doble', dor: 'dormitorio', cab: 'cabaña' }[t.id] + ' ' + fmt(t.prix))).join(', ')} por noche.`; hauteur(z); plein(z) } }) },
-  lieu: () => fermer(() => { const z = el.querySelector('.saisie textarea'); if (z) { z.value = 'Estamos en Tilcara, a tres cuadras de la plaza. Te mando la ubicación.'; hauteur(z); plein(z) } }),
+  dispos: (id) => { const j = jourLibre(id); fermer(() => { const z = el.querySelector('.saisie textarea'); if (z) { z.value = `Para el ${numero(j)} tenemos: ${libres(j).map(([t]) => ({ sui: 'suite', dbl: 'doble', dor: 'dormitorio', cab: 'cabaña' }[t.id] + ' ' + fmt(t.prix))).join(', ')} por noche.`; hauteur(z); plein(z) } }) },
   plustard: () => { S.ob.tard = true; bouge('fondu', () => { S.pile = [{ s: APP.tabs[APP.debut || 0][0] }] }) },
   reprendre: () => { S.ob.tard = false; S.ob.fini = false; bouge('fondu', () => { S.pile = [{ s: 'tino' }] }) },
   carte: (i) => { S.carte = +i; S.idee = 0; peindre() },
