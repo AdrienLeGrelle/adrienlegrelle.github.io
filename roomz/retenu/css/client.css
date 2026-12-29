@@ -2,7 +2,7 @@
 .duo-c{flex:1;min-height:0;display:flex;margin-top:calc(var(--haut)*-1);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.duo-c::-webkit-scrollbar{display:none}
 .cote{position:relative;flex:0 0 100%;min-width:0;height:100%;padding-top:var(--haut);display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always;background:var(--fond)}
 /* où l'on est : deux cases égales, la pastille ne fait que se déplacer (ni largeur, ni flou : c'est ce qui saccadait) */
-.reperes{position:absolute;z-index:5;top:calc(var(--haut) + 2px);right:14px;height:40px;padding:3px;border-radius:20px;display:flex;background:var(--carte2)}
+.reperes{touch-action:none;position:absolute;z-index:5;top:calc(var(--haut) + 2px);right:14px;height:40px;padding:3px;border-radius:20px;display:flex;background:var(--carte2)}
 .reperes .pouce{position:absolute;left:3px;top:3px;bottom:3px;width:56px;border-radius:17px;background:var(--pri);will-change:transform}
 .reperes button{position:relative;width:56px;display:grid;place-items:center;color:var(--t);font:var(--f5);font-family:var(--police);font-weight:600;transition:color .15s}.reperes .on{color:var(--pri-t)}.reperes button::after{content:"";position:absolute;inset:-5px 0}
 /* la pastille et la barre du bas suivent la page sans une ligne de code pendant le geste ; sans scroll-timeline, js/client.js prend le relais */

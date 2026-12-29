@@ -69,7 +69,7 @@ const ouvreTino = () => bouge('avant', () => {
 const obSuite = ACT.ob
 Object.assign(ACT, {
   rencontre: ouvreTino,
-  go: ((f) => (x) => { if (x === 'tino' && entree()) ouvreTino(); else f(x) })(ACT.go),
+  go: ((f) => (x) => { if (x === 'tino' && entree() && !tinoLa()) ouvreTino(); else f(x) })(ACT.go),
   reprendre: () => { S.ob.fini = false; ouvreTino() },
   revoir: ((f) => () => { S.g = gNeuf(); f() })(ACT.revoir),
   ob: (d) => {

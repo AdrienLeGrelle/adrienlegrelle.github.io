@@ -117,11 +117,22 @@ function versClient(s, a) {
   if (S.sheet || autre) { S.sheet = null; peindre() }
   glisserVers(COTES.indexOf(s)); return true
 }
+/** La première fois, la page s'entrouvre : on voit qu'il y a quelque chose à droite, sa fiche ou l'écran de Tino. */
+function entrouvre(t, fait) {
+  if (S[fait] || calme || Q.has('fixe')) return
+  S[fait] = true; const l = [...t.children].map((n) => n.animate([{ transform: 'none' }, { transform: 'translateX(-56px)', offset: .4 }, { transform: 'translateX(-56px)', offset: .55 }, { transform: 'none' }], { duration: 1000, delay: 550, easing: 'cubic-bezier(.3,.8,.3,1)' })), stop = () => l.forEach((x) => x.cancel())
+  t.addEventListener('pointerdown', stop, { once: true }); const r = el.querySelector('.reperes'); if (r) r.addEventListener('pointerdown', stop, { once: true })
+}
+/* Le repère ressemble à un interrupteur : on peut aussi tirer sa pastille (Mayeul, 29/12, n'arrivait pas à changer de côté) */
+let tireR = null
+document.addEventListener('pointerdown', (e) => { tireR = e.target.closest && e.target.closest('.reperes') ? { id: e.pointerId, x: e.clientX } : null })
+document.addEventListener('pointermove', (e) => { if (!tireR || tireR.fait || e.pointerId !== tireR.id) return; const d = e.clientX - tireR.x; if (Math.abs(d) > 12) { tireR.fait = 1; glisserVers(+(d > 0)) } })
+document.addEventListener('pointerup', () => { if (tireR && tireR.fait) avale = performance.now(); tireR = null })
+document.addEventListener('pointercancel', () => { tireR = null })
 function cliApres(e) {
   const t = el.querySelector('.duo-c:not(.duo-a)'); if (!t) return
   brancher(t, COTES.indexOf(e.s), passeCote)
-  // la première fois, la page s'entrouvre : on voit qu'il y a sa fiche à droite
-  if (e.s === 'chat' && !S.entrouvert && !calme && !Q.has('fixe')) { S.entrouvert = true; const l = [...t.children].map((n) => n.animate([{ transform: 'none' }, { transform: 'translateX(-56px)', offset: .4 }, { transform: 'translateX(-56px)', offset: .55 }, { transform: 'none' }], { duration: 1000, delay: 550, easing: 'cubic-bezier(.3,.8,.3,1)' })); t.addEventListener('pointerdown', () => l.forEach((x) => x.cancel()), { once: true }) }
+  if (e.s === 'chat') entrouvre(t, 'entrouvert')
 }
 /** Une photo qu'on touche ouvre la fiche, où qu'elle soit. */
 const avaF = (o, s, badge, id) => entree() || o.cat === 'perso' ? ava(o, s, badge) : `<span class="ava-f" data-a="go client:${id || o.id}">${ava(o, s, badge)}</span>`

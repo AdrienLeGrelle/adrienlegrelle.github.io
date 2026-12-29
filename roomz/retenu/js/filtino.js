@@ -50,7 +50,10 @@ function peintAsk() {
   const w = f.closest('.wa'); w.querySelector('.qui small').innerHTML = n.querySelector('.qui small').innerHTML
   const b = n.querySelector('.a-saisie .bande'); if (b && !w.querySelector('.a-saisie .bande')) w.querySelector('.a-saisie').prepend(b)
 }
+/** Lui écrire avant la fin de l'installation, c'est la remettre à plus tard : on a tout de suite ses deux côtés, jamais une conversation sans issue. */
+const sansIssue = () => { if (!tinoLa()) S.ob.tard = true }
 function demander(t) {
+  sansIssue()
   S.ask.forEach((m) => { delete m.neuf }); S.ask.push({ me: 1, t, neuf: 1 }); S.pense = true
   const z = el.querySelector('#q'); if (z) { hauteur(z); plein(z) }
   if (cur().s !== 'ask' && !el.querySelector('.a-fil')) bouge('avant', () => { S.sheet = null; S.pile.push({ s: 'ask' }) }); else { if (el.querySelector('.feuille')) { S.sheet = null; peindre() } else peintAsk(); versTino('ask') }
@@ -70,7 +73,8 @@ function passeTino(k) {
 function versTino(s) { if (!['tino', 'ask'].includes(s) || !el.querySelector('.duo-a') || cur().s === s) return false; if (S.sheet) { S.sheet = null; peindre() } glisserVers(s === 'ask' ? 0 : 1); return true }
 function tinoApres(e) {
   const t = el.querySelector('.duo-a'), n = el.querySelector(':scope>.nav'); if (n) { n.classList.toggle('suit', !!t); if (!t) { n.style.transform = ''; n.inert = false } }
-  if (t) brancher(t, +(e.s === 'tino'), passeTino)
+  if (!t) return
+  brancher(t, +(e.s === 'tino'), passeTino); if (e.s === 'ask') entrouvre(t, 'entrouvertT')
 }
 
 /* ── Sa ligne, toujours la première ── */

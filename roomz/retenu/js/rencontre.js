@@ -125,10 +125,10 @@ Object.assign(ACT, {
   filtrewa: (f) => { S.filtreWA = f; peindre() },
   rencontre: ouvreRencontre, rdit: (t) => rRepond(t === 'chambres' ? pluriel(S.r.chambres, 'chambre') : t), renvoie: () => rRepond(texteDe('#rep')),
   rch: (d) => { S.r.chambres = Math.max(1, Math.min(99, S.r.chambres + +d)); el.querySelector('.r-pas b').textContent = S.r.chambres },
-  // tant que Tino n'est pas installé, son onglet mène à sa conversation
-  go: (x) => { if (x === 'tino' && entree()) ouvreRencontre(); else avant.go(x) },
+  // tant que Tino n'est pas installé ni remis à plus tard, son onglet mène à sa conversation
+  go: (x) => { if (x === 'ask') sansIssue(); if (x === 'tino' && entree() && !tinoLa()) ouvreRencontre(); else avant.go(x) },
   ob: (d) => { if (S.r.fini && S.ob.n === 1 && +d < 0) { S.r.fini = false; bouge('arriere', () => { S.pile = [{ s: 'discussions' }, { s: 'rencontre' }] }); return } avant.ob(d) },
-  plustard: () => { if (!entree()) { avant.plustard(); return } bouge('fondu', () => { S.pile = [{ s: 'discussions' }] }) },
+  plustard: () => { if (!entree()) { avant.plustard(); return } S.ob.tard = true; bouge('fondu', () => { S.pile = [{ s: 'discussions' }] }) },
   reprendre: () => { if (entree()) ouvreRencontre(); else avant.reprendre() },
 })
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'rep') { e.preventDefault(); ACT.renvoie() } })
