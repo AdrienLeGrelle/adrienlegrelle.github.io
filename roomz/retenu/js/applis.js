@@ -45,4 +45,4 @@ ACT.derouler = () => {
   if (!S.toutes && haut < 0) e.scrollBy({ top: haut, behavior: calme ? 'auto' : 'smooth' }) // replié de tout en bas : on revient en haut de la carte
 }
 ACT.voirresa = (id) => { if (!S.vues.includes(id)) S.vues.push(id); go('client', id) }
-ACT.toutvoir = (k) => { S.filtre = k === 'instagram' ? 'ig' : 'all'; go('discussions') }
+ACT.toutvoir = (k) => { S.filtre = 'all'; S.boite = k; go('discussions') }

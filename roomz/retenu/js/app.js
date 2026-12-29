@@ -4,14 +4,14 @@
 const chaine = (l, { grande = 0, fixe = 0 } = {}) => `<ol class="chaine ${grande ? 'grande' : ''} ${fixe ? 'fixe' : ''}">${l.map(([i, t], k) => `<li style="--i:${k}"><span class="rond"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.5"/></svg>${ic(i, grande ? 22 : 20, 2.1)}${ic('check', grande ? 22 : 20, 3)}</span><b>${t}</b></li>`).join('')}</ol>`
 const teteB = (t, d) => `<header class="tete-b grand bleu">${t}${d}</header>`
 /* Tino a son onglet, au milieu et plus grand */
-const navR = (s) => `<nav class="nav" data-glisse="nav" style="--n:${APP.tabs.length};--i:${rangTab(s)}"><i class="pouce"></i>${APP.tabs.map(([k, l, i]) => `<button class="${k === s ? 'on' : ''} ${k === 'tino' ? 'mid' : ''}" data-a="go ${k}" ${k === s ? 'aria-current="page"' : ''}>${k === 'tino' ? tino(36) : ic(i, 24, 1.9)}${l}${k === 'discussions' && act().length ? `<em>${act().length}</em>` : ''}</button>`).join('')}</nav>`
+const navR = (s) => `<nav class="nav" data-glisse="nav" style="--n:${APP.tabs.length};--i:${rangTab(s)}"><i class="pouce"></i>${APP.tabs.map(([k, l, i]) => `<button class="${k === s ? 'on' : ''} ${k === 'tino' ? 'mid' : ''}" data-a="go ${k}" ${k === s ? 'aria-current="page"' : ''} ${k === 'discussions' ? `aria-label="${nomOnglet()}"` : ''}>${k === 'tino' ? tino(36) : k === 'discussions' ? ongletBoite() : ic(i, 24, 1.9)}${l}${k === 'discussions' ? pastilles() : ''}</button>`).join('')}</nav>`
 const obBarres = (n, i, auto) => `<div class="barres">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'fait' : k === i ? (auto ? 'en' : 'fait') : ''}"><b></b></i>`).join('')}</div>`
 /* une seule barre du bonjour à « Ready. » : les stories, puis les sept pas de l'installation */
 const obInstall = (i) => obBarres(PHRASES.length + 8, PHRASES.length + 1 + i)
 /* Repris de « Fil » (3) : l'anneau de remplissage du calendrier et la rangée de filtres */
 const anneau = (p, s = 40, w = 3) => { const r = (s - w) / 2, c = 2 * Math.PI * r; return `<svg class="ann-s" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" fill="none" stroke-width="${w}"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" stroke="var(--carte2)"/>${p ? `<circle cx="${s / 2}" cy="${s / 2}" r="${r}" stroke="var(--tino)" stroke-linecap="round" stroke-dasharray="${p * c} ${c}" transform="rotate(-90 ${s / 2} ${s / 2})"/>` : ''}</svg>` }
-/* Par défaut (Adrien, 27/12) : À vous, Agent, Toutes, puis le cadenas, ceux à qui Tino ne répond pas. Une catégorie créée, ou Instagram ouvert depuis l'accueil, s'ajoute après. */
-const puces3 = () => { const p = (k, l, nom) => `<button class="puce ${S.filtre === k ? 'on' : ''}" data-a="filtre ${k}" aria-pressed="${S.filtre === k}"${nom ? ` aria-label="${nom}"` : ''}>${l}</button>`, n = filtrer('act').length; return `<div class="bande">${p('act', `À vous${n ? ` <i>${n}</i>` : ''}`)}${p('agent', `Agent${S.actif ? ' <span class="points"><i></i><i></i><i></i></span>' : ''}`)}${p('all', 'Toutes')}${p('perso', ic('lock', 18), 'Hors de Tino')}${S.filtre === 'ig' ? p('ig', 'Instagram') : ''}${S.cats.map((c) => p('c:' + c, esc(c))).join('')}</div>` }
+/* Par défaut (Adrien, 27/12) : À vous, Agent, Toutes, puis le cadenas, ceux à qui Tino ne répond pas. Une catégorie créée s'ajoute après. */
+const puces3 = (b) => { const p = (k, l, nom) => `<button class="puce ${S.filtre === k ? 'on' : ''}" data-a="filtre ${k}" aria-pressed="${S.filtre === k}"${nom ? ` aria-label="${nom}"` : ''}>${l}</button>`, n = filtrer('act').filter((c) => c.chan === b).length; return `<div class="bande">${p('act', `À vous${n ? ` <i>${n}</i>` : ''}`)}${p('agent', `Agent${S.actif ? ' <span class="points"><i></i><i></i><i></i></span>' : ''}`)}${p('all', 'Toutes')}${p('perso', ic('lock', 18), 'Hors de Tino')}${S.cats.map((c) => p('c:' + c, esc(c))).join('')}</div>` }
 /* La dernière story : tout le travail de Tino, du message à la réservation */
 const ecranFlux = () => { const [t, s, g, l] = PHRASES[PHRASES.length - 1]; return `<div class="story etape flux-e">${obBarres(PHRASES.length + 8, PHRASES.length)}<header class="haut" style="padding:0">${ib('chevL', 'ob -1', 'Retour')}<h1></h1>${btn('Plus tard', 'plustard', 'nu mini')}</header><main class="ecran guide-e" data-sc="flux"><div class="guide-t"><div class="scene" data-tino="${g}" data-cadre="buste" data-cle="flux"></div><div><h1 class="f2">${t}</h1><p class="doux mt4">${s}</p></div></div>${chaine(l, { grande: 1 })}</main>${btn('On commence', 'ob 1', 'tin large')}</div>` }
 /* iOS teinte la barre d'état avec le fond de la page : on lui donne la couleur du haut de l'écran */
@@ -32,11 +32,7 @@ const APP = {
     },
     encaisser: () => pageEncaisser(), // js/paye.js
     calendrier: () => calendrierR(), // js/glisse.js
-    discussions: () => {
-      if (entree()) return listeEntree()
-      const l = filtrer(S.filtre), ig = S.filtre === 'ig'
-      return `<main class="ecran avecnav ${ig ? 'ig-l' : 'wa-l'}" data-sc="d">${teteWA()}<div class="mt8">${puces3()}</div>${S.filtre === 'perso' ? '<p class="doux mt12">Tino ne répond pas à ces personnes.</p>' : ''}<div class="pleine">${ligneTino()}${l.length ? (ig ? listeIG(l) : listeWA(l)) : vide('Rien ici', S.filtre === 'act' ? 'Personne ne vous attend.' : 'Changez de filtre pour voir le reste.')}</div></main>`
-    },
+    discussions: () => entree() ? listeEntree() : ecranBoites(), // js/boites.js
     tino: () => {
       if (tinoLa()) return duoTino(`<main class="ecran avecnav" data-sc="t"><div class="tino-s">${jauges()}<div class="scene ombre-t" style="height:280px" data-tino="${S.ob.fini && !S.actif ? 'dort' : 'repos'}" ${auTravail() ? '' : 'data-eteint'} ${S.ob.fini ? 'data-tape="journal"' : ''} data-cadre="corps" data-cle="p1"></div></div><h1 class="hors">Tino, ${dureeTino()}</h1>${S.ob.fini ? '<button class="hors" data-a="go journal">Ce qu’il a fait aujourd’hui</button>' : ''}<div class="trio mt8">${[['chat', 'Écrire', 'go ask'], ['cible', 'Capacités', 'go autonomie'], [S.actif ? 'pause' : 'play', S.actif ? 'Pause' : 'Reprendre', 'actif']].map((g) => `<button data-a="${g[2]}">${ic(g[0], 22)}${g[1]}</button>`).join('')}</div>${profilCorps()}</main>`) // repris de « Fil » (3), le 27/12
       const { n, p } = S.ob
@@ -59,7 +55,7 @@ const APP = {
     // le code reçu se remplit tout seul, comme sur iPhone
     clearTimeout(APP.tc); if (c.s === 'code' && S.code.length < 6 && !Q.has('fixe')) APP.tc = setTimeout(() => { if (cur().s === 'code') ACT.touche('482913'[S.code.length]) }, S.code ? 130 : 1500)
     if (c.s === 'ask') S.ask.forEach((m) => { delete m.neuf })
-    teinte(); cliApres(c); tinoApres(c); jaugeMonte()
+    teinte(); boitesApres(c); cliApres(c); tinoApres(c); jaugeMonte()
 const s = el.querySelector('.soldes'); if (s) { const f = () => { const i = Math.round(s.scrollLeft / s.clientWidth); el.querySelectorAll('.pts i').forEach((n, k) => n.classList.toggle('on', k === i)) }; s.onscroll = f; f() } },
 }
 /* Les stories avancent seules ; le doigt posé les arrête */

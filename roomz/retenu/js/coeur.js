@@ -63,7 +63,7 @@ let S
 const neuf = () => ({
   pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(), besoins: BESOINS(), bs: {}, photos: {}, jv: {}, fq: {}, te: teNeuf(),
   appli: null, toutes: false, series: {}, vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
-  filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
+  filtre: APP.filtre || 'act', boite: 'whatsapp', logos: false, jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
   ask: [{ t: 'Bonjour Inés. Dites-moi ce que vous voulez faire.' }],
   log: [['9:41', 'A répondu à Emily', 'Petit-déjeuner et arrivée tardive', 'emily'], ['9:30', 'Lien envoyé à Sofía', `Acompte de ${fmt(57000)} · double retenue`, 'sofia'], ['9:21', 'Lien envoyé à Agustín', `Acompte de ${fmt(126000)} · cabane retenue`, 'agustin'], ['8:05', 'A répondu aux Torres', 'Heure d’arrivée et parking', 'torres'], ['7:47', 'A répondu à Lucas', 'Les chiens sont acceptés', 'lucas']],
@@ -158,7 +158,7 @@ function bouge(dir, f) {
   document.startViewTransition(() => { f(); peindre() }).finished.catch(() => {})
 }
 const estTab = (s) => APP.tabs.some((t) => t[0] === s)
-const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.includes(s) && versClient(s, a) || versTino(s)) return; const top = estTab(s) && !a; if (top && cur().s === s && S.pile.length === 1) { const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
+const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.includes(s) && versClient(s, a) || versTino(s)) return; const top = estTab(s) && !a; if (top && cur().s === s && S.pile.length === 1) { if (s === 'discussions' && !entree()) { ACT.logos(); return } const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
 /* Venu de l'autre côté d'une fiche client, on y revient d'abord */
 const back = () => cur().s === 'ask' && !S.sheet && S.pile.length > 1 && S.pile[S.pile.length - 2].s === 'tino' && versTino('tino') ? null : cur().de && cur().de !== cur().s && !S.sheet ? glisserVers(COTES.indexOf(cur().de)) : bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
 const ouvrir = (k, a) => bouge('feuille', () => { if (k === 'modifier') S.edit = null; S.sheet = { k, a } })
@@ -253,7 +253,7 @@ const ACT = {
   trad: (k) => { S.trad[k] = !S.trad[k]; peindre() },
   main: (id) => { const c = conv(id); c.main = !c.main; c.msgs = c.msgs.filter((m) => !m.rendre && !m.repris) /* une seule ligne à la fois, même en hésitant */; c.msgs.push(c.main ? { sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 } : { sys: 'Tino a repris la conversation', repris: 1, neuf: 1 }); if (S.sheet) S.sheet = null; peindre() },
   ranger: (x) => { const [id, cat] = x.split(':'); const c = conv(id); adopte(c); c.cat = cat; if (cat === 'perso') c.nb = 0; fermer(() => dire(cat === 'perso' ? `${esc(c.name)} est dans Perso. Tino n’y répond pas.` : `Tino s’occupe de ${esc(c.name)}.`)) },
-  filtre: (f) => { S.filtre = f; peindre() }, boite: (b) => { S.boite = b; S.sheet = null; peindre() },
+  filtre: (f) => { S.filtre = f; peindre() },
   categorie: () => { const v = texteDe('#cat'); if (!v) return; S.cats.push(v); fermer(() => { S.filtre = 'c:' + v; dire(`Catégorie « ${esc(v)} » créée.`) }) },
   resolu: (id) => { const c = conv(id); c.cat = 'tino'; c.nb = 0; S.fait++; dire('Réglé.') },
   // calendrier : le reste est dans glisse.js

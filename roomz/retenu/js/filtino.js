@@ -51,9 +51,10 @@ function tinoApres(e) {
 
 /* ── Sa ligne, toujours la première ── */
 const derAsk = () => { const m = S.ask[S.ask.length - 1]; return S.pense ? '<em class="tp">écrit…</em>' : (m.me ? vu2(1) + ' ' : '') + esc(m.t) }
-const ligneTino = () => {
+const ligneTino = (b) => {
   if (!['act', 'agent', 'all'].includes(S.filtre)) return ''
-  const neuf = !S.ob.fini && !S.ob.tard
+  const neuf = !S.ob.fini && !S.ob.tard, m = S.ask[S.ask.length - 1]
+  if (b !== 'whatsapp') return `<button class="ig-ligne" data-a="${neuf ? 'reprendre' : 'go ask'}"><span class="t-ava">${tino(56)}</span><span><b>Tino</b><small class="${neuf ? 'nv' : ''}">${neuf ? 'On fait connaissance ?' : S.pense ? 'écrit…' : (m.me ? 'Vous : ' : '') + esc(m.t)}</small><time>· 9:42</time></span>${neuf ? '<i></i>' : ic('pin', 17)}</button>`
   return `<button class="wa-ligne" data-a="${neuf ? 'reprendre' : 'go ask'}"><span class="t-ava">${tino(56)}</span><span class="wa-c"><span class="l1"><b>Tino</b><time class="${neuf ? 'nv' : ''}">9:42</time></span><span class="l2"><span class="ap">${neuf ? 'Je commence aujourd’hui. On fait connaissance ?' : derAsk()}</span>${neuf ? '<i>1</i>' : ic('pin', 17)}</span></span></button>`
 }
 

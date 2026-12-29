@@ -87,7 +87,7 @@ function listeWA(l) {
   return `<div class="wa-liste">${l.map((c) => `<button class="wa-ligne" data-a="go chat:${c.id}" data-long="ranger:${c.id}">${avaF(c, 56, c.chan !== 'whatsapp')}<span class="wa-c"><span class="l1"><b>${esc(c.name)}</b><time class="${c.nb ? 'nv' : ''}">${c.h}</time></span><span class="l2"><span class="ap">${apercu(c)}</span>${c.nb ? `<i>${c.nb}</i>` : ''}</span></span></button>`).join('')}</div>`
 }
 function listeIG(l) {
-  return `<div class="ig-liste">${l.map((c) => `<button class="ig-ligne" data-a="go chat:${c.id}" data-long="ranger:${c.id}">${avaF(c, 56, false)}<span><b>${esc(c.pseudo || c.name)}</b><small class="${c.nb ? 'nv' : ''}">${last(c).me ? 'Vous : ' : ''}${esc(last(c).t)}</small><time>· ${c.h}</time></span>${c.nb ? '<i></i>' : ico(PI.iCam, 24, 1.700)}</button>`).join('')}</div>`
+  return `<div class="ig-liste">${l.map((c) => `<button class="ig-ligne" data-a="go chat:${c.id}" data-long="ranger:${c.id}">${avaF(c, 56, false)}<span><b>${esc(c.pseudo || c.name)}</b><small class="${c.nb ? 'nv' : ''}">${last(c).me ? 'Vous : ' : ''}${esc(last(c).t)}</small><time>· ${c.h}</time></span>${c.nb ? '<i></i>' : c.chan === 'instagram' ? ico(PI.iCam, 24, 1.700) : ''}</button>`).join('')}</div>`
 }
 /* Appui long : ranger une conversation (Tino ou Perso) */
 let lg

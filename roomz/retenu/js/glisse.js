@@ -10,8 +10,7 @@ const avecNav = (s) => estTab(s) && !(s === 'tino' && APP.obPlein && !S.ob.fini 
 /** Met la barre à jour sans la recréer : le doigt posé dessus ne la perd jamais. */
 function majNav(n, s) {
   marquer(n, rangTab(s))
-  const b = n.querySelector('[data-a="go discussions"]'), k = act().length; let e = b.querySelector('em')
-  if (!k) { if (e) e.remove() } else { if (!e) b.append(e = document.createElement('em')); e.textContent = k }
+  majBoite(n)
 }
 /** Changer d'onglet, tout de suite : l'écran arrive du côté où l'on va. */
 function passerOnglet(s) {

@@ -26,7 +26,7 @@ COMMUN.code = () => `${haut('')}${pageEntree(`<h1 class="f2">Votre code</h1><div
 const entree = () => !!S.entree && !S.ob.fini
 const rNeuf = () => ({ msgs: [], q: null, pas: 0, tape: false, fini: false, chambres: 8 })
 const derTino = () => { const m = [...S.r.msgs].reverse().find((x) => x.t); return m ? (m.me ? vu2(1) + ' ' : '') + esc(m.t) : 'Bonjour ! On fait connaissance ?' }
-const teteWA = () => `<div class="grand"><h1>Discussions</h1><span class="gd">${ib('camera', 'rien', 'Photo', 'plein')}<button class="i44 vert-p" data-a="sheet creer" aria-label="Nouvelle réservation">${ic('plus', 24, 2.4)}</button></span></div><button class="input large" data-a="go cherche" style="height:44px">${ic('search', 18)}<span>Rechercher</span></button>`
+const teteWA = (nom = 'Discussions') => `<div class="grand"><h1>${nom}</h1><span class="gd">${ib('camera', 'rien', 'Photo', 'plein')}<button class="i44 vert-p" data-a="sheet creer" aria-label="Nouvelle réservation">${ic('plus', 24, 2.4)}</button></span></div><button class="input large" data-a="go cherche" style="height:44px">${ic('search', 18)}<span>Rechercher</span></button>`
 const listeEntree = () => {
   const l = S.convs.filter((c) => c.chan === 'whatsapp' && (S.filtreWA !== 'nl' || c.nb)), nl = S.convs.filter((c) => c.chan === 'whatsapp' && c.nb).length + (S.r.msgs.length ? 0 : 1)
   return `<main class="ecran avecnav wa-l" data-sc="wa">${teteWA()}<div class="bande mt8"><button class="puce ${S.filtreWA === 'nl' ? '' : 'on'}" data-a="filtrewa">Toutes</button><button class="puce ${S.filtreWA === 'nl' ? 'on' : ''}" data-a="filtrewa nl">Non lues ${nl ? `<i>${nl}</i>` : ''}</button></div>
