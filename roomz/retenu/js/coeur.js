@@ -111,6 +111,8 @@ const dureeTino = () => !S.ob.fini ? 's’installe' : S.actif ? 'au travail' : '
 const auTravail = () => S.ob.fini && S.actif
 const somme = (l, f) => l.reduce((n, x) => n + f(x), 0)
 const encaisse = () => somme(S.resas.filter((r) => r.a <= 31), (r) => r.paid) + somme(S.extras, (x) => x.paid)
+/** Ce que décembre doit encore rapporter : les réservations pas soldées (une option n’est pas due), et les liens envoyés hors réservation. */
+const aRecevoir = () => S.resas.filter((r) => deDec(r) && !r.opt && r.st !== 'bloc' && r.st !== 'ann' && reste(r)), resteMois = () => somme(aRecevoir(), reste) + somme(extras('att'), reste)
 const libres = (d) => TYPES.map((t) => [t, t.n - occ(d, t.id).length]).filter((x) => x[1] > 0)
 const phraseLibre = (d) => { const r = libres(d); return r.length ? 'Il reste ' + r.map(([t, n]) => n === 1 ? t.art : `${n} ${t.pl.toLowerCase()}`).join(', ').replace(/, ([^,]*)$/, ' et $1') + '.' : 'Tout est complet.' }
 const ST = { ok: ['Confirmée', 'ok', 'check'], att: ['En attente', 'att', 'clock'], bloc: ['Bloquée', 'att', 'lock'], ann: ['Annulée', 'ann', 'x'] }
@@ -288,7 +290,7 @@ const ACT = {
   annuleresa: (id) => { const r = resa(id); r.st = 'ann'; fermer(() => dire('Réservation annulée. La chambre est de nouveau libre.')) },
   // Tino
   ask: (t) => demander(t), dicter: () => { const v = texteDe('#q'); if (v) { el.querySelector('#q').value = ''; demander(v) } else ouvrir('vocal') },
-  vocalfin: () => { S.sheet = null; demander('Prolonge Carla d’une nuit') },
+  vocalfin: () => { S.sheet = null; demander('Fais-moi les comptes') },
   carla: () => { const r = resa('carla'); if (r.b === 23) { r.b = 24; r.total += T.dbl.prix; S.ask.push({ neuf: 1, t: `C’est fait. Il reste ${fmt(T.dbl.prix)} à encaisser. Carla est prévenue sur WhatsApp.` }); S.log.unshift(['9:42', 'Séjour de Carla prolongé', 'Double · jusqu’au 24 déc.', '']) } peindre() },
   mode: (i) => { const m = S.modes[+i]; if (m[2] < 0) { dire('Celle-ci reste toujours à vous.'); return } m[2] = m[2] ? 0 : 1; accorde(+i); peindre() },
   actif: () => { S.actif = !S.actif; dire(S.actif ? 'Tino répond à nouveau.' : 'Tino est en pause. Vous répondez à tout.') },

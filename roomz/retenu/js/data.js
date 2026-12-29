@@ -37,6 +37,7 @@ const TYPES = [
 ]
 const T = Object.fromEntries(TYPES.map((t) => [t.id, t]))
 const TOT = 9
+/* Escuela 24 et Leo Funes sont partis sans tout payer : les retards des comptes */
 /* [id, qui, type, arrivée, départ, pers., payé en %, canal, statut, photo, conversation] */
 const RESAS = () => [
   ['nora', 'Nora Quispe', 'dbl', 16, 18, 2, 100, 'whatsapp', 'ok', 'women/65', 'nora'],
@@ -70,8 +71,8 @@ const RESAS = () => [
   ['p3', 'Los Cóndores', 'dor', 4, 7, 6, 100, 'whatsapp', 'ok', ''], ['p4', 'Familia Rey', 'cab', 5, 8, 4, 100, 'whatsapp', 'ok', 'men/61'],
   ['p5', 'Emma Weber', 'dbl', 5, 8, 2, 100, 'site', 'ok', 'women/8'], ['p6', 'Pablo Sosa', 'dbl', 6, 9, 2, 100, 'whatsapp', 'ok', 'men/46'],
   ['p7', 'Inés y Tomás', 'sui', 7, 11, 2, 100, 'whatsapp', 'ok', 'women/3'], ['p8', 'Booking', 'dbl', 8, 12, 2, 0, 'booking', 'bloc', ''],
-  ['p9', 'Escuela 24', 'dor', 10, 13, 6, 100, 'whatsapp', 'ok', ''], ['p10', 'Rocío Paz', 'dbl', 11, 14, 2, 100, 'messenger', 'ok', 'women/47'],
-  ['p11', 'Familia Cruz', 'cab', 11, 14, 4, 100, 'whatsapp', 'ok', 'women/60'], ['p12', 'Leo Funes', 'sui', 12, 14, 2, 100, 'instagram', 'ok', 'men/5'],
+  ['p9', 'Escuela 24', 'dor', 10, 13, 6, 30, 'whatsapp', 'ok', ''], ['p10', 'Rocío Paz', 'dbl', 11, 14, 2, 100, 'messenger', 'ok', 'women/47'],
+  ['p11', 'Familia Cruz', 'cab', 11, 14, 4, 100, 'whatsapp', 'ok', 'women/60'], ['p12', 'Leo Funes', 'sui', 12, 14, 2, 50, 'instagram', 'ok', 'men/5'],
 ].map(([id, name, type, a, b, pers, pct, ch, st, photo, conv]) => {
   const total = T[type].prix * (b - a)
   // deux clients ont pris des options sur place, pas encore payées

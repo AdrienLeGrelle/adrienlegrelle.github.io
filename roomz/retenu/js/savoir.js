@@ -50,7 +50,7 @@ const jauges = () => { const n = aFormer().length, c = besoins().length; return 
 let jaugeR = 0
 /** Chaque cercle à l'écran monte jusqu'à ce que Tino sait, sans redessiner. */
 function jaugeMonte() {
-  if (!['tino', 'regles'].includes(cur().s)) return
+  if (!['tino', 'regles'].includes(cur().s) && !(S.sheet && S.sheet.k === 'formation')) return
   const l = [...new Set([...el.querySelectorAll('[data-arc]')].map((n) => n.dataset.arc))].map((id) => [id, vuJ(id), savoir(id)]).filter((x) => x[1] !== x[2]); if (!l.length) return
   const pose = (id, v) => { S.jv[id] = Math.round(v); el.querySelectorAll(`[data-arc="${id}"]`).forEach((n) => { n.setAttribute('stroke-dashoffset', 100 - v); n.classList.toggle('on', v > 0) }); el.querySelectorAll(`[data-pct="${id}"]`).forEach((n) => { n.textContent = Math.round(v) }) }
   cancelAnimationFrame(jaugeR); if (calme || Q.has('fixe')) { l.forEach(([id, , a]) => pose(id, a)); return }

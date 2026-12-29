@@ -153,3 +153,6 @@
 /* L'onglet Tino, repris de « Fil » (3) à la demande d'Adrien le 27/12 : noir et vert, lui au centre, trois cartes dessous. Le bleu ne reste que dans l'installation. */
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.trio button{height:64px;border-radius:var(--r-carte);background:var(--carte);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--t);font:var(--f5);font-family:var(--police)}.trio .ic{color:var(--tino)}.trio button:active{background:var(--carte2)}
 .wa-carte .vert{background:none;color:var(--ok)}
+/* « Fais-moi les comptes » : le mois et sa barre, puis en retard, puis à venir */
+.cpt{width:100%;display:flex;flex-direction:column;gap:8px}.cpt-l{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.cpt-l small{font:var(--f5);font-family:var(--police);color:var(--t2)}.cpt-l .f2{display:block}.cpt-b{height:8px;margin:12px 0;border-radius:var(--r-puce);background:var(--att-d);overflow:hidden}.cpt-b i{display:block;height:100%;border-radius:inherit;background:var(--ok)}
+.cpt-t{display:flex;justify-content:space-between;padding:12px 16px 4px;font:var(--f5);font-family:var(--police);font-weight:600;color:var(--t2)}.cpt-t.rouge{color:var(--ann)}.cpt-t+.li::before{display:none}.cpt-v{width:100%;height:48px;color:var(--acc);font-weight:600}
