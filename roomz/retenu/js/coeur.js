@@ -92,7 +92,13 @@ const resa = (id) => S.resas.find((r) => r.id === id)
 const ORDRE = ['martina', 'ramon', 'graciela', 'nora', 'ibarra', 'beatriz', 'mateus', 'tomas', 'lucia', 'chloe', 'gaston', 'sol', 'elena', 'bruno'], rang = (c) => (ORDRE.indexOf(c.id) + 1) || 99
 const act = () => S.convs.filter((c) => c.cat === 'act').sort((a, b) => rang(a) - rang(b))
 const last = (c) => [...c.msgs].reverse().find((m) => !m.sys && !m.note)
-const occ = (d, t) => S.resas.filter((r) => r.a <= d && d < r.b && (!t || r.type === t) && r.st !== 'ann')
+/* Une réservation peut prendre plusieurs chambres (Adrien, 29/12) : r.ch les liste, sinon c'est r.type. Toujours passer par chs, nomCh et prixNuit. */
+const chs = (r) => r.ch || [r.type]
+const parType = (l) => TYPES.map((t) => [t, l.filter((x) => x === t.id).length]).filter((x) => x[1])
+const nomTypes = (l) => parType(l).map(([t, n]) => n > 1 ? `${n} ${t.pl.toLowerCase()}` : t.nom).map((x, i) => i ? x.toLowerCase() : x).join(' + ')
+const nomCh = (r) => nomTypes(chs(r)), prixNuit = (r) => somme(chs(r), (t) => T[t].prix)
+/** Les chambres prises ce jour-là : une réservation y revient autant de fois qu'elle a de chambres. */
+const occ = (d, t) => S.resas.filter((r) => r.a <= d && d < r.b && r.st !== 'ann').flatMap((r) => chs(r).filter((x) => !t || x === t).map(() => r))
 const libre = (a, b, t) => { let m = 9; for (let d = a; d < b; d++) m = Math.min(m, T[t].n - occ(d, t).length); return m }
 const arr = (d) => S.resas.filter((r) => r.a === d && r.st !== 'bloc' && r.st !== 'ann')
 const dep = (d) => S.resas.filter((r) => r.b === d && r.st !== 'bloc' && r.st !== 'ann')
@@ -110,9 +116,9 @@ const encaisse = () => somme(S.resas.filter((r) => r.a <= 31), (r) => r.paid) + 
 const libres = (d) => TYPES.map((t) => [t, t.n - occ(d, t.id).length]).filter((x) => x[1] > 0)
 const phraseLibre = (d) => { const r = libres(d); return r.length ? 'Il reste ' + r.map(([t, n]) => n === 1 ? t.art : `${n} ${t.pl.toLowerCase()}`).join(', ').replace(/, ([^,]*)$/, ' et $1') + '.' : 'Tout est complet.' }
 const ST = { ok: ['Confirmée', 'ok', 'check'], att: ['En attente', 'att', 'clock'], bloc: ['Bloquée', 'att', 'lock'], ann: ['Annulée', 'ann', 'x'] }
-const motEtat = (r) => r.ferme ? 'Fermée' : r.st === 'bloc' ? `Prise sur ${CHAN[r.chan][0]}` : ST[r.st][0]
+const motEtat = (r) => r.opt && r.st === 'att' ? `Option · ${dd(r.opt)}` : r.ferme ? 'Fermée' : r.st === 'bloc' ? `Prise sur ${CHAN[r.chan][0]}` : ST[r.st][0]
 const etat = (r) => `<span class="etat-r ${ST[r.st][1]}">${ic(ST[r.st][2], 14, 2.6)}${motEtat(r)}</span>`
-const sejour = (r) => `${T[r.type].nom} · ${dd(r.a).replace(' déc.', r.b <= 31 ? '' : ' déc.')} → ${dd(r.b)}`
+const sejour = (r) => `${nomCh(r)} · ${dd(r.a).replace(' déc.', r.b <= 31 ? '' : ' déc.')} → ${dd(r.b)}`
 const nuits = (n) => `${n} nuit${n > 1 ? 's' : ''}`
 const pers = (n) => `${n} pers.`
 const statut = (c) => c.cat === 'perso' ? '' : c.resa && resa(c.resa) && resa(c.resa).st === 'ok' ? 'Réservé' : c.cat === 'pay' || (c.etape || 0) > 0 ? 'Intéressé' : 'Nouveau'
@@ -228,9 +234,9 @@ function envoyer(id, texte, i) {
 const suivant = (c) => { const l = act().filter((x) => x !== c), m = l.filter((x) => x.chan === c.chan), q = m.length ? m : l; return q.find((x) => rang(x) > rang(c)) || q[0] }
 
 const texteDe = (sel) => { const z = el.querySelector(sel); return z ? z.value.trim() : '' }
-function envoiLien(c, r, somme) { adopte(c); remplace(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), pour: motifLien(r, somme || acompte(r)), neuf: 1 }); c.h = '9:42'; r.lien = '9:42'; return c.msgs[c.msgs.length - 1] }
+function envoiLien(c, r, somme) { adopte(c); remplace(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), pour: motifLien(r, somme || acompte(r)), neuf: 1 }); c.h = '9:42'; r.lien = '9:42'; r.opt = 0; return c.msgs[c.msgs.length - 1] }
 /* Ce que paie un lien, écrit sur sa carte */
-const motifLien = (r, n) => n === reste(r) ? 'Reste à payer' : r.st === 'att' && n === acompte(r) ? 'Acompte' : `${T[r.type].nom} · ${nuits(r.b - r.a)}`
+const motifLien = (r, n) => n === reste(r) ? 'Reste à payer' : r.st === 'att' && n === acompte(r) ? 'Acompte' : `${nomCh(r)} · ${nuits(r.b - r.a)}`
 const retenir = (t, v, ou = 'Vos consignes') => { let g = S.regles.find((x) => x[0] === ou); if (!g) S.regles.push(g = [ou, []]); g[1].push([t, v]) }
 /* La rencontre avec Tino ne se rejoue pas à chaque ouverture */
 const vu = (v) => { try { if (v === undefined) return localStorage.getItem('roomz-vu3') === '1'; if (v) localStorage.setItem('roomz-vu3', '1'); else localStorage.removeItem('roomz-vu3') } catch (e) {} return false }
@@ -253,29 +259,34 @@ const ACT = {
   categorie: () => { const v = texteDe('#cat'); if (!v) return; S.cats.push(v); fermer(() => { S.filtre = 'c:' + v; dire(`Catégorie « ${esc(v)} » créée.`) }) },
   resolu: (id) => { const c = conv(id); c.cat = 'tino'; c.nb = 0; S.fait++; dire('Réglé.') },
   // calendrier : le reste est dans glisse.js
-  creer: (x) => {
-    const [t, a, b, how] = x.split(':'), nom = texteDe('#nom') || (S.neuve && S.neuve.conv && S.neuve.nom); if (libre(+a, +b, t) < 1) return
+  creer: (how) => {
+    const { a, b } = S.neuve, opt = how === 'opt' ? finOpt(S.neuve) : 0, ch = chN(S.neuve), sup = supNeuve(S.neuve), nom = texteDe('#nom') || (S.neuve && S.neuve.conv && S.neuve.nom); if (!tient(ch, a, b)) return
     if (!nom) { const z = el.querySelector('#nom'); if (z) z.focus(); dire('Il manque le nom du voyageur.'); return }
-    const total = T[t].prix * (b - a), c = S.neuve && S.neuve.conv && conv(S.neuve.conv), r = { id: 'n' + S.resas.length, name: nom, type: t, a: +a, b: +b, pers: T[t].pers, total, paid: how === 'esp' ? total : 0, chan: c ? c.chan : 'whatsapp', st: how === 'esp' ? 'ok' : 'att', photo: c ? c.photo : '', conv: c ? c.id : undefined }
+    const total = prixNeuve(S.neuve), c = S.neuve && S.neuve.conv && conv(S.neuve.conv), r = { id: 'n' + S.resas.length, name: nom, type: ch[0], ch, a, b, pers: persNeuve(S.neuve), total, sup, opt, paid: how === 'esp' ? total : 0, chan: c ? c.chan : 'whatsapp', st: how === 'esp' ? 'ok' : 'att', photo: c ? c.photo : '', conv: c ? c.id : undefined }
     // un lien au montant changé : au-delà du prix, la différence est un supplément, comme dans Encaisser
-    const ac = how === 'lien' && S.neuve && S.neuve.ac; if (ac) { r.ac = ac; if (ac > total) { r.total = ac; r.sup = [['Ajustement', ac - total]] } }
+    const ac = how === 'lien' && S.neuve && S.neuve.ac; if (ac) { r.ac = ac; if (ac > total) { r.total = ac; r.sup = [...sup, ['Ajustement', ac - total]] } }
     S.resas.push(r); S.jour = +a; S.m = moisDe(+a); S.neuve = null
-    if (c) { c.resa = r.id; if (how === 'lien') { envoiLien(c, r, acompte(r) < r.total ? 0 : r.total); c.drafts = null; c.cat = 'pay' } } else if (how === 'lien') r.lien = '9:42'
-    fermer(() => dire(how === 'esp' ? `Réservé et payé. ${T[t].nom} pour ${esc(nom)}.` : 'Lien envoyé. La chambre est gardée 30 minutes.'))
+    if (c) { c.resa = r.id; if (how === 'lien') { envoiLien(c, r, acompte(r) < r.total ? 0 : r.total); c.drafts = null; c.cat = 'pay' } else if (opt) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', ...motOption(r), h: '9:42', neuf: 1 }); c.h = '9:42'; c.drafts = null; c.cat = 'tino' } } else if (how === 'lien') r.lien = '9:42'
+    fermer(() => dire(how === 'esp' ? `Réservé et payé. ${nomCh(r)} pour ${esc(nom)}.` : opt ? `Option posée, ${opt === AUJ ? 'jusqu’à ce soir' : `jusqu’au ${numero(opt)}`}.` : `Lien envoyé. ${ch.length > 1 ? 'Les chambres sont gardées' : 'La chambre est gardée'} 30 minutes.`))
   },
-  bloquer: (x) => { const [t, a, b] = x.split(':'); if (libre(+a, +b, t) < 1) return; S.resas.push({ id: 'f' + S.resas.length, name: 'Fermée', type: t, a: +a, b: +b, pers: 0, total: 0, paid: 0, chan: 'site', st: 'bloc', ferme: 1, photo: '' }); S.jour = +a; S.m = moisDe(+a); fermer(() => dire(`${T[t].nom} fermée du ${dd(+a)} au ${dd(+b)}.`)) },
+  confirme: (id) => { const r = resa(id); r.st = 'ok'; r.opt = 0; dire('Réservation confirmée.') },
+  bloquer: () => { const { a, b } = S.neuve, ch = chN(S.neuve); if (!tient(ch, a, b)) return; for (const t of ch) S.resas.push({ id: 'f' + S.resas.length, name: 'Fermée', type: t, a, b, pers: 0, total: 0, paid: 0, chan: 'site', st: 'bloc', ferme: 1, photo: '' }); S.jour = +a; S.m = moisDe(+a); fermer(() => dire(`${nomTypes(ch)} : fermé du ${dd(a)} au ${dd(b)}`)) },
   reserver: (id) => { const c = conv(id), v = { martina: { t: 'dbl', a: 20, b: 22 } }[id] || premier(AUJ); S.neuve = { ...v, nom: c.name, conv: id }; ouvrir('creer') },
-  neuve: (x) => { const [k, v] = x.split('='); S.neuve = { ...S.neuve, [k]: isNaN(v) ? v : +v, ac: 0 }; if (S.neuve.b <= S.neuve.a) S.neuve.b = S.neuve.a + 1; const n = texteDe('#nom'), q = texteDe('#tel'); peindre(); const z = el.querySelector('#nom'), y = el.querySelector('#tel'); if (z) z.value = n; if (y) y.value = q },
+  neuve: (x) => { const [k, v] = x.split('='); gardeNeuve(); S.neuve = { ...S.neuve, [k]: +v, ac: 0, dates: 1 }; if (S.neuve.b <= S.neuve.a) S.neuve.b = S.neuve.a + 1; peindre() },
+  // chambres et options : on touche une case pour choisir ou changer, « + » en ajoute une, la croix la retire
+  choisir: (x) => { gardeNeuve(); ouvrir('choisir', x) },
+  choisi: (x) => { const [k, i, v] = x.split(':'), l = [...(k === 'ch' ? chN(S.neuve) : optN(S.neuve))]; l[+i] = k === 'ch' ? v : +v; S.neuve = { ...S.neuve, [k]: l, ac: 0 }; ouvrir(feuilleN()) },
+  retire: (x) => { const [k, i] = x.split(':'); gardeNeuve(); S.neuve = { ...S.neuve, [k]: (k === 'ch' ? chN(S.neuve) : optN(S.neuve)).filter((_, j) => j !== +i), ac: 0 }; peindre() },
   // réservations
   checkin: (id) => { const r = resa(id); r.in = !r.in; dire(r.in ? 'Arrivée notée.' : 'Arrivée annulée.') },
   encaisse: (x) => {
-    const [id, how] = x.split(':'), r = resa(id), avant = { paid: r.paid, st: r.st, total: r.total, sup: r.sup }, du = aEncaisser(r)
+    const [id, how] = x.split(':'), r = resa(id), avant = { opt: r.opt, paid: r.paid, st: r.st, total: r.total, sup: r.sup }, du = aEncaisser(r)
     if (how === 'esp') { payer(r); fermer(() => { S.defait = () => { Object.assign(r, avant); peindre() }; dire(`Encaissé ${fmt(du)}`, true) }) } else { const c = convDe(r); if (c) { const m = envoiLien(c, r, r.st === 'att' && du === acompte(r) && du < r.total ? 0 : du); m.suivi = 1; paieBientot(c, m, () => r.st !== 'ann' && reste(r), () => payer(r, m.pay)) } r.lien = '9:42'; S.mont = null; fermer(() => dire('Lien envoyé. On attend le paiement.')) }
   },
-  supplement: (x) => { const [id, i] = x.split(':'), r = resa(id), o = S.options[+i], n = /personne/.test(o[2]) ? r.pers : 1; r.total += o[1] * n; r.sup = [...(r.sup || []), [o[0], o[1] * n, n]]; fermer(() => dire(`${o[0]} ajouté. Il reste ${fmt(reste(r))} à payer.`)) },
+  supplement: (x) => { const [id, i] = x.split(':'), r = resa(id), o = S.options[+i], n = !o[1] ? 1 : /personne/.test(o[2]) ? r.pers : /chambre/.test(o[2]) ? chs(r).length : 1; r.total += o[1] * n; r.sup = [...(r.sup || []), [o[0], o[1] * n, n]]; fermer(() => dire(`${o[0]} ajouté. Il reste ${fmt(reste(r))} à payer.`)) },
   // on essaie dans la feuille, rien ne change avant « Enregistrer »
-  modif: (x) => { const [id, k, v] = x.split(':'), r = resa(id), e = S.edit && S.edit.id === id ? S.edit : (S.edit = { id, b: r.b, pers: r.pers }), n = +v; if (k === 'p') e.pers = Math.max(1, Math.min(T[r.type].pers, e.pers + n)); else { const b = e.b + n; if (b <= r.a) return; if (b > r.b && libre(r.b, b, r.type) < 1) { dire('Complet la nuit suivante.'); return } e.b = b } peindre() },
-  prevenir: (id) => { const r = resa(id), e = S.edit; if (e && e.id === id) { r.total += (e.b - r.b) * T[r.type].prix; r.b = e.b; r.pers = e.pers } S.edit = null; fermer(() => dire('Modifié. Le voyageur est prévenu.')) },
+  modif: (x) => { const [id, k, v] = x.split(':'), r = resa(id), e = S.edit && S.edit.id === id ? S.edit : (S.edit = { id, b: r.b, pers: r.pers }), n = +v; if (k === 'p') e.pers = Math.max(1, Math.min(somme(chs(r), (t) => T[t].pers), e.pers + n)); else { const b = e.b + n; if (b <= r.a) return; if (b > r.b && !tient(chs(r), r.b, b)) { dire('Complet la nuit suivante.'); return } e.b = b } peindre() },
+  prevenir: (id) => { const r = resa(id), e = S.edit; if (e && e.id === id) { r.total += (e.b - r.b) * prixNuit(r); r.b = e.b; r.pers = e.pers } S.edit = null; fermer(() => dire('Modifié. Le voyageur est prévenu.')) },
   annuleresa: (id) => { const r = resa(id); r.st = 'ann'; fermer(() => dire('Réservation annulée. La chambre est de nouveau libre.')) },
   // Tino
   ask: (t) => demander(t), dicter: () => { const v = texteDe('#q'); if (v) { el.querySelector('#q').value = ''; demander(v) } else ouvrir('vocal') },

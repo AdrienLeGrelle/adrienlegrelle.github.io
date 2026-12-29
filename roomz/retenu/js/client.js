@@ -14,18 +14,20 @@ const SAVOIR = {
 
 /* ── Qui est-ce ? ── */
 /** Une réservation sans fil dans Discussions a quand même sa conversation : celle où elle a été confirmée. */
+const motOption = (r) => { const p = chs(r).length > 1, f = r.opt === AUJ; return { t: `Te guardo ${p ? 'las habitaciones' : 'la habitación'} hasta ${f ? 'esta noche' : `el ${numero(r.opt)} de ${MES[moisDe(r.opt)]}`}, sin pagar nada. Avisame si confirmás 🙌`, fr: `Je vous garde ${p ? 'les chambres' : 'la chambre'} jusqu’${f ? 'à ce soir' : `au ${dd(r.opt)}`}, sans rien payer. Dites-moi si vous confirmez.` } }
 function filDe(id) {
   if (typeof id !== 'string' || !id.startsWith('f-')) return
   const r = resa(id.slice(2)); if (!r || r.st === 'bloc') return
   if (S.fils[id]) return S.fils[id]
-  const lieu = { sui: ['una suite', 'une suite'], dbl: ['una doble', 'une double'], dor: ['un dormitorio', 'un dortoir'], cab: ['una cabaña', 'une cabane'] }[r.type]
+  const LIEUX = { sui: ['una suite', 'une suite', 'suites', 'suites'], dbl: ['una doble', 'une double', 'dobles', 'doubles'], dor: ['un dormitorio', 'un dortoir', 'dormitorios', 'dortoirs'], cab: ['una cabaña', 'une cabane', 'cabañas', 'cabanes'] }
+  const lieu = [[0, ' y '], [1, ' et ']].map(([i, et]) => parType(chs(r)).map(([t, n]) => n > 1 ? `${n} ${LIEUX[t.id][i + 2]}` : LIEUX[t.id][i]).join(', ').replace(/, ([^,]*)$/, et + '$1'))
   const es = `${numero(r.a)} al ${numero(r.b)} de ${MES[moisDe(r.b)]}`, fr = `du ${dd(r.a)} au ${dd(r.b)}`, neuve = /^n\d/.test(r.id)
   const msgs = [{ t: `¡Hola! Quiero reservar ${lieu[0]} del ${es}. Somos ${r.pers}.`, fr: `Bonjour ! Je veux réserver ${lieu[1]} ${fr}. Nous sommes ${r.pers}.`, h: neuve ? '9:42' : '18:20' }]
   const tout = acompte(r) >= r.total
-  msgs.push(r.st === 'att' ? { me: 1, by: 'Tino', t: `¡Genial! Te dejo el link ${tout ? 'de pago' : 'de la seña'}. Apenas se acredita, queda confirmada.`, fr: `Super ! Voici le lien ${tout ? 'de paiement' : 'de l’acompte'}. Dès qu’il est reçu, c’est confirmé.`, h: neuve ? '9:42' : '18:21', pay: acompte(r) }
+  msgs.push(r.opt && r.st === 'att' ? { me: 1, by: 'Tino', ...motOption(r), h: '9:42' } : r.st === 'att' ? { me: 1, by: 'Tino', t: `¡Genial! Te dejo el link ${tout ? 'de pago' : 'de la seña'}. Apenas se acredita, queda confirmada.`, fr: `Super ! Voici le lien ${tout ? 'de paiement' : 'de l’acompte'}. Dès qu’il est reçu, c’est confirmé.`, h: neuve ? '9:42' : '18:21', pay: acompte(r) }
     : { me: 1, by: 'Tino', t: `¡Listo! Tu reserva está confirmada. Te esperamos el ${numero(r.a)} desde las 14 h.`, fr: `C’est fait ! Votre réservation est confirmée. On vous attend le ${dd(r.a)} dès 14 h.`, h: '18:24' })
   if (!neuve) msgs.push(...demandes(r.id))
-  return S.fils[id] = { id, name: r.name, photo: r.photo, chan: ['instagram', 'messenger'].includes(r.chan) ? r.chan : 'whatsapp', h: neuve ? '9:42' : 'Hier', nb: 0, cat: r.st === 'att' ? 'pay' : 'tino', resa: r.id, msgs }
+  return S.fils[id] = { id, name: r.name, photo: r.photo, chan: ['instagram', 'messenger'].includes(r.chan) ? r.chan : 'whatsapp', h: neuve ? '9:42' : 'Hier', nb: 0, cat: r.st === 'att' && !r.opt ? 'pay' : 'tino', resa: r.id, msgs }
 }
 const convDe = (r) => !r || r.st === 'bloc' ? undefined : r.conv ? conv(r.conv) : S.convs.find((c) => c.resa === r.id) || conv('f-' + r.id)
 /** Dès qu'on lui écrit ou qu'on le range, il entre dans Discussions. */
