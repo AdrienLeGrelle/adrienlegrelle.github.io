@@ -50,7 +50,7 @@ const epingle = (c) => { if (entree()) return null; const r = c.resa && resa(c.r
 
 /* ── WhatsApp ── */
 function filWA(c) {
-  const r = epingle(c), n = S.convs.filter((x) => x.nb && x.id !== c.id).length
+  const r = epingle(c), sr = serieIci(), n = sr ? sr.l.filter((x) => !x.ok && x.id !== c.id).length : S.convs.filter((x) => x.nb && x.id !== c.id).length
   return `<div class="wa"><div class="wa-fond"></div>
   <div class="wa-fil" data-sc="fil" data-bas>${r ? '<div class="sous-epingle"></div>' : ''}${sousTete(c)}<span class="wa-jour">${heureJour(c)}</span><span class="wa-sys">Touchez un message pour le lire en français</span>${groupes(c).map(({ m, i, tete, fin }) => m.sys ? `<span class="wa-sys ${m.neuf ? 'neuf' : ''}">${esc(m.sys)}${m.rendre && c.main ? ` <button data-a="main ${c.id}">Rendre à Tino</button>` : ''}</span>`
     : m.note ? entree() ? '' : `<span class="wa-note ${m.neuf ? 'neuf' : ''}">${ic('lock', 12, 2.2)} ${esc(m.note)}</span>`

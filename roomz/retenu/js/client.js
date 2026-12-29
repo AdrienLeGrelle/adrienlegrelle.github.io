@@ -61,7 +61,7 @@ const ficheBloc = (r) => page('Réservation', `${(APP.ficheTete || ficheTete)(r)
 const ecranClient = () => {
   const e = cur(), q = deuxCotes(e); if (!q) { const { r } = quiEst(e); return e.s === 'client' && r ? ficheBloc(r) : FIL(e.a) }
   const k = COTES.indexOf(e.s), cote = (i, x) => `<section class="cote" ${i === k ? '' : 'inert'}>${x}</section>`
-  return `<div class="duo-c">${cote(0, FIL(q.c.id))}${cote(1, fiche(q))}</div>${reperes('Fiche', `go client:${q.r ? q.r.id : q.c.id}`, `go chat:${q.c.id}`, k, q.c.nb)}`
+  return `<div class="duo-c">${cote(0, FIL(q.c.id))}${cote(1, fiche(q))}</div>${reperes('Fiche', `go client:${q.r ? q.r.id : q.c.id}`, `go chat:${q.c.id}`, k, q.c.nb)}${barreSerie()}`
 }
 COMMUN.client = COMMUN.chat = ecranClient
 

@@ -64,7 +64,7 @@ const REGLES = () => [
 let S
 const neuf = () => ({
   pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(), conseils: CONSEILS(), jv: {}, fq: {}, te: teNeuf(),
-  appli: null, toutes: false, vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
+  appli: null, toutes: false, series: {}, vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
   ask: [{ t: 'Bonjour Inés. Dites-moi ce que vous voulez faire.' }],
@@ -129,7 +129,7 @@ function peindre() {
   if (peindre.cle) DEFILS[peindre.cle] = pos
   const garde = meme ? pos : (estTab(c.s) || peindre.retour) && DEFILS[cle] || {}; peindre.retour = false
   const t2 = c.s === 'ask' && tinoLa(), ong = t2 ? 'tino' : c.s // la conversation avec Tino est l'autre côté de son onglet (js/filtino.js)
-  el.className = `v${V} s-${ong}${t2 ? ' sur-fil' : ''}` + (APP.nuit(c) ? ' nuit' : S.clair ? ' clair' : '') + (entree() ? ' entree' : '')
+  el.className = `v${V} s-${ong}${t2 ? ' sur-fil' : ''}` + (APP.nuit(c) ? ' nuit' : S.clair ? ' clair' : '') + (entree() ? ' entree' : '') + (serieIci() ? ' en-serie' : '')
   const f = (APP.ecrans[c.s] || COMMUN[c.s])
   const barre = t2 || S.pile.length === 1 && avecNav(c.s), nav0 = barre && el.querySelector(':scope>.nav')
   const ecran = typo((CADRE ? barreEtat(c) : '') + f(c.a)), dessus = typo((S.sheet ? `<div class="voile ${PAIENT.includes(S.sheet.k) ? 'leger' : ''}" data-a="fermer"></div><section class="feuille" role="dialog" aria-modal="true"><i class="poignee"></i>${feuille(S.sheet)}</section>` : '')
@@ -180,7 +180,7 @@ function envoyer(id, texte, i) {
   if (!d && c.cat !== 'perso' && !c.main && !entree()) { c.main = true; c.etapeMain = 1; c.msgs.push({ sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 }) }
   c.drafts = null
   let annule = false, enchaine = false
-  S.defait = () => { annule = true; Object.assign(c, avant); if (enchaine) { const e = { s: 'chat', a: id }; bouge('arriere', () => { S.sheet = null; if (S.pile.length > 1) S.pile[S.pile.length - 1] = e; else S.pile.push(e) }) } else peindre() }
+  S.defait = () => { annule = true; Object.assign(c, avant); serieAnnule(c); if (enchaine) { const e = { s: 'chat', a: id }; bouge('arriere', () => { S.sheet = null; if (S.pile.length > 1) S.pile[S.pile.length - 1] = e; else S.pile.push(e) }) } else peindre() }
   const apres = () => {
     if (annule) return
     if (id === 'martina' && suite === 0 && d) {
@@ -220,7 +220,7 @@ function envoyer(id, texte, i) {
       if (S.toast && S.defait) S.toast = `<span>${n ? `Envoyé à ${prenom(c)}` : 'Tout le monde a sa réponse'}</span><button data-a="annuler">Annuler</button>`
       if (n) bouge('avant', () => { S.pile[1] = { s: 'chat', a: n.id } }); else bouge('arriere', () => { peindre.retour = true; S.pile.pop() })
     }
-    setTimeout(passe, 900)
+    setTimeout(passe, serieFinie() ? 1900 : 900) // la série est finie : on laisse voir le check
   }
 }
 /** À qui répondre ensuite : la même appli d'abord, dans l'ordre de l'accueil, puis les autres. */

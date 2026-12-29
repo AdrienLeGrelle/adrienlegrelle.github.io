@@ -19,3 +19,10 @@
 /* le glissement de côté traverse la page et le fil jusqu'à la fiche ; de haut en bas, chacun garde le sien */
 .cote :is(.ecran,.wa-fil,.ig-fil){overscroll-behavior:auto contain}
 .cote .wa .qui small{overflow:hidden;text-overflow:ellipsis}
+
+/* La série de réponses (js/serie.js) : les traits d'une story, sous la zone que l'iPhone floute ; tout le haut descend d'autant. Ils ne bougent pas quand les conversations glissent. */
+#app.en-serie{--haut:calc(env(safe-area-inset-top,0px) + var(--net) + 16px)}.cadre #app.en-serie{--haut:70px}
+.serie{position:absolute;z-index:6;top:calc(var(--haut) - 12px);left:14px;right:14px;pointer-events:none;view-transition-name:serie}
+.serie b{width:100%;transform:scaleX(0);transform-origin:0 50%}.serie .fait b{background:var(--pri);transform:none}.serie .ici b{transform:none}.serie .vient{background:var(--t)}.serie .vient b{animation:trait .55s var(--av) cubic-bezier(.3,.8,.2,1) both}@keyframes trait{from{transform:scaleX(0)}}
+.serie-ok{position:absolute;z-index:5;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;background:color-mix(in srgb,var(--fond) 88%,transparent);font:var(--f3);font-family:var(--police);animation:voile-s .25s calc(var(--av) + .45s) both}
+.serie-ok span{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:var(--pri-t);animation:pop-s .5s calc(var(--av) + .45s) cubic-bezier(.2,1.6,.4,1) both}@keyframes voile-s{from{opacity:0}}@keyframes pop-s{from{transform:scale(0)}}
