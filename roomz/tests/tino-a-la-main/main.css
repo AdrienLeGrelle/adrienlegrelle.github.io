@@ -1,0 +1,22 @@
+/* Les signes « Tino a la main ». On n'anime que l'opacité. Le haut reste uni sous la barre d'état de l'iPhone. */
+#app{--t-orange:#f28b45;--t-bulle:#51301a;--t-nom:#ffb98a;--signe:var(--ok)}#app.clair{--t-orange:#d9691e;--t-bulle:#ffe2cd;--t-nom:#9a4a12}
+#app[data-forme=d]{--signe:var(--t-orange)}
+/* les messages de Tino */
+#app :is(.wa,.ig) .bulle.moi.de-tino{background:var(--t-bulle)}#app .de-tino .par{color:var(--t-nom);opacity:1}#app.clair .ig .bulle.moi.de-tino{color:var(--it)}
+/* A et D : le contour. Il commence sous la barre d'état, floutée par iOS */
+.contour{position:absolute;z-index:4;inset:max(0px,calc(var(--haut) - 8px)) 0 0;pointer-events:none;opacity:0;transition:opacity .6s}.contour.allume{opacity:1}
+.contour i{position:absolute;inset:0;border-radius:26px 26px 44px 44px;box-shadow:inset 0 0 0 2px var(--signe),inset 0 0 14px color-mix(in srgb,var(--signe) 60%,transparent),inset 0 0 44px color-mix(in srgb,var(--signe) 34%,transparent);animation:respire 2.8s ease-in-out infinite alternate}
+@keyframes respire{from{opacity:1}to{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.contour i{animation:none}}.fixe .contour i{animation:none}
+/* D : la petite tête suit, orange quand il répond */
+#app[data-forme=d] .tete-t.oui .tino{box-shadow:0 0 0 2px var(--signe)}#app[data-forme=d] .tete-t.oui em{background:var(--signe)}
+/* B : le fond de la conversation, et la même couleur sous la barre d'état */
+#app[data-forme=b]{--teinte:#0a2217}#app.clair[data-forme=b]{--teinte:#d9f0dc}
+#app[data-forme=b] :is(.wa,.ig):has(.tete-t.oui){--wf:var(--teinte);--if:var(--teinte)}
+#app[data-forme=b].s-chat:has(.tete-t.oui){--haut-fond:var(--teinte)}
+/* C : la barre du bas */
+#app[data-forme=c] .ig-saisie{position:relative}#app[data-forme=c] .saisie>*{transition:opacity .3s}#app[data-forme=c] .saisie.allume>:not(.barre-t){opacity:0}
+.barre-t{position:absolute;left:14px;right:14px;top:2px;height:52px;border-radius:26px;padding:0 18px 0 10px;display:flex;align-items:center;gap:10px;background:var(--pri);color:var(--pri-t);font:400 17px/22px -apple-system,system-ui,sans-serif;box-shadow:0 0 28px color-mix(in srgb,var(--pri) 45%,transparent);opacity:0}.ig .barre-t{left:0;right:0;top:-4px}
+.barre-t b{flex:1;font-weight:600}.barre-t span:last-child{font-size:15px}.saisie.allume>.barre-t{opacity:1}
+#app[data-forme=c] .wa-saisie{min-height:calc(56px + var(--bas))}#app[data-forme=c] .wa-fil{--sous:72px}
+#app[data-forme=c] :is(.wa-sys,.ig-sys):has(>[data-a^="main"]):last-child:not(.neuf){display:none} /* « Tino répond ici. Prendre la main » ferait doublon */
