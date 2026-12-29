@@ -2,6 +2,11 @@
    Rien ici n'est dans l'app : seul ce qu'Adrien choisit entre dans retenu/. Mode d'emploi : CLAUDE.md, « Le fil des tests ».
    page : ce qui s'ouvre, depuis tests/ ; css : ce qui change par-dessus, sans toucher à l'app ; img : la vignette, 468 × 1013 ; choix : null, ou la lettre retenue. */
 const TESTS = [
+  { id: 'journee', date: '2026-12-29', demande: 'La journée de Tino : l’idée est bonne, mais beaucoup mieux présentée.', choix: null, ecrans: [
+    { nom: 'Le fil', page: 'journee/app.html?n=a', img: 'journee/a.jpg' },
+    { nom: 'D’un coup d’œil', page: 'journee/app.html?n=b', img: 'journee/b.jpg' },
+    { nom: 'En stories', page: 'journee/app.html?n=c', img: 'journee/c.jpg' },
+  ] },
   { id: 'fond-installation', date: '2026-12-29', demande: 'Le bleu de l’installation fait kitsch. Plus sombre, plus Revolut.', choix: null, ecrans: [
     { nom: 'Noir, lumière froide', page: '../retenu/app.html?e=ob:0:0', css: 'fond-installation/a.css', img: 'fond-installation/a.jpg' },
     { nom: 'Encre, lueur violette', page: '../retenu/app.html?e=ob:0:0', css: 'fond-installation/b.css', img: 'fond-installation/b.jpg' },
