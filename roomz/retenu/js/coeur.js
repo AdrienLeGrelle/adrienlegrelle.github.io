@@ -28,11 +28,28 @@ const TRAITS = () => [
   ['Vous tutoyez', '« ¿Te la reservo? »', 1, '100 %'], ['Vous faites court', '« Dale, te espero. »', 1, '9 mots'],
   ['Vous dites le prénom', '« ¡Hola Martina! »', 1, '8 sur 10'], ['Vous aimez les emojis', '😊 🙌', 1, '1 sur 3'],
 ]
+/* Ce qu'il faut encore apprendre à Tino, par secteur (`s`, voir SECTEURS dans savoir.js) : la question, des réponses toutes prêtes, pourquoi il la pose,
+   son nom court dans « Votre hôtel », ce qu'on dicterait. `g` : la réponse est un fait, rangé dans ce groupe de REGLES. `m` : la réponse règle aussi ce mode, allumé sauf pour le dernier choix. */
 const QUESTIONS = () => [
-  { q: 'À quelle heure sert-on le petit-déjeuner ?', r: ['7 h à 10 h', '8 h à 10 h 30', 'Autre heure'], de: 'Demandé 4 fois cette semaine', g: 'Vie sur place', k: 'Heure du petit-déjeuner' },
-  { q: 'Peut-on laisser ses bagages avant 14 h ?', r: ['Oui, gratuitement', 'Oui, payant', 'Non'], de: 'Demandé par Hugo ce matin', g: 'Arrivée et départ', k: 'Bagages avant 14 h' },
-  { q: 'Peut-on payer en dollars ?', r: ['Oui', 'Seulement sur place', 'Non'], de: 'Demandé par Julien hier', g: 'Réservation et paiement', k: 'Payer en dollars' },
-  { q: 'Le wifi marche dans les chambres ?', r: ['Oui, partout', 'Seulement à la réception', 'Non'], de: 'Demandé 2 fois cette semaine', g: 'Vie sur place', k: 'Wifi dans les chambres' },
+  { s: 'regles', q: 'Un client annule la veille. On rembourse ?', r: ['Non, on garde l’acompte', 'On garde, mais il change de date', 'Oui, si c’est grave'], de: 'Graciela se fait opérer. Elle le demande ce matin.', k: 'Annulation tardive', d: 'On garde l’acompte, sauf maladie. Là, on rembourse tout.' },
+  { s: 'regles', q: 'Il ne vient pas et ne prévient pas. On fait quoi ?', r: ['On garde l’acompte', 'On fait payer la première nuit', 'On fait payer tout le séjour'], de: 'Je dois savoir quand relouer la chambre.', k: 'Client absent', d: 'On garde l’acompte et on reloue la chambre le lendemain à midi.' },
+  { s: 'regles', q: 'Un client casse quelque chose. Il paie ?', r: ['Oui, le prix de l’objet', 'Seulement si c’est cher', 'Non, jamais'], de: 'Je l’annonce avant l’arrivée, ou je me tais.', k: 'Casse', d: 'Un verre, on laisse. Au-dessus de vingt mille, il paie.' },
+  { s: 'regles', q: 'Du bruit à minuit. Je vais jusqu’où ?', r: ['Un message, puis je vous appelle', 'Je vous appelle tout de suite', 'Deux rappels, puis il part'], de: 'Votre règle dit silence après 22 h, pas la suite.', k: 'Bruit la nuit', d: 'Un message poli. S’il continue, tu m’appelles.' },
+  { s: 'prix', q: 'Je peux baisser jusqu’où sans vous demander ?', r: ['Jamais', 'Jusqu’à 10 %', 'Jusqu’à 20 %'], de: 'On vous demande souvent une remise.', k: 'Remise maximum', d: 'Dix pour cent maximum, et seulement à partir de trois nuits.' },
+  { s: 'prix', q: 'Presque complet. On monte les prix ?', r: ['Non, prix fixes', 'Oui, de 10 %', 'Oui, de 20 %'], de: 'Quand il reste une ou deux chambres.', k: 'Presque complet', d: 'Vingt pour cent le week-end, rien en semaine.' },
+  { s: 'prix', q: 'Une chambre vide ce soir. On la brade ?', r: ['Non, jamais', 'Oui, à moins 20 %', 'Oui, à moins 30 %'], de: 'Après 18 h, elle a peu de chances de partir.', k: 'Dernière minute', d: 'Moins trente après vingt heures, sauf la suite.' },
+  { s: 'prix', q: 'Il reste une semaine. Il paie moins ?', r: ['Non, même prix', 'Une nuit offerte', '15 % de moins'], de: 'Pour les séjours de 7 nuits et plus.', k: 'Long séjour', d: 'La septième nuit est offerte.' },
+  { s: 'tino', q: 'Il veut réserver. Je vais jusqu’où seul ?', r: ['Jusqu’au bout, s’il a payé', 'J’envoie le lien, vous confirmez', 'Je propose, vous envoyez'], de: 'La dernière chambre reste toujours à vous.', k: 'Réservation', m: 2, d: 'Jusqu’au bout si c’est payé, sauf pour les groupes.' },
+  { s: 'tino', q: 'Il n’a pas payé. Je le relance ?', r: ['Une fois, le lendemain', 'Deux fois, puis je libère', 'Non, jamais'], de: 'Sofía et Agustín n’ont pas encore payé.', k: 'Relance d’un impayé', m: 3, d: 'Une relance deux heures après, une autre le lendemain, puis tu libères.' },
+  { s: 'tino', q: 'La nuit, je vous réveille pour quoi ?', r: ['Une urgence sur place', 'Une urgence ou une arrivée', 'Rien, je gère'], de: 'Je réponds aux clients jour et nuit.', k: 'La nuit', d: 'Seulement si un client est dehors ou s’il y a un danger.' },
+  { s: 'tino', q: 'Je propose vos suppléments ?', r: ['Oui, à chaque réservation', 'Seulement si on demande', 'Non'], de: 'Dîner, excursion, départ tardif.', k: 'Vendre les suppléments', d: 'Le dîner à tout le monde, l’excursion à partir de deux nuits.' },
+  { s: 'cas', q: 'Un client est furieux. Je fais quoi ?', r: ['Je m’excuse et je vous appelle', 'Je vous laisse répondre', 'J’offre un geste'], de: 'La première réponse compte le plus.', k: 'Client furieux', d: 'Tu t’excuses, tu ne promets rien, et tu m’appelles.' },
+  { s: 'cas', q: 'Une chambre vendue deux fois. Qui la garde ?', r: ['Le premier qui a réservé', 'Je surclasse le second', 'Je vous appelle'], de: 'Booking met jusqu’à 3 h à se mettre à jour.', k: 'Chambre vendue deux fois', d: 'Le premier garde la chambre. L’autre, tu le surclasses, ou tu m’appelles.' },
+  { s: 'cas', q: 'Il exige un remboursement une fois parti.', r: ['Je refuse poliment', 'Je propose une remise au retour', 'Je vous laisse décider'], de: 'Parfois avec la menace d’un mauvais avis.', k: 'Remboursement après départ', d: 'On ne rembourse pas, mais dix pour cent s’il revient.' },
+  { s: 'cas', q: 'Une urgence la nuit. Je préviens qui ?', r: ['Vous', 'Mateo, à la réception', 'Vous deux'], de: 'Fuite, panne, client malade.', k: 'Urgence', d: 'Mateo d’abord. S’il ne répond pas en cinq minutes, moi.' },
+  { s: 'place', q: 'Le petit-déjeuner, c’est de quand à quand ?', r: ['7 h à 10 h', '8 h à 10 h 30'], de: 'Demandé 4 fois cette semaine', g: 'Vie sur place', k: 'Heure du petit-déjeuner', d: 'De sept heures et demie à dix heures.' },
+  { s: 'place', q: 'On peut laisser ses bagages avant 14 h ?', r: ['Oui, gratuitement', 'Oui, payant', 'Non'], de: 'Demandé par Hugo ce matin', g: 'Arrivée et départ', k: 'Bagages avant 14 h', d: 'Oui, à la réception, dès huit heures.' },
+  { s: 'place', q: 'Le wifi marche dans les chambres ?', r: ['Oui, partout', 'Seulement à la réception', 'Non'], de: 'Demandé 2 fois cette semaine', g: 'Vie sur place', k: 'Wifi dans les chambres', d: 'Oui, sauf dans les cabanes.' },
 ]
 /* Brouillons envoyés sans retouche : dès 90 %, il peut répondre seul sur ce sujet */
 const NOTES = [['Infos pratiques', 41, 98], ['Prix et disponibilités', 27, 93], ['Relances', 9, 86], ['Liens de paiement', 12, 96]]
@@ -46,7 +63,7 @@ const REGLES = () => [
 
 let S
 const neuf = () => ({
-  pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(), conseils: CONSEILS(), jv: 0, fq: {}, te: teNeuf(),
+  pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(), conseils: CONSEILS(), jv: {}, fq: {}, te: teNeuf(),
   appli: null, toutes: false, vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
@@ -211,7 +228,7 @@ const suivant = (c) => { const l = act().filter((x) => x !== c), m = l.filter((x
 
 const texteDe = (sel) => { const z = el.querySelector(sel); return z ? z.value.trim() : '' }
 function envoiLien(c, r, somme) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), neuf: 1 }); c.h = '9:42'; r.lien = '9:42' }
-const retenir = (t, v, ou = 'Vos règles') => { let g = S.regles.find((x) => x[0] === ou); if (!g) S.regles.push(g = [ou, []]); g[1].push([t, v]) }
+const retenir = (t, v, ou = 'Vos consignes') => { let g = S.regles.find((x) => x[0] === ou); if (!g) S.regles.push(g = [ou, []]); g[1].push([t, v]) }
 /* La rencontre avec Tino ne se rejoue pas à chaque ouverture */
 const vu = (v) => { try { if (v === undefined) return localStorage.getItem('roomz-vu3') === '1'; if (v) localStorage.setItem('roomz-vu3', '1'); else localStorage.removeItem('roomz-vu3') } catch (e) {} return false }
 /** Le code est bon : on arrive dans l'app. */
@@ -261,7 +278,7 @@ const ACT = {
   ask: (t) => demander(t), dicter: () => { const v = texteDe('#q'); if (v) { el.querySelector('#q').value = ''; demander(v) } else ouvrir('vocal') },
   vocalfin: () => { S.sheet = null; demander('Prolonge Carla d’une nuit') },
   carla: () => { const r = resa('carla'); if (r.b === 23) { r.b = 24; r.total += T.dbl.prix; S.ask.push({ neuf: 1, t: `C’est fait. Il reste ${fmt(T.dbl.prix)} à encaisser. Carla est prévenue sur WhatsApp.` }); S.log.unshift(['9:42', 'Séjour de Carla prolongé', 'Double · jusqu’au 24 déc.', '']) } peindre() },
-  mode: (i) => { const m = S.modes[+i]; if (m[2] < 0) { dire('Celle-ci reste toujours à vous.'); return } m[2] = m[2] ? 0 : 1; peindre() },
+  mode: (i) => { const m = S.modes[+i]; if (m[2] < 0) { dire('Celle-ci reste toujours à vous.'); return } m[2] = m[2] ? 0 : 1; accorde(+i); peindre() },
   actif: () => { S.actif = !S.actif; dire(S.actif ? 'Tino répond à nouveau.' : 'Tino est en pause. Vous répondez à tout.') },
   detail: () => { S.ob.det = !S.ob.det; peindre() },
   lire: (id) => { const l = S.ob.lus, i = l.indexOf(id); if (i < 0) l.push(id); else l.splice(i, 1); peindre() },
