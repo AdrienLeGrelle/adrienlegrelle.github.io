@@ -7,7 +7,7 @@ const TESTS = [
     { nom: 'D’un coup d’œil', page: 'journee/app.html?n=b', img: 'journee/b.jpg' },
     { nom: 'En stories', page: 'journee/app.html?n=c', img: 'journee/c.jpg' },
   ] },
-  { id: 'fond-installation', date: '2026-12-29', demande: 'Le bleu de l’installation fait kitsch. Plus sombre, plus Revolut.', choix: null, ecrans: [
+  { id: 'fond-installation', date: '2026-12-29', demande: 'Le bleu de l’installation fait kitsch. Plus sombre, plus Revolut.', choix: 'B', ecrans: [
     { nom: 'Noir, lumière froide', page: '../retenu/app.html?e=ob:0:0', css: 'fond-installation/a.css', img: 'fond-installation/a.jpg' },
     { nom: 'Encre, lueur violette', page: '../retenu/app.html?e=ob:0:0', css: 'fond-installation/b.css', img: 'fond-installation/b.jpg' },
     { nom: 'Noir, lumière verte', page: '../retenu/app.html?e=ob:0:0', css: 'fond-installation/c.css', img: 'fond-installation/c.jpg' },
