@@ -2,7 +2,7 @@
 const ondes = (s = 24) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9.500a5 5 0 0 1 0 5M10 7a10 10 0 0 1 0 10M14 4.500a15 15 0 0 1 0 15M18 2.500a20 20 0 0 1 0 19"/></svg>`
 /* Deux choix côte à côte (Adrien, 29/12, à la place du lien « Modifier », pas ergonomique) : le montant dû, déjà choisi, ou un champ qui invite à taper le sien (« Pas ce montant ? », curseur qui clignote). Moins que prévu, le reste demeure à payer ; plus, la différence devient un supplément. */
 /* Les feuilles qui laissent voir la fiche derrière elles */
-const PAIENT = ['encaisser', 'especes', 'montant', 'libre', 'qr', 'lienpay', 'formation', 'conseils']
+const PAIENT = ['encaisser', 'especes', 'montant', 'libre', 'qr', 'lienpay', 'formation', 'besoins']
 const aEncaisser = (r) => S.mont && S.mont.id === r.id ? S.mont.n : reste(r)
 const payer = (r, m) => { const n = m || aEncaisser(r), plus = n - reste(r); if (plus > 0) { r.total += plus; r.sup = [...(r.sup || []), ['Ajustement', plus]] } r.paid += n; r.st = 'ok'; if (!m) S.mont = null; S.fait++ }
 const feuilleMontant = (r) => { const { n } = S.mont, d = reste(r) - n; return `<h2>Encaisser combien ?</h2><p class="f1 centre montant ${n ? '' : 'nul'}" role="status">${fmt(n)}</p><p class="centre doux">${!d ? 'Le compte juste' : d > 0 ? `Il restera ${fmt(d)} à payer` : `${fmt(-d)} en plus, notés en supplément`}</p>${pave('ajuste', '000')}<button class="btn pri large mt12" data-a="ajusteok" ${n ? '' : 'disabled'}>${n ? `Valider ${fmt(n)}` : 'Tapez le montant'}</button>` }

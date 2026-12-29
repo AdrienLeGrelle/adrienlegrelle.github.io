@@ -73,7 +73,7 @@ const suite = (v) => `<button class="btn tin large" data-a="${S.ob.n >= 5 ? 'emb
 
 /* ── Tino une fois au travail ── */
 const pausee = () => S.ob.fini && !S.actif ? `<div class="mt12 mb12">${carte(`<div class="li"><span class="pic">${ic('pause', 20)}</span><span class="c"><b>Tino est en pause</b></span>${btn('Reprendre', 'actif', 'mini')}</div>`)}</div>` : ''
-/* Les questions et les conseils sont derrière les deux cercles (js/savoir.js) ; « Ce qu'il fait » et « Pause » sont dans les trois cartes au-dessus */
+/* Les questions et les besoins sont derrière les deux cercles (js/savoir.js) ; « Ce qu'il fait » et « Pause » sont dans les trois cartes au-dessus */
 const profilCorps = () => `<div class="mt16">${carte(S.ob.fini ? '' : li({ i: 'livre', t: 'Finir de lui apprendre la maison', s: '2 minutes', a: 'reprendre' }), li({ i: 'edit', t: 'Tester son style d’écriture', a: 'go style' }), S.ob.fini ? li({ i: 'rules', t: 'Ce qu’il a fait aujourd’hui', a: 'go journal' }) : '')}</div>${carteDoc()}`
 
 const COMMUN = {
@@ -118,7 +118,7 @@ function feuille({ k, a }) {
     ranger: () => `<h2>Ranger ${esc(c.name)}</h2><p>Où va cette conversation ?</p>${carte(li({ av: tino(40), t: 'Tino', s: 'Il répond et vous appelle au besoin', a: `ranger ${a}:tino` }), li({ i: 'lock', t: 'Perso', s: 'Tino ne lit plus et ne répond plus', a: `ranger ${a}:perso` }), S.cats.map((x) => li({ i: 'pin', t: esc(x), a: `etiquette ${a}:${x}` })), li({ i: 'plus', t: 'Nouvelle catégorie', a: 'sheet categorie' }))}`,
     joindre: () => feuilleJoindre(c), photos: () => feuillePhotos(c), lienpay: () => feuilleLien(c), // js/joindre.js
     habitudes: () => `<h2>Ses habitudes</h2><p>Apprises dans vos messages.</p>${obStyle()}<div class="mt12">${btn('Lui montrer d’autres conversations', 'go lire', 'large')}</div>`,
-    formation: () => feuilleFormation(), conseils: () => feuilleConseils(),
+    formation: () => feuilleFormation(), besoins: () => feuilleBesoins(),
     encaisser: () => choixPaye(r),
     especes: () => feuilleEspeces(r),
     montant: () => feuilleMontant(r), lienprix: () => feuilleLienPrix(), libre: () => feuilleLibre(a), qr: () => feuilleQR(extra(a)), qrenvoi: () => feuilleQRenvoi(extra(a)), qrnum: () => feuilleQRnum(extra(a)), qrpays: () => feuillePays('Son pays'),

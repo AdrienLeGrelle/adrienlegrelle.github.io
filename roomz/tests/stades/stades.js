@@ -54,7 +54,7 @@ if (FORME === 'a') {
   APP.ecrans.tino = () => {
     const h = avant(); if (!tinoLa()) return h
     const k = general(), d = document.createElement('template'); d.innerHTML = h
-    const t = d.content.querySelector('.cote-t'), s = t.querySelector('.scene'), m = t.querySelector('.centre')
+    const t = d.content.querySelector('.cote-t'), s = t.querySelector('.scene'), m = t.querySelector('.centre') || t.querySelector('h1.hors')
     s.dataset.tino = STADES[k].g; s.classList.toggle('eteint', !k)
     m.outerHTML = `<div class="st-a" data-k="${k}"><div class="centre st-mots" aria-live="polite">${motsA(k)}</div>${curseur('tout', k)}<div class="wa st-ex">${exemple(k)}</div></div>`
     t.querySelector('.trio').remove() // un seul réglage : Pause et « Ce qu'il fait » sont dedans, « Écrire » est la bulle en haut à droite

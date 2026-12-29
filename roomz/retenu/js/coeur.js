@@ -63,7 +63,7 @@ const REGLES = () => [
 
 let S
 const neuf = () => ({
-  pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(), conseils: CONSEILS(), jv: {}, fq: {}, te: teNeuf(),
+  pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(), besoins: BESOINS(), bs: {}, photos: {}, jv: {}, fq: {}, te: teNeuf(),
   appli: null, toutes: false, series: {}, vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
@@ -78,6 +78,7 @@ function enrichir(l) {
   c('ramon').msgs.push({ note: 'Client sur place : c’est vous qui envoyez.' })
   c('graciela').msgs.push({ note: 'Elle annule 10 jours avant. Votre règle dit 15 jours. À vous de voir.' })
   c('torres').msgs.splice(1, 0, { voc: '0:14', t: '¿Hay lugar para dejar el auto? Venimos con los chicos.', fr: 'Il y a de la place pour la voiture ? On vient avec les enfants.', h: '8:04' })
+  c('agustin').msgs.unshift(...demandes('agustin', '9:14'))
   c('emily').busy = false
   c('emily').msgs.push({ me: 1, by: 'Tino', t: 'Hi Emily! Yes, breakfast is included, and arriving at 10 pm is no problem. Which dates do you have in mind?', fr: 'Bonjour Emily ! Oui, le petit-déjeuner est compris, et arriver à 22 h ne pose aucun problème. Quelles dates avez-vous en tête ?', h: '9:41' })
   c('emily').h = '9:41'
@@ -102,7 +103,7 @@ const acompte = (r) => r.ac ? Math.min(r.ac, r.total) : Math.round(r.total * .3)
 const deDec = (r) => r.a <= 31, directs = () => S.resas.filter((r) => deDec(r) && (r.st === 'ok' || r.st === 'att')).length
 /** Tino a déjà une histoire ici ? Pas avant l'embauche, ni le jour même. */
 const vecu = () => S.ob.fini && !S.premier
-const dureeTino = () => !S.ob.fini ? 'S’installe. Rien ne part sans vous.' : !S.actif ? 'En pause. Vous répondez à tout.' : vecu() ? 'Au travail.' : 'Au travail. C’est son premier jour.'
+const dureeTino = () => !S.ob.fini ? 's’installe' : S.actif ? 'au travail' : 'en pause' // dit aux lecteurs d'écran ; à l'œil, c'est son antenne
 const auTravail = () => S.ob.fini && S.actif
 const somme = (l, f) => l.reduce((n, x) => n + f(x), 0)
 const encaisse = () => somme(S.resas.filter((r) => r.a <= 31), (r) => r.paid) + somme(S.extras, (x) => x.paid)

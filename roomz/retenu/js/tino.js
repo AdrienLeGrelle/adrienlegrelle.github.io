@@ -1,6 +1,6 @@
 // Tino en 3D, en direct dans l'app. Même modèle que les vidéos (copie de video/roomz-kit/kit/robot), mais joué en temps réel :
 // on lui donne une pose, il y va en douceur. On le fait tourner du doigt. Un seul canevas, qui passe d'un écran à l'autre.
-import { makeStage, makeRobot } from '../../tino3d/kit/robot/modele.js'
+import { makeStage, makeRobot, THREE } from '../../tino3d/kit/robot/modele.js'
 import { P0 } from '../../tino3d/kit/robot/jeu.js'
 import { A } from '../../tino3d/kit/robot/gestes.js'
 
@@ -22,12 +22,27 @@ const POSES = {
   presente: { hYaw: -16, hPitch: 4, hRoll: -4, expr: 0, L: { ...A.offer, el: 64, az: 30 } }, // son petit écran est à gauche
   ecoute: { hRoll: 11, hYaw: 10, lean: 6, expr: 3, ballGlow: 1, ballHalo: .6 },
   pense: { hPitch: -12, hYaw: 16, hRoll: -5, lx: 8, ly: -8, R: { ...A.mouth, el: 100, r: .8 } },
+  dort: { expr: 4, hPitch: 13, lean: 3 }, // en pause
   pret: { L: A.hips, R: A.hips, expr: 0, lean: -2 },
 }
 // Le robot ne bouge pas : c'est la caméra qui s'approche. [haut, bas, largeur minimale] dans une image de 880 × 1040
 const CADRES = { corps: [84, 1030, 690], buste: [66, 700, 520], tete: [70, 560, 420], large: [60, 1030, 940] }
 let posee = false, cadre = CADRES.corps, vue = null, place = null
 
+// Propre à l'app retenue (Adrien, 29/12) : son nom sur le panneau du ventre, à la place du bouton, et une antenne qui s'éteint en pause. Le modèle partagé ne change pas.
+let boule, eteint = 0, vise = 0
+const VERTE = new THREE.Color(), GRISE = new THREE.Color('#5c6166')
+function habiller() {
+  let led; bot.root.traverse((o) => { if (o.material === bot.M.led) led = o; if (o.material === bot.M.mint && !boule) boule = o })
+  const torse = led.parent, plaque = torse.children[torse.children.indexOf(led) - 1]; led.visible = plaque.visible = false
+  const n = document.createElement('canvas'); n.width = 512; n.height = 224; const g = n.getContext('2d')
+  g.font = '800 188px ui-rounded, -apple-system, system-ui, Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; g.fillText('Tino', 256, 180, 500)
+  const m = new THREE.CanvasTexture(n); m.anisotropy = 8
+  // la même matière que le robot : l'encre prend sa lumière et tourne avec lui
+  const nom = new THREE.Mesh(new THREE.PlaneGeometry(74, 74 * 224 / 512), new THREE.MeshStandardMaterial({ color: new THREE.Color('#14226b'), alphaMap: m, transparent: true, roughness: .45, polygonOffset: true, polygonOffsetFactor: -2 }))
+  nom.position.set(0, 66, 46.2); torse.add(nom)
+  boule.material = boule.material.clone(); VERTE.copy(boule.material.emissive)
+}
 const cible = (g) => {
   const q = P0(), k = POSES[g] || {}
   Object.assign(q, k, { L: { ...q.L, ...(k.L || {}) }, R: { ...q.R, ...(k.R || {}) }, fL: q.fL, fR: q.fR, esp: {} })
@@ -38,7 +53,7 @@ const vers = (a, b, k) => { for (const n in b) { const v = b[n]; if (typeof v ==
 
 function init() {
   c = document.createElement('canvas'); c.width = L; c.height = H; c.className = 'c3d'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Tino en 3D. Glissez pour le faire tourner.')
-  stage = makeStage(c); bot = makeRobot(stage); p = cible('repos'); but = p
+  stage = makeStage(c); bot = makeRobot(stage); habiller(); p = cible('repos'); but = p
   stage.key.shadow.mapSize.set(1024, 1024); stage.ground.visible = false
   let x = 0, bouge = 0
   c.addEventListener('pointerdown', (e) => { tient = true; x = e.clientX; bouge = 0; vit = 0; tourA = -1; c.setPointerCapture(e.pointerId) })
@@ -55,7 +70,7 @@ function viser(k) {
 }
 addEventListener('resize', () => c && c.isConnected && mesurer())
 let retour
-function jouer(g, ms) { clearTimeout(retour); const de = geste; geste = g; depuis = performance.now(); but = cible(g); if (ms) retour = setTimeout(() => jouer(de === g ? 'repos' : de), ms) }
+function jouer(g, ms) { clearTimeout(retour); retour = 0; const de = geste; geste = g; depuis = performance.now(); but = cible(g); if (ms) retour = setTimeout(() => { const n = place && place.dataset.tino; jouer(n && n !== g ? n : de === g ? 'repos' : de) }, ms) }
 function tour() { if (!calme) { tourA = 0 } }
 
 function image(now) {
@@ -82,7 +97,9 @@ function image(now) {
     if (geste === 'montre' || geste === 'propose') { q.L.el += 4 * Math.sin(t * 2.2); q.R.el += 4 * Math.sin(t * 2.2 + .4) }
   }
   prochainClin -= dt; if (prochainClin < 0) { clin = .16; prochainClin = 2 + Math.random() * 3.2 } if (clin > 0) { clin -= dt; if (p.expr === 0) q.blink = Math.sin(Math.max(0, clin) / .16 * Math.PI) }
-  bot.apply(q); stage.renderer.render(stage.scene, stage.camera)
+  eteint += (vise - eteint) * (calme ? 1 : 1 - Math.exp(-dt * 6))
+  bot.apply(q); boule.material.emissive.lerpColors(VERTE, GRISE, eteint); boule.material.emissiveIntensity = bot.M.mint.emissiveIntensity * (1 - .35 * eteint)
+  stage.renderer.render(stage.scene, stage.camera)
   boucle = requestAnimationFrame(image)
 }
 /** Après chaque dessin d'écran : s'il y a une place pour Tino, il s'y met. */
@@ -92,6 +109,7 @@ function placer(racine) {
   if (!c) { try { init() } catch (e) { c = null; n.innerHTML = '<img src="../img/tino.png" alt="Tino">'; return } }
   const neuf = c.dataset.cle !== n.dataset.cle; c.dataset.cle = n.dataset.cle || ''
   c.style.animation = neuf ? '' : 'none' // déjà là : l'écran se redessine, lui ne réapparaît pas
+  vise = n.dataset.eteint === undefined ? 0 : 1; if (neuf) eteint = vise
   cadre = CADRES[n.dataset.cadre || 'corps']; n.appendChild(c); place = n; mesurer(); if (n.dataset.net !== undefined || calme) vue = null
   if (neuf || geste !== n.dataset.tino) { if (!retour || neuf) jouer(n.dataset.tino || 'repos') }
   if (neuf && n.dataset.tour !== undefined) tour()
