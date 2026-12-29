@@ -60,8 +60,6 @@ const obConvs = () => { const l = obVues().filter((c) => c.cat !== 'perso'); ret
 const obLire = () => carte(obConvs().map((c) => li({ av: ava(c, 44), t: esc(c.name), s: pluriel(c.msgs.filter((m) => !m.sys && !m.note).length * 14 + c.name.charCodeAt(2) % 23, 'message'), a: `lire ${c.id}`, on: S.ob.lus.includes(c.id), coche: 1 })), obVues().filter((c) => c.cat === 'perso').map((c) => li({ av: ava(c, 44), t: esc(c.name), s: 'Perso. Jamais lu.', ds: ic('lock', 20) })))
 const obStyle = () => carte(S.traits.map((t, i) => li({ t: t[0], s: t[1], d: t[3], a: `trait ${i}`, on: !!t[2], coche: 1 })))
 const obModes = (f) => carte(S.modes.map((m, i) => [m, i]).filter(([m]) => f === undefined || (f ? m[2] >= 0 : m[2] < 0)).map(([m, i]) => m[2] < 0 ? li({ i: 'lock', t: m[0], s: m[1] }) : li({ t: m[0], s: m[1], a: `mode ${i}`, on: !!m[2] })))
-const ESSAIS = [['¡Hola! Podés llegar desde las 14 h 😊 Y tu perro es bienvenido.', 'Bonjour ! Vous pouvez arriver dès 14 h. Et votre chien est le bienvenu.'], ['¡Hola! Te esperamos desde las 14 h. El perrito también está invitado 🐶', 'Bonjour ! On vous attend dès 14 h. Le petit chien est invité aussi.'], ['¡Hola! El ingreso es desde las 14 h. Con el perro no hay problema 🙌', 'Bonjour ! L’arrivée se fait dès 14 h. Pas de souci avec le chien.']]
-const obEssai = () => `<div class="wa mini"><div class="wa-fond"></div><div class="bulle eux tete queue">¡Hola! ¿A qué hora puedo llegar? Viajo con mi perro 🐶<span class="fr">Bonjour ! À quelle heure puis-je arriver ? Je voyage avec mon chien.</span></div><div class="bulle moi tete queue neuf">${ESSAIS[S.idee][0]}<span class="fr">${ESSAIS[S.idee][1]}</span></div></div>`
 const BILAN = () => [pluriel(connectes().length, 'connexion'), 'Style d’écriture chargé', ((k) => k ? `${pluriel(k, 'sujet géré', 'sujets gérés')} seul` : 'Mode Proposition')(S.modes.filter((m) => m[2] === 1).length)]
 
 /* Les étapes 1 à 5, dans les mots de Tino */
@@ -76,13 +74,13 @@ const suite = (v) => `<button class="btn tin large" data-a="${S.ob.n >= 5 ? 'emb
 /* ── Tino une fois au travail ── */
 const pausee = () => S.ob.fini && !S.actif ? `<div class="mt12 mb12">${carte(`<div class="li"><span class="pic">${ic('pause', 20)}</span><span class="c"><b>Tino est en pause</b></span>${btn('Reprendre', 'actif', 'mini')}</div>`)}</div>` : ''
 /* Les questions et les conseils sont derrière les deux cercles (js/savoir.js) ; « Ce qu'il fait » et « Pause » sont dans les trois cartes au-dessus */
-const profilCorps = () => `<div class="mt16">${carte(S.ob.fini ? '' : li({ i: 'livre', t: 'Finir de lui apprendre la maison', s: '2 minutes', a: 'reprendre' }), li({ i: 'edit', t: 'Sa façon d’écrire', a: 'go style' }), S.ob.fini ? li({ i: 'rules', t: 'Ce qu’il a fait aujourd’hui', a: 'go journal' }) : '')}</div>${carteDoc()}`
+const profilCorps = () => `<div class="mt16">${carte(S.ob.fini ? '' : li({ i: 'livre', t: 'Finir de lui apprendre la maison', s: '2 minutes', a: 'reprendre' }), li({ i: 'edit', t: 'Tester son style d’écriture', a: 'go style' }), S.ob.fini ? li({ i: 'rules', t: 'Ce qu’il a fait aujourd’hui', a: 'go journal' }) : '')}</div>${carteDoc()}`
 
 const COMMUN = {
   /* la fiche client et sa conversation : js/client.js */
   cherche: () => `${haut('Chercher')}<div style="padding:0 var(--m)"><label class="input">${ic('search', 20)}<input id="cherche" placeholder="Martina, cabane, chien…" value="${esc(S.cherche)}" autocomplete="off"></label></div><main class="ecran" data-sc="p" id="resultats">${resultats(S.cherche)}</main>`,
   autonomie: () => page('Ce qu’il fait seul', `<p class="doux">Éteint, vous validez.</p><div class="mt16">${carte(S.modes.map((m, i) => m[2] < 0 ? '' : li({ t: m[0], s: !vecu() ? m[1] : `${NOTES.find((n) => n[0] === m[0])[2]} % ${m[2] || NOTES.find((n) => n[0] === m[0])[2] >= 90 ? 'envoyés sans retouche' : 'sans retouche. Encore un peu.'}`, a: `mode ${i}`, on: !!m[2] })))}</div>${sec('Toujours vous', obModes(false))}<p class="doux f5 mt12">Ces deux-là ne se débloquent pas. C’est ce qui évite de louer deux fois la même chambre.</p>`),
-  style: () => page('Sa façon d’écrire', `<p class="doux">Appris dans vos messages.</p><div class="mt16">${obStyle()}</div>${sec('Un exemple', obEssai())}<div class="pile-b mt12">${btn('Une autre façon', 'autreidee')}${btn('Lui montrer d’autres conversations', 'go lire')}</div>`),
+  style: () => ecranTest(), // js/style.js
   lire: () => page('Vos conversations', `<p class="doux">${S.ob.lus.length}/${obVues().length} cochées.</p><div class="mt16">${obLire()}</div>`),
   regles: () => docHotel(), // js/savoir.js
   journal: () => page('Aujourd’hui', carte(S.log.map((l) => li({ t: l[1], s: l[2], ds: l[0], a: l[3] ? `go chat:${l[3]}` : '' })))),
@@ -119,6 +117,7 @@ function feuille({ k, a }) {
     contact: () => `<div class="centre">${ava(c, 80)}<h2>${esc(c.name)}</h2><p class="doux">${CHAN[c.chan][0]}${statut(c) ? ' · ' + statut(c) : ''}</p></div>${c.whyLong && c.cat === 'act' && !entree() ? `<p class="centre mt12">${c.whyLong}</p>` : ''}<div class="pile-b mt16">${c.resa ? btn('Voir la réservation', `go client:${c.resa}`, 'pri') : c.cat !== 'perso' ? btn(`Réserver pour ${esc(c.name.startsWith('Familia') ? c.name : c.name.split(' ')[0])}`, `reserver ${c.id}`, 'pri') : ''}${c.cat !== 'perso' ? btn(c.main ? 'Rendre la main à Tino' : 'Prendre la main', `main ${c.id}`) : ''}${btn('Ranger la conversation', `sheet ranger:${c.id}`)}</div>`,
     ranger: () => `<h2>Ranger ${esc(c.name)}</h2><p>Où va cette conversation ?</p>${carte(li({ av: tino(40), t: 'Tino', s: 'Il répond et vous appelle au besoin', a: `ranger ${a}:tino` }), li({ i: 'lock', t: 'Perso', s: 'Tino ne lit plus et ne répond plus', a: `ranger ${a}:perso` }), S.cats.map((x) => li({ i: 'pin', t: esc(x), a: `etiquette ${a}:${x}` })), li({ i: 'plus', t: 'Nouvelle catégorie', a: 'sheet categorie' }))}`,
     joindre: () => `<h2>Joindre</h2><p></p>${carte(li({ i: 'link', t: 'Lien de paiement', s: c.resa ? 'Mercado Pago' : 'Avec la chambre et les dates', a: `lien ${a}` }), li({ i: 'bed', t: 'Les chambres libres', s: 'Avec les prix', a: `dispos ${a}` }), li({ i: 'image', t: 'Photo', a: 'rien' }), li({ i: 'pin', t: 'Où nous trouver', a: `lieu ${a}` }))}`,
+    habitudes: () => `<h2>Ses habitudes</h2><p>Apprises dans vos messages.</p>${obStyle()}<div class="mt12">${btn('Lui montrer d’autres conversations', 'go lire', 'large')}</div>`,
     formation: () => feuilleFormation(), conseils: () => feuilleConseils(),
     encaisser: () => choixPaye(r),
     especes: () => feuilleEspeces(r),

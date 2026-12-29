@@ -46,7 +46,7 @@ const REGLES = () => [
 
 let S
 const neuf = () => ({
-  pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(), conseils: CONSEILS(), jv: 0, fq: {},
+  pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(), conseils: CONSEILS(), jv: 0, fq: {}, te: teNeuf(),
   appli: null, toutes: false, vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
   filtre: APP.filtre || 'act', boite: 'whatsapp', jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
@@ -263,7 +263,6 @@ const ACT = {
   carla: () => { const r = resa('carla'); if (r.b === 23) { r.b = 24; r.total += T.dbl.prix; S.ask.push({ neuf: 1, t: `C’est fait. Il reste ${fmt(T.dbl.prix)} à encaisser. Carla est prévenue sur WhatsApp.` }); S.log.unshift(['9:42', 'Séjour de Carla prolongé', 'Double · jusqu’au 24 déc.', '']) } peindre() },
   mode: (i) => { const m = S.modes[+i]; if (m[2] < 0) { dire('Celle-ci reste toujours à vous.'); return } m[2] = m[2] ? 0 : 1; peindre() },
   actif: () => { S.actif = !S.actif; dire(S.actif ? 'Tino répond à nouveau.' : 'Tino est en pause. Vous répondez à tout.') },
-  trait: (i) => { S.traits[i][2] = S.traits[i][2] ? 0 : 1; peindre() },
   detail: () => { S.ob.det = !S.ob.det; peindre() },
   lire: (id) => { const l = S.ob.lus, i = l.indexOf(id); if (i < 0) l.push(id); else l.splice(i, 1); peindre() },
   ob: (d) => { const o = S.ob; if (o.ana && +d < 0) { o.ana = null; peindre(); return } o.ana = null; if (o.n === 0 && !APP.obListe && +d > 0 && o.p < PHRASES.length) o.p++; else if (o.n === 0 && +d < 0 && o.p > 0) o.p--; else { if (o.n === 3 && +d > 0 && !o.modeOk) appliqueMode(); if (o.n === 1 && +d > 0) o.lus = obConvs().map((c) => c.id); o.n = Math.max(0, Math.min(5, o.n + +d)); if (o.n === 0) o.p = PHRASES.length } S.idee = 0; if (o.n === 5 && +d > 0) setTimeout(() => window.TINO && TINO.jouer('content', 2600), 60); peindre() },

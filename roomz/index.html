@@ -23,14 +23,14 @@ footer{margin-top:36px;color:#a5a9b2;font-size:14px}footer a{display:inline-flex
 .ecrans b{display:block;margin-top:10px}.ecrans p,.etat{color:#a5a9b2;font-size:14px;line-height:19px}.etat{margin-top:14px}
 @media(max-width:700px){.ordi{display:none!important}}
 </style></head><body>
-<a class="ret" href="retenu/app.html"><span class="v"><img alt="" width="468" height="1013" src="img/vues/retenu-accueil.jpg?v=fcba9b39af"></span><span><h1>Roomz</h1><p>L’app, avec les pages que vous avez retenues.</p><b>Ouvrir l’app</b></span></a>
+<a class="ret" href="retenu/app.html"><span class="v"><img alt="" width="468" height="1013" src="img/vues/retenu-accueil.jpg?v=6981934781"></span><span><h1>Roomz</h1><p>L’app, avec les pages que vous avez retenues.</p><b>Ouvrir l’app</b></span></a>
 <div class="ong" id="o" role="group" aria-label="Que regarder"><button data-o="idees">Les huit idées</button><button data-o="tests">Tests</button></div>
 <section id="idees">
 <header><h1>Les huit idées</h1><p>Choisissez un écran à comparer, touchez une app pour l’ouvrir dessus.</p></header>
 <nav id="n" aria-label="Écran à comparer"></nav><main id="m"></main>
 <footer>Design system : <a href="ds.html?v=1">Solde</a><a href="ds.html?v=2">Ligne</a><a href="ds.html?v=3">Fil</a><a href="ds.html?v=4">Tino</a><span class="ordi"><br><a href="cote.html">1 à 4 côte à côte</a><a href="quatre-idees/">5 à 8 côte à côte</a></span></footer>
 </section><section id="tests" hidden></section>
-<script src="tests/fil.js?v=fcba9b39af"></script>
+<script src="tests/fil.js?v=6981934781"></script>
 <script>
 const APPS = [['Solde', 'Façon Revolut, sombre'], ['Ligne', 'Dense et rapide, façon Linear'], ['Fil', 'Façon WhatsApp, sombre'], ['Tino', 'Le robot vous guide'], ['Compte', 'Façon Revolut, bleu'], ['Discussions', 'Façon WhatsApp, clair'], ['Une à la fois', 'Une carte par décision'], ['Maison', 'L’hôtel dessiné']]
 // écran : nom, adresse dans les apps 1 à 4, adresse dans les apps 5 à 8 (images : outils/vignettes.py)
@@ -54,5 +54,5 @@ const onglet = (k) => { idees.hidden = k !== 'idees'; tests.hidden = k !== 'test
 o.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; onglet(b.dataset.o); history.replaceState(null, '', '#' + (b.dataset.o === 'tests' ? 'tests' : vue)) }
 const suivreAdresse = () => { const h = decodeURIComponent(location.hash.slice(1)), t = h.split(':')[0] === 'tests'; onglet(t ? 'tests' : 'idees'); if (h.startsWith('tests:')) document.getElementById(h)?.scrollIntoView() }
 addEventListener('hashchange', suivreAdresse); suivreAdresse()
-</script><script src="maj.js?v=fcba9b39af" data-v="fcba9b39af"></script>
+</script><script src="maj.js?v=6981934781" data-v="6981934781"></script>
 </body></html>
