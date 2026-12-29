@@ -148,5 +148,6 @@ const EQUIPE = () => [
 const ACCES = [['chat', 'Répondre aux voyageurs'], ['calendar', 'Gérer les réservations'], ['arrivee', 'Arrivées et départs'], ['card', 'Voir les paiements'], ['bed', 'Chambres et prix'], ['sparkles', 'Régler Tino']]
 const ROLES = { 'Réception': [1, 1, 1, 1, 0, 0], 'Ménage': [0, 0, 1, 0, 0, 0], 'Bras droit': [1, 1, 1, 1, 1, 1] }
 const MODES = () => [['Infos pratiques', 'Horaires, parking, animaux', 1], ['Prix et disponibilités', 'Calendrier en direct', 1], ['Liens de paiement', 'Mercado Pago', 1], ['Relances', 'Ceux qui hésitent', 0],
-  ['Dernière chambre', 'Toujours vous', -1], ['Cas délicats', 'Toujours vous', -1]]
+  ['Suppléments', 'Dîner, excursion, départ tardif', 1], ['Changer les dates', 'Si la chambre est libre', 1], ['Demander un avis', 'Le lendemain du départ', 0],
+  ['Dernière chambre', 'Pour ne jamais la vendre deux fois', -1], ['Remboursement', 'Annulation, acompte à rendre', -1], ['Réclamation', 'Client mécontent, facture à corriger', -1], ['Santé', 'Allergie, accès en fauteuil', -1], ['Urgence', 'Fuite, panne, danger', -1]]
 

@@ -58,7 +58,7 @@ function init() {
   let x = 0, bouge = 0
   c.addEventListener('pointerdown', (e) => { tient = true; x = e.clientX; bouge = 0; vit = 0; tourA = -1; c.setPointerCapture(e.pointerId) })
   c.addEventListener('pointermove', (e) => { if (!tient) return; const d = e.clientX - x; x = e.clientX; bouge += Math.abs(d); lacet += d * .9; vit = d * .9 * 60 })
-  const fin = () => { if (!tient) return; tient = false; if (bouge < 5) jouer('salut', 1800) }
+  const fin = () => { if (!tient) return; tient = false; if (bouge >= 5) return; jouer('salut', 1800); const n = place, k = n && n.dataset.tape; if (k) setTimeout(() => { if (n.isConnected && document.querySelector('[data-tape]') === n) ACT.go(k) }, 420) } // sur son onglet, le toucher ouvre sa journée
   c.addEventListener('pointerup', fin); c.addEventListener('pointercancel', () => { tient = false })
 }
 /** L'image suit la taille de sa place à l'écran : toujours nette, jamais étirée. */

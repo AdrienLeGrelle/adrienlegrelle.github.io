@@ -13,7 +13,7 @@ const ETAPES = [
   ['decouvrir', 'Faire connaissance', 'Trois phrases, pas plus.'],
   ['lire', 'Lui montrer vos conversations', 'Il garde celles qui parlent de réservations.'],
   ['style', 'Vérifier son style', 'Ce qu’il a compris de vous.'],
-  ['attentes', 'Dire ce que vous attendez', 'Ce qu’il fait seul, ce qu’il vous laisse.'],
+  ['attentes', 'Dire ce que vous attendez', 'Ses capacités, et ce qu’il vous laisse.'],
   ['essai', 'Le mettre à l’essai', 'Il répond devant vous.'],
 ]
 /* Les stories : titre, phrase, geste de Tino, les cases qui se relient. La dernière est le schéma complet. */
@@ -42,7 +42,7 @@ const QUESTIONS = () => [
   { s: 'tino', q: 'Il veut réserver. Je vais jusqu’où seul ?', r: ['Jusqu’au bout, s’il a payé', 'J’envoie le lien, vous confirmez', 'Je propose, vous envoyez'], de: 'La dernière chambre reste toujours à vous.', k: 'Réservation', m: 2, d: 'Jusqu’au bout si c’est payé, sauf pour les groupes.' },
   { s: 'tino', q: 'Il n’a pas payé. Je le relance ?', r: ['Une fois, le lendemain', 'Deux fois, puis je libère', 'Non, jamais'], de: 'Sofía et Agustín n’ont pas encore payé.', k: 'Relance d’un impayé', m: 3, d: 'Une relance deux heures après, une autre le lendemain, puis tu libères.' },
   { s: 'tino', q: 'La nuit, je vous réveille pour quoi ?', r: ['Une urgence sur place', 'Une urgence ou une arrivée', 'Rien, je gère'], de: 'Je réponds aux clients jour et nuit.', k: 'La nuit', d: 'Seulement si un client est dehors ou s’il y a un danger.' },
-  { s: 'tino', q: 'Je propose vos suppléments ?', r: ['Oui, à chaque réservation', 'Seulement si on demande', 'Non'], de: 'Dîner, excursion, départ tardif.', k: 'Vendre les suppléments', d: 'Le dîner à tout le monde, l’excursion à partir de deux nuits.' },
+  { s: 'tino', q: 'Je propose vos suppléments ?', r: ['Oui, à chaque réservation', 'Seulement si on demande', 'Non'], de: 'Dîner, excursion, départ tardif.', k: 'Vendre les suppléments', m: 4, d: 'Le dîner à tout le monde, l’excursion à partir de deux nuits.' },
   { s: 'cas', q: 'Un client est furieux. Je fais quoi ?', r: ['Je m’excuse et je vous appelle', 'Je vous laisse répondre', 'J’offre un geste'], de: 'La première réponse compte le plus.', k: 'Client furieux', d: 'Tu t’excuses, tu ne promets rien, et tu m’appelles.' },
   { s: 'cas', q: 'Une chambre vendue deux fois. Qui la garde ?', r: ['Le premier qui a réservé', 'Je surclasse le second', 'Je vous appelle'], de: 'Booking met jusqu’à 3 h à se mettre à jour.', k: 'Chambre vendue deux fois', d: 'Le premier garde la chambre. L’autre, tu le surclasses, ou tu m’appelles.' },
   { s: 'cas', q: 'Il exige un remboursement une fois parti.', r: ['Je refuse poliment', 'Je propose une remise au retour', 'Je vous laisse décider'], de: 'Parfois avec la menace d’un mauvais avis.', k: 'Remboursement après départ', d: 'On ne rembourse pas, mais dix pour cent s’il revient.' },
@@ -51,8 +51,6 @@ const QUESTIONS = () => [
   { s: 'place', q: 'On peut laisser ses bagages avant 14 h ?', r: ['Oui, gratuitement', 'Oui, payant', 'Non'], de: 'Demandé par Hugo ce matin', g: 'Arrivée et départ', k: 'Bagages avant 14 h', d: 'Oui, à la réception, dès huit heures.' },
   { s: 'place', q: 'Le wifi marche dans les chambres ?', r: ['Oui, partout', 'Seulement à la réception', 'Non'], de: 'Demandé 2 fois cette semaine', g: 'Vie sur place', k: 'Wifi dans les chambres', d: 'Oui, sauf dans les cabanes.' },
 ]
-/* Brouillons envoyés sans retouche : dès 90 %, il peut répondre seul sur ce sujet */
-const NOTES = [['Infos pratiques', 41, 98], ['Prix et disponibilités', 27, 93], ['Relances', 9, 86], ['Liens de paiement', 12, 96]]
 const OPTIONS = () => [['Dîner', 18000, 'par personne'], ['Excursion aux Salinas', 65000, 'par personne'], ['Départ tardif', 20000, 'par chambre'], ['Lit bébé', 0, 'offert']]
 const REGLES = () => [
   ['Arrivée et départ', [['Arrivée', 'à partir de 14 h'], ['Départ', 'avant 11 h'], ['Arrivée tardive', 'possible, en prévenant']]],

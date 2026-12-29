@@ -113,10 +113,10 @@ Object.assign(ACT, {
   bqui: () => { S.bs.liste = !S.bs.liste; peindre() },
   bpasser: () => { if (S.bs.dit) return; const l = besoins(); S.bs = { c: l[(l.indexOf(S.bs.c) + 1) % l.length], neuf: 1 }; peindre(); S.bs.neuf = 0 },
   apprendre: (j) => noter(S.fq.q, S.fq.q.r[+j]),
-  autre: () => { const v = texteDe('#autre'); if (!v) return; if (S.sheet && S.sheet.k === 'besoins') regler(v); else noter(S.fq.q, v) },
+  autre: () => { const v = texteDe('#autre'); if (!v) return; if (S.sheet && S.sheet.k === 'capa') ACT.capa(v); else if (S.sheet && S.sheet.k === 'besoins') regler(v); else noter(S.fq.q, v) },
   // la dictée est simulée : les mots arrivent dans le champ, on relit avant de valider
   dicteq: () => {
-    const z = el.querySelector('#autre'), d = S.sheet && S.sheet.k === 'besoins' ? S.bs.c.d || 'Oui, mais seulement s’ils me préviennent avant 20 h.' : S.fq.q.d; if (!z || z.closest('.ecoute')) return
+    const z = el.querySelector('#autre'), d = S.sheet && S.sheet.k === 'capa' ? PLUS[S.sheet.a][3] : S.sheet && S.sheet.k === 'besoins' ? S.bs.c.d || 'Oui, mais seulement s’ils me préviennent avant 20 h.' : S.fq.q.d; if (!z || z.closest('.ecoute')) return
     const l = z.closest('.mots'), m = d.split(' '); let k = 0; l.classList.add('ecoute'); z.placeholder = 'J’écoute…'; clearInterval(dicteT)
     setTimeout(() => { dicteT = setInterval(() => { if (!z.isConnected) { clearInterval(dicteT); return } z.value = m.slice(0, ++k).join(' '); z.scrollLeft = 1e4; if (k >= m.length) { clearInterval(dicteT); l.classList.remove('ecoute') } }, 110) }, 900)
   },

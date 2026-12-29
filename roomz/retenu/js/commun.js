@@ -73,13 +73,13 @@ const suite = (v) => `<button class="btn tin large" data-a="${S.ob.n >= 5 ? 'emb
 
 /* ── Tino une fois au travail ── */
 const pausee = () => S.ob.fini && !S.actif ? `<div class="mt12 mb12">${carte(`<div class="li"><span class="pic">${ic('pause', 20)}</span><span class="c"><b>Tino est en pause</b></span>${btn('Reprendre', 'actif', 'mini')}</div>`)}</div>` : ''
-/* Les questions et les besoins sont derrière les deux cercles (js/savoir.js) ; « Ce qu'il fait » et « Pause » sont dans les trois cartes au-dessus */
-const profilCorps = () => `<div class="mt16">${carte(S.ob.fini ? '' : li({ i: 'livre', t: 'Finir de lui apprendre la maison', s: '2 minutes', a: 'reprendre' }), li({ i: 'edit', t: 'Tester son style d’écriture', a: 'go style' }), S.ob.fini ? li({ i: 'rules', t: 'Ce qu’il a fait aujourd’hui', a: 'go journal' }) : '')}</div>${carteDoc()}`
+/* Les questions et les besoins sont derrière les deux cercles (js/savoir.js) ; « Capacités » et « Pause » sont dans les trois cartes au-dessus */
+const profilCorps = () => `<div class="mt16">${carte(S.ob.fini ? '' : li({ i: 'livre', t: 'Finir de lui apprendre la maison', s: '2 minutes', a: 'reprendre' }), li({ i: 'edit', t: 'Tester son style d’écriture', a: 'go style' }))}</div>${carteDoc()}`
 
 const COMMUN = {
   /* la fiche client et sa conversation : js/client.js */
   cherche: () => `${haut('Chercher')}<div style="padding:0 var(--m)"><label class="input">${ic('search', 20)}<input id="cherche" placeholder="Martina, cabane, chien…" value="${esc(S.cherche)}" autocomplete="off"></label></div><main class="ecran" data-sc="p" id="resultats">${resultats(S.cherche)}</main>`,
-  autonomie: () => page('Ce qu’il fait seul', `<p class="doux">Éteint, vous validez.</p><div class="mt16">${carte(S.modes.map((m, i) => m[2] < 0 ? '' : li({ t: m[0], s: !vecu() ? m[1] : `${NOTES.find((n) => n[0] === m[0])[2]} % ${m[2] || NOTES.find((n) => n[0] === m[0])[2] >= 90 ? 'envoyés sans retouche' : 'sans retouche. Encore un peu.'}`, a: `mode ${i}`, on: !!m[2] })))}</div>${sec('Toujours vous', obModes(false))}<p class="doux f5 mt12">Ces deux-là ne se débloquent pas. C’est ce qui évite de louer deux fois la même chambre.</p>`),
+  /* « Capacités » (écran autonomie) : js/capacites.js */
   style: () => ecranTest(), // js/style.js
   lire: () => page('Vos conversations', `<p class="doux">${S.ob.lus.length}/${obVues().length} cochées.</p><div class="mt16">${obLire()}</div>`),
   regles: () => docHotel(), // js/savoir.js
@@ -118,7 +118,7 @@ function feuille({ k, a }) {
     ranger: () => `<h2>Ranger ${esc(c.name)}</h2><p>Où va cette conversation ?</p>${carte(li({ av: tino(40), t: 'Tino', s: 'Il répond et vous appelle au besoin', a: `ranger ${a}:tino` }), li({ i: 'lock', t: 'Perso', s: 'Tino ne lit plus et ne répond plus', a: `ranger ${a}:perso` }), S.cats.map((x) => li({ i: 'pin', t: esc(x), a: `etiquette ${a}:${x}` })), li({ i: 'plus', t: 'Nouvelle catégorie', a: 'sheet categorie' }))}`,
     joindre: () => feuilleJoindre(c), photos: () => feuillePhotos(c), lienpay: () => feuilleLien(c), // js/joindre.js
     habitudes: () => `<h2>Ses habitudes</h2><p>Apprises dans vos messages.</p>${obStyle()}<div class="mt12">${btn('Lui montrer d’autres conversations', 'go lire', 'large')}</div>`,
-    formation: () => feuilleFormation(), besoins: () => feuilleBesoins(),
+    formation: () => feuilleFormation(), besoins: () => feuilleBesoins(), capa: () => feuilleCapa(a),
     encaisser: () => choixPaye(r),
     especes: () => feuilleEspeces(r),
     montant: () => feuilleMontant(r), lienprix: () => feuilleLienPrix(), choisir: () => feuilleChoisir(a), optduree: () => feuilleOption(), fermerch: () => feuilleFermer(), libre: () => feuilleLibre(a), qr: () => feuilleQR(extra(a)), qrenvoi: () => feuilleQRenvoi(extra(a)), qrnum: () => feuilleQRnum(extra(a)), qrpays: () => feuillePays('Son pays'),
