@@ -44,3 +44,11 @@
 .duree{display:flex;align-items:center;justify-content:center;gap:20px;padding:20px 0 8px}.duree p{min-width:170px;text-align:center}.duree [disabled]{opacity:.35}
 /* au calendrier, une option n'est pas une réservation : contour pointillé */
 .fr-r.opt{background:none;border:1.5px dashed currentColor}
+/* Le client et les dates de « Nouvelle réservation » */
+.qui-n{display:flex;align-items:center;gap:12px;height:60px;padding:0 4px 0 12px;border-radius:var(--r-btn);background:var(--carte2)}.qui-n>span:not(.ava){flex:1;min-width:0}.qui-n b,.qui-n small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qui-n b{font-weight:600}.qui-n small{font:var(--f5);font-family:var(--police);color:var(--t2)}.input:has(.i44){padding-right:4px}#lquic>.carte{background:var(--carte2)}
+.dates-n{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dates-n button{height:60px;padding:0 14px;border-radius:var(--r-pic);background:var(--carte2);text-align:left;min-width:0}.dates-n button:active{opacity:.6}.dates-n .on{box-shadow:inset 0 0 0 2px var(--acc)}.dates-n small{display:block;font:var(--f5);font-family:var(--police);color:var(--t2)}.dates-n b{display:block;font-weight:600;white-space:nowrap}
+.grille-d{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}.grille-d.sem{padding:12px 0 4px;font:var(--f5);font-family:var(--police);color:var(--t2);border-bottom:1px solid var(--filet)}
+.mois-d{position:relative;height:min(330px,40vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.mois-d::-webkit-scrollbar{display:none}.mois-d h3{padding:14px 4px 8px;font:var(--f4);font-family:var(--police);font-weight:600}
+.grille-d button{position:relative;height:44px;display:grid;place-items:center;isolation:isolate}.grille-d button b{font-weight:500}.grille-d [disabled]{opacity:.3}.grille-d .pris b{color:var(--t3);text-decoration:line-through}
+.grille-d :is(.a,.b,.entre)::before{content:"";position:absolute;inset:3px 0;background:var(--ok-d);z-index:-2}.grille-d .a::before{left:50%}.grille-d .b::before{right:50%}.grille-d :is(.a,.b)::after{content:"";position:absolute;width:38px;height:38px;border-radius:50%;background:var(--pri);z-index:-1}.grille-d :is(.a,.b) b{color:var(--pri-t);font-weight:700;text-decoration:none}
+.ambre-d{margin:12px 0 0;color:var(--att)}

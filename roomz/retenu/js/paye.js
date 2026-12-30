@@ -13,7 +13,23 @@ const supNeuve = (n) => optN(n).map((i) => S.options[i]).map((o) => [o[0], o[1] 
 /** Toutes ces chambres sont-elles libres ensemble ? */
 const tient = (l, a, b) => parType(l).every(([t, k]) => libre(a, b, t.id) >= k)
 const encoreLibre = (n, t, sauf = -1) => libre(n.a, n.b, t) - chN(n).filter((x, i) => x === t && i !== sauf).length
-const gardeNeuve = () => { if (el.querySelector('#nom')) S.neuve.nom = texteDe('#nom'); if (el.querySelector('#tel')) S.neuve.tel = texteDe('#tel') }
+const gardeNeuve = () => { const n = S.neuve; if (el.querySelector('#nom')) n.nom = texteDe('#nom'); if (el.querySelector('#tel')) n.tel = texteDe('#tel'); if (el.querySelector('#quic')) { n.q = texteDe('#quic'); if (n.q) reconnait(n) } }
+/* Le client (Adrien et Mayeul, 29/12) : un seul champ, on cherche par nom ou numéro parmi tous ceux qu'on connaît ; inconnu, il est créé tout seul avec ce qu'on a tapé. */
+const chiffres = (t) => t.replace(/\D/g, ''), estNum = (q) => /^[+\d][\d\s().-]*$/.test(q)
+const contacts = () => [...new Set([...S.convs, ...S.resas.filter((r) => r.st !== 'bloc').map(convDe)])].filter((c) => c && c.cat !== 'perso')
+const cherche = (q) => { const m = sansAccent(q), k = chiffres(q).replace(/^0/, ''); return contacts().filter((c) => estNum(q) ? k && chiffres(joindre(c)).includes(k) : sansAccent(c.name).split(' ').some((x, i, l) => l.slice(i).join(' ').startsWith(m))) }
+const nouveau = (n) => { const num = estNum(n.q || ''); Object.assign(n, { neuf: 1, conv: null, nom: num ? '' : n.q || '', tel: num ? n.q : '', q: '' }) }
+/** Rien de choisi dans la liste : le même nom ou le numéro entier, c'est lui ; sinon, un nouveau client. */
+const reconnait = (n) => { const l = cherche(n.q).filter((c) => estNum(n.q) ? chiffres(n.q).length > 7 : sansAccent(c.name) === sansAccent(n.q)); if (l.length === 1) Object.assign(n, { conv: l[0].id, nom: l[0].name, q: '' }); else nouveau(n) }
+const listeQui = (q) => carte(cherche(q).slice(0, 3).map((c) => li({ av: ava(c, 40), t: esc(c.name), s: esc(joindre(c)), a: `quichoix ${c.id}` })), li({ i: 'plus', t: q ? `Nouveau : ${esc(q)}` : 'Nouveau client', a: 'quineuf' }))
+const quiN = (n) => {
+  const x = `<button class="i44" data-a="quichange" aria-label="Changer de client">${ic('x', 18, 2.2)}</button>`
+  if (n.conv) { const c = conv(n.conv); return `<div class="qui-n">${ava(c, 40)}<span><b>${esc(c.name)}</b><small>${esc(joindre(c))}</small></span>${x}</div>` }
+  if (n.neuf) return `<label class="input">${ic('user', 20)}<input id="nom" placeholder="Nom du voyageur" value="${esc(n.nom || '')}" autocomplete="off">${x}</label><label class="input mt8">${ic('phone', 20)}<input id="tel" type="tel" placeholder="Son numéro WhatsApp" value="${esc(n.tel || '')}" autocomplete="off"></label>`
+  return `<label class="input">${ic('search', 20)}<input id="quic" placeholder="Nom ou numéro du client" value="" autocomplete="off"></label><div id="lquic" class="mt8" hidden></div>`
+}
+const majQui = (e) => { if (e.target.id !== 'quic') return; const z = el.querySelector('#lquic'); z.hidden = false; z.innerHTML = typo(listeQui(e.target.value.trim())) }
+document.addEventListener('focusin', majQui); document.addEventListener('input', majQui)
 const caseN = (k, i, t, s, x, rouge) => `<div class="case-n ${rouge ? 'non' : ''}"><button data-a="choisir ${k}:${i}" aria-label="Changer : ${t}"><b>${t}</b><small>${s}</small></button>${x ? `<button class="ret" data-a="retire ${k}:${i}" aria-label="Retirer : ${t}">${ic('x', 16, 2.4)}</button>` : ''}</div>`
 const plusN = (k, i, l) => `<button class="plus-n" data-a="choisir ${k}:${i}" aria-label="${l}">${ic('plus', 20, 2.4)}</button>`
 const casesCh = (n) => { const c = chN(n); return c.map((t, i) => { const non = encoreLibre(n, t, i) < 1; return caseN('ch', i, T[t].nom, non ? 'Complet' : n.ferme ? 'À fermer' : fmt(T[t].prix), c.length > 1, non) }).join('') }
@@ -23,9 +39,19 @@ const colonnes = (n) => {
   return `<div class="cols-n mt12"><div><div class="tete-n"><small>${chN(n).length > 1 ? 'Chambres' : 'Chambre'}</small>${plusCh(n)}</div>${casesCh(n)}</div>
     <div><div class="tete-n"><small>Suppléments</small>${o.length && o.length < S.options.length ? plusN('opt', o.length, 'Ajouter un supplément') : ''}</div>${o.length ? o.map((j, i) => { const [t, p, q] = supNeuve(n)[i]; return caseN('opt', i, t, p ? (q > 1 ? `${q} × ` : '') + fmt(p / q) : 'Offert', 1) }).join('') : '<button class="case-n vide" data-a="choisir opt:0">Choisir</button>'}</div></div>`
 }
-const datesN = (n) => `<div class="carte mt12"><div class="li"><span class="c"><b>Arrivée</b></span>${pas(dd(n.a), `neuve a=${Math.max(AUJ, n.a - 1)}`, `neuve a=${Math.min(FINCAL, n.a + 1)}`, 'arrivée')}</div><div class="li"><span class="c"><b>Départ</b></span>${pas(dd(n.b), `neuve b=${n.b - 1}`, `neuve b=${Math.min(FINCAL + 1, n.b + 1)}`, 'départ')}</div></div>`
+const leJour = (d) => d <= AUJ + 1 ? quand(d) : `${jour(d).slice(0, 3)}. ${dd(d)}`
+const casesD = (n, k) => [['a', 'Arrivée'], ['b', 'Départ']].map(([x, l]) => `<button class="${k === x ? 'on' : ''}" data-a="${k ? 'datec' : 'datesn'} ${x}"><small>${l}</small><b>${leJour(n[x])}</b></button>`).join('')
+const datesN = (n) => `<div class="dates-n mt12">${casesD(n)}</div>`
+/* Les dates sur un calendrier : on touche l'arrivée, puis le départ. Barré : la chambre choisie est prise cette nuit-là. */
+const feuilleDates = () => {
+  const n = S.datesn, ch = chN(S.neuve), ok = tient(ch, n.a, n.b)
+  const mois = MOIS.slice(0, NBM).map(([nom, , a, k], m) => { const deb = m ? a : Math.max(a, AUJ - (dow(AUJ) + 6) % 7); return `<h3>${nom}</h3><div class="grille-d">${'<span></span>'.repeat((dow(deb) + 6) % 7)}${Array.from({ length: a + k - deb }, (_, i) => deb + i).map((d) => `<button class="${d === n.a ? 'a' : d === n.b ? 'b' : d > n.a && d < n.b ? 'entre' : ''} ${tient(ch, d, d + 1) ? '' : 'pris'}" data-a="dated ${d}" ${d < AUJ ? 'disabled' : ''} aria-label="${dd(d)}"><b>${numero(d)}</b></button>`).join('')}</div>` }).join('')
+  return `<div class="tete-f">${ib('chevL', `sheet ${feuilleN()}`, 'Retour', 'plein')}<div><h2>Quelles dates ?</h2></div></div><div class="dates-n">${casesD(n, n.k)}</div><div class="grille-d sem">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((j) => `<span>${j}</span>`).join('')}</div><div class="mois-d" data-sc="dates" data-voir=".a">${mois}</div>${ok ? '' : `<p class="centre ambre-d">Plus de ${nomTypes(ch).toLowerCase()} à ces dates</p>`}<button class="btn pri large mt12" data-a="dateok">Valider · ${nuits(n.b - n.a)}</button>`
+}
 /* Fermer une chambre sans client (travaux, famille) : depuis le jour choisi au calendrier */
-const neuveIci = () => S.neuve || (S.neuve = premier(Math.max(S.jour, AUJ))), feuilleN = () => S.neuve.ferme ? 'fermerch' : 'creer'
+const neuveDu = (d) => ({ t: (TYPES.find((x) => libre(d, d + 1, x.id) > 0) || T.dbl).id, a: d, b: d + 1 })
+/** Aujourd'hui et demain par défaut ; depuis le calendrier, le jour qu'on y a choisi. */
+const neuveIci = () => S.neuve || (S.neuve = neuveDu(cur().s === 'calendrier' ? Math.max(S.jour, AUJ) : AUJ)), feuilleN = () => S.neuve.ferme ? 'fermerch' : 'creer'
 const feuilleFermer = () => { const n = neuveIci(), ok = (n.ferme = 1, tient(chN(n), n.a, n.b)); return `<h2>Fermer une chambre</h2><p>Personne ne pourra la réserver.</p><div class="cols-n une"><div><div class="tete-n"><small>${chN(n).length > 1 ? 'Chambres' : 'Chambre'}</small>${plusCh(n)}</div>${casesCh(n)}</div></div>${datesN(n)}<button class="btn pri large mt16" data-a="bloquer" ${ok ? '' : 'disabled'}>${ok ? `Fermer ${chN(n).length > 1 ? 'les chambres' : 'la chambre'}` : 'Complet à ces dates'}</button>` }
 /* Poser une option (Adrien, 29/12) : la chambre est gardée sans paiement, 6 jours par défaut. Une fois les dates choisies (n.dates), jamais au-delà de l'arrivée. r.opt = le dernier jour. */
 const maxOpt = (n) => n.dates ? n.a - AUJ : 30
@@ -132,6 +158,15 @@ Object.assign(ACT, {
   lienprix: () => { gardeNeuve(); S.lienp = { n: lienNeuve(S.neuve), neuf: 1 }; ouvrir('lienprix') },
   lienp: (k) => { S.lienp.n = taper(S.lienp.neuf && k !== 'x' ? 0 : S.lienp.n, k); S.lienp.neuf = 0; peindre() },
   lienpok: () => { if (S.lienp.n) { S.neuve.ac = S.lienp.n; ouvrir('creer') } },
+  // le client : chercher, choisir, créer
+  quichoix: (id) => { const n = S.neuve; Object.assign(n, { conv: id, nom: conv(id).name, neuf: 0, q: '' }); peindre() },
+  quineuf: () => { S.neuve.q = texteDe('#quic'); nouveau(S.neuve); peindre(); const z = el.querySelector(S.neuve.nom ? '#tel' : '#nom'); if (z) z.focus() },
+  quichange: () => { Object.assign(S.neuve, { conv: null, neuf: 0, nom: '', tel: '', q: '' }); peindre(); const z = el.querySelector('#quic'); if (z) z.focus() },
+  // les dates : rien ne change avant « Valider »
+  datesn: (k) => { gardeNeuve(); S.datesn = { a: S.neuve.a, b: S.neuve.b, k }; ouvrir('datesn') },
+  datec: (k) => { S.datesn.k = k; peindre() },
+  dated: (x) => { const n = S.datesn, d = +x; if (n.k === 'b' && d > n.a) { n.b = d; n.k = 'a' } else { n.a = d; if (n.b <= d) n.b = d + 1; n.k = 'b' } peindre() },
+  dateok: () => { const { a, b } = S.datesn, n = S.neuve; if (a !== n.a || b !== n.b) Object.assign(n, { a, b, ac: 0, dates: 1 }); ouvrir(feuilleN()) },
   optduree: () => { gardeNeuve(); S.optj = S.neuve.j || 6; ouvrir('optduree') },
   optj: (j) => { S.optj = Math.max(1, +j); peindre() },
   optok: (j) => { S.neuve.j = +j; ouvrir('creer') },

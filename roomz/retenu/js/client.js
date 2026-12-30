@@ -27,7 +27,7 @@ function filDe(id) {
   msgs.push(r.opt && r.st === 'att' ? { me: 1, by: 'Tino', ...motOption(r), h: '9:42' } : r.st === 'att' ? { me: 1, by: 'Tino', t: `¡Genial! Te dejo el link ${tout ? 'de pago' : 'de la seña'}. Apenas se acredita, queda confirmada.`, fr: `Super ! Voici le lien ${tout ? 'de paiement' : 'de l’acompte'}. Dès qu’il est reçu, c’est confirmé.`, h: neuve ? '9:42' : '18:21', pay: acompte(r) }
     : { me: 1, by: 'Tino', t: `¡Listo! Tu reserva está confirmada. Te esperamos el ${numero(r.a)} desde las 14 h.`, fr: `C’est fait ! Votre réservation est confirmée. On vous attend le ${dd(r.a)} dès 14 h.`, h: '18:24' })
   if (!neuve) msgs.push(...demandes(r.id))
-  return S.fils[id] = { id, name: r.name, photo: r.photo, chan: ['instagram', 'messenger'].includes(r.chan) ? r.chan : 'whatsapp', h: neuve ? '9:42' : 'Hier', nb: 0, cat: r.st === 'att' && !r.opt ? 'pay' : 'tino', resa: r.id, msgs }
+  return S.fils[id] = { id, name: r.name, photo: r.photo, chan: ['instagram', 'messenger'].includes(r.chan) ? r.chan : 'whatsapp', h: neuve ? '9:42' : 'Hier', nb: 0, cat: r.st === 'att' && !r.opt ? 'pay' : 'tino', resa: r.id, tel: r.tel, msgs }
 }
 const convDe = (r) => !r || r.st === 'bloc' ? undefined : r.conv ? conv(r.conv) : S.convs.find((c) => c.resa === r.id) || conv('f-' + r.id)
 /** Dès qu'on lui écrit ou qu'on le range, il entre dans Discussions. */
@@ -41,7 +41,7 @@ const cleEcran = (e) => { if (e.s === 'ask' && tinoLa()) return 'tino'; const q 
 
 /* ── La fiche ── */
 const ou = (r) => r.st === 'ann' ? '' : r.b < AUJ ? `Parti le ${dd(r.b)}` : r.b === AUJ ? 'Part aujourd’hui' : r.a < AUJ || r.in ? 'Sur place' : r.a === AUJ ? 'Arrive aujourd’hui' : r.a === AUJ + 1 ? 'Arrive demain' : `Arrive dans ${r.a - AUJ} jours`
-const joindre = (c) => c.name[0] === '+' ? 'WhatsApp' : c.chan === 'whatsapp' ? `+54 9 388 555-0${100 + [...c.name].reduce((n, l) => (n * 7 + l.charCodeAt(0)) % 97, 3)}` : c.chan === 'instagram' ? '@' + (c.pseudo || sansAccent(c.name).replace(/[^a-z]+/g, '.')) : 'Messenger'
+const joindre = (c) => c.tel ? c.tel : c.name[0] === '+' ? 'WhatsApp' : c.chan === 'whatsapp' ? `+54 9 388 555-0${100 + [...c.name].reduce((n, l) => (n * 7 + l.charCodeAt(0)) % 97, 3)}` : c.chan === 'instagram' ? '@' + (c.pseudo || sansAccent(c.name).replace(/[^a-z]+/g, '.')) : 'Messenger'
 const extrasDe = (c) => S.extras.filter((x) => x.st !== 'neuf' && x.conv === c.id)
 const prenom = (c) => esc(/^(\+|Familia|Grupo|Club|Los|Escuela)/.test(c.name) ? c.name : c.name.split(' ')[0])
 const versFil = (c) => { const m = last(c); return carte(li({ av: `<span class="pic nu">${chan(c.chan, 40)}</span>`, t: c.cat === 'act' ? `<span class="ambre">${c.why}</span>` : CHAN[c.chan][0], s: `${m.me ? 'Vous : ' : ''}${esc(m.fr || m.t)}`, ds: c.h, a: `go chat:${c.id}` })) }
