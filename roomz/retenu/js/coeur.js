@@ -146,7 +146,6 @@ function peindre() {
   el.querySelectorAll('input,textarea').forEach((n) => { n.spellcheck = false; n.setAttribute('autocorrect', 'off') }) // ni souligné rouge, ni mot changé tout seul
   el.querySelectorAll('textarea').forEach(hauteur)
   el.querySelectorAll('[data-sc]').forEach((n) => { const p = garde[n.dataset.sc]; if (n.dataset.bas !== undefined) n.scrollTop = 1e6; else if (p) { n.scrollTop = p[0]; n.scrollLeft = p[1] } })
-  el.querySelectorAll('[data-voir]').forEach((n) => { const z = !garde[n.dataset.sc] && n.querySelector(n.dataset.voir); if (z) n.scrollTop = z.offsetTop - n.clientHeight / 2 })
   const j = el.querySelector('[data-centre] .on'); if (j) { const b = j.closest('[data-centre]'); if (!garde[b.dataset.sc] || peindre.jour !== S.jour) b.scrollLeft = j.offsetLeft - b.clientWidth / 2 + j.clientWidth / 2 }
   peindre.cle = cle; peindre.jour = S.jour
   if (window.TINO) TINO.placer(el)
@@ -261,21 +260,19 @@ const ACT = {
   resolu: (id) => { const c = conv(id); c.cat = 'tino'; c.nb = 0; S.fait++; dire('Réglé.') },
   // calendrier : le reste est dans glisse.js
   creer: (how) => {
-    gardeNeuve()
-    const { a, b } = S.neuve, opt = how === 'opt' ? finOpt(S.neuve) : 0, ch = chN(S.neuve), sup = supNeuve(S.neuve), tel = S.neuve.tel, nom = S.neuve.nom || tel, chez = S.neuve.fil; if (!tient(ch, a, b)) return
-    if (!nom) { const z = el.querySelector('#quic, #nom'); if (z) z.focus(); dire('Il manque le client.'); return }
-    const total = prixNeuve(S.neuve), c = S.neuve && S.neuve.conv && conv(S.neuve.conv), r = { id: 'n' + S.resas.length, name: nom, type: ch[0], ch, a, b, pers: persNeuve(S.neuve), total, sup, opt, paid: how === 'esp' ? total : 0, chan: c ? c.chan : 'whatsapp', st: how === 'esp' ? 'ok' : 'att', photo: c ? c.photo : '', conv: c ? c.id : undefined, tel }
+    const { a, b } = S.neuve, opt = how === 'opt' ? finOpt(S.neuve) : 0, ch = chN(S.neuve), sup = supNeuve(S.neuve), nom = texteDe('#nom') || (S.neuve && S.neuve.conv && S.neuve.nom); if (!tient(ch, a, b)) return
+    if (!nom) { const z = el.querySelector('#nom'); if (z) z.focus(); dire('Il manque le nom du voyageur.'); return }
+    const total = prixNeuve(S.neuve), c = S.neuve && S.neuve.conv && conv(S.neuve.conv), r = { id: 'n' + S.resas.length, name: nom, type: ch[0], ch, a, b, pers: persNeuve(S.neuve), total, sup, opt, paid: how === 'esp' ? total : 0, chan: c ? c.chan : 'whatsapp', st: how === 'esp' ? 'ok' : 'att', photo: c ? c.photo : '', conv: c ? c.id : undefined }
     // un lien au montant changé : au-delà du prix, la différence est un supplément, comme dans Encaisser
     const ac = how === 'lien' && S.neuve && S.neuve.ac; if (ac) { r.ac = ac; if (ac > total) { r.total = ac; r.sup = [...sup, ['Ajustement', ac - total]] } }
     S.resas.push(r); S.jour = +a; S.m = moisDe(+a); S.neuve = null
-    // une demande qui attend une réponse attend toujours, sauf si l'on réserve depuis sa conversation
-    const range = (k) => { if (chez || c.cat !== 'act') { c.drafts = null; c.cat = k } }
-    if (c) { const v = resa(c.resa); if (v && !v.conv) v.conv = c.id; c.resa = r.id; if (how === 'lien') { envoiLien(c, r, acompte(r) < r.total ? 0 : r.total); range('pay') } else if (opt) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', ...motOption(r), h: '9:42', neuf: 1 }); c.h = '9:42'; range('tino') } } else if (how === 'lien') r.lien = '9:42'
+    if (c) { c.resa = r.id; if (how === 'lien') { envoiLien(c, r, acompte(r) < r.total ? 0 : r.total); c.drafts = null; c.cat = 'pay' } else if (opt) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', ...motOption(r), h: '9:42', neuf: 1 }); c.h = '9:42'; c.drafts = null; c.cat = 'tino' } } else if (how === 'lien') r.lien = '9:42'
     fermer(() => dire(how === 'esp' ? `Réservé et payé. ${nomCh(r)} pour ${esc(nom)}.` : opt ? `Option posée, ${opt === AUJ ? 'jusqu’à ce soir' : `jusqu’au ${numero(opt)}`}.` : `Lien envoyé. ${ch.length > 1 ? 'Les chambres sont gardées' : 'La chambre est gardée'} 30 minutes.`))
   },
   confirme: (id) => { const r = resa(id); r.st = 'ok'; r.opt = 0; dire('Réservation confirmée.') },
   bloquer: () => { const { a, b } = S.neuve, ch = chN(S.neuve); if (!tient(ch, a, b)) return; for (const t of ch) S.resas.push({ id: 'f' + S.resas.length, name: 'Fermée', type: t, a, b, pers: 0, total: 0, paid: 0, chan: 'site', st: 'bloc', ferme: 1, photo: '' }); S.jour = +a; S.m = moisDe(+a); fermer(() => dire(`${nomTypes(ch)} : fermé du ${dd(a)} au ${dd(b)}`)) },
-  reserver: (id) => { const c = conv(id), v = { martina: { t: 'dbl', a: 20, b: 22 } }[id] || neuveDu(AUJ); S.neuve = { ...v, nom: c.name, conv: id, fil: 1 }; ouvrir('creer') },
+  reserver: (id) => { const c = conv(id), v = { martina: { t: 'dbl', a: 20, b: 22 } }[id] || premier(AUJ); S.neuve = { ...v, nom: c.name, conv: id }; ouvrir('creer') },
+  neuve: (x) => { const [k, v] = x.split('='); gardeNeuve(); S.neuve = { ...S.neuve, [k]: +v, ac: 0, dates: 1 }; if (S.neuve.b <= S.neuve.a) S.neuve.b = S.neuve.a + 1; peindre() },
   // chambres et options : on touche une case pour choisir ou changer, « + » en ajoute une, la croix la retire
   choisir: (x) => { gardeNeuve(); ouvrir('choisir', x) },
   choisi: (x) => { const [k, i, v] = x.split(':'), l = [...(k === 'ch' ? chN(S.neuve) : optN(S.neuve))]; l[+i] = k === 'ch' ? v : +v; S.neuve = { ...S.neuve, [k]: l, ac: 0 }; ouvrir(feuilleN()) },

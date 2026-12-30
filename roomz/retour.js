@@ -1,6 +1,6 @@
 /* Outil pour Adrien, pas une partie de l'app : revenir à la page de toutes les idées.
    Sur ordinateur, un bouton dans la marge ; sur téléphone, la ligne « Toutes les idées » de l'onglet Hôtel (data-a="idees").
-   Pour le retirer : ce fichier, ses trois <script> (retenu/app.html, app.html, quatre-idees/app.html) et les trois lignes data-a="idees". */
+   Pour le retirer : ce fichier, ses quatre <script> (retenu/app.html, mayeul/app.html, app.html, quatre-idees/app.html) et les lignes data-a="idees". */
 (() => {
   const url = new URL('index.html', document.currentScript.src.split('?')[0]).href
   document.addEventListener('click', (e) => { if (e.target.closest('[data-a="idees"]')) top.location.href = url })
