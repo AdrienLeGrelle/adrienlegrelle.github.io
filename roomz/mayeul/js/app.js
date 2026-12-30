@@ -20,10 +20,9 @@ const APP = {
   ecrans: {
     /* L'accueil est celui de « Solde » (1), vu avec Mayeul le 29/12 : le grand chiffre, les quatre boutons ronds, qui attend, qui arrive, ce que Tino a fait */
     accueil: () => {
-      const n = TOT - occ(AUJ).length, sem = S.resas.filter((r) => r.st === 'ok' && r.a <= AUJ + 7 && r.b > AUJ && reste(r))
-      const v = [['Ce soir', n ? `${n}<small> libre${n > 1 ? 's' : ''}</small>` : 'Complet', `${occ(AUJ).length} chambres prises sur ${TOT}. ${n ? phraseLibre(AUJ) : ''}`, 'go calendrier'], ['Encaissé en décembre', fmt(encaisse()), `${directs()} réservations en direct, 0 commission`, 'go chiffres'], ['À encaisser cette semaine', fmt(somme(sem, reste)), pluriel(sem.length, 'client'), 'go encaisser']]
+      const v = [['Ce soir', `${occ(AUJ).length}<small>/${TOT}</small>`, phraseLibre(AUJ), 'go calendrier'], ['Encaissé en décembre', fmt(encaisse()), `${directs()} réservations en direct, 0 commission`, 'go chiffres'], ['Tino, ce matin', `${S.log.length}`, S.ob.fini ? 'réponses sans vous' : 'Il s’installe', 'go tino']]
       return `<header class="tete1 bleu"><button data-a="go membre:ines" aria-label="Votre profil" class="i44">${ava(S.equipe[0], 40, false)}</button><button class="input" data-a="go cherche">${ic('search', 20)}<span>Chercher</span></button>${ib('trendUp', 'go chiffres', 'Chiffres du mois', 'plein')}</header>
-      <main class="ecran avecnav" data-sc="a"><div class="bleu"><div class="soldes" data-sc="s" data-garde>${v.map((x) => `<button data-a="${x[3]}"><span class="doux">${x[0]}</span><b class="f0">${x[1]}</b><span class="f5 doux">${x[2]}</span></button>`).join('')}</div><div class="pts">${v.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+      <main class="ecran avecnav" data-sc="a"><div class="bleu"><div class="soldes" data-sc="s" data-garde>${v.map((x) => `<button data-a="${x[3]}"><span class="fort">${x[0]}</span><b class="f0">${x[1]}</b><span class="fort">${x[2]}</span></button>`).join('')}</div><div class="pts">${v.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
       <div class="gestes">${[[ic('plus', 24), 'Réserver', 'sheet creer'], [ic('card', 24), 'Encaisser', 'go encaisser'], [ic('calendar', 24), 'Calendrier', 'go calendrier'], [tino(36), 'Tino', 'go ask']].map((g) => `<button data-a="${g[2]}"><span>${g[0]}</span>${g[1]}</button>`).join('')}</div></div>
       ${pausee()}${sec('À vous de répondre', carteUrgences())}
       ${ligneTinoAccueil()}
