@@ -36,9 +36,9 @@ const feuilleJoindre = (c) => {
 const feuillePhotos = (c) => `<div class="tete-f">${ib('chevL', `sheet joindre:${c.id}`, 'Retour', 'plein')}<div><h2>Quelle photo ?</h2></div></div><div class="photos">${PHOTOS.map(([k]) => `<button data-a="photo ${c.id}:${k}">${vue(k)}<small>${IMAGES[k][0]}</small></button>`).join('')}</div>`
 const feuilleLien = (c) => {
   const r = resaDue(c), retour = `<div class="tete-f">${ib('chevL', `sheet joindre:${c.id}`, 'Retour', 'plein')}<div><h2>Lien de paiement</h2><p class="doux">${esc(c.name)}</p></div></div>`
-  if (r) return `${retour}${carteMP(aEncaisser(r), motifLien(r, aEncaisser(r)))}${addition(r)}${btn('Envoyer', `lienok ${c.id}`, 'pri large', 'send')}`
+  if (r) return `${retour}${carteMP(aEncaisser(r), motifLien(r, aEncaisser(r)))}${addition(r)}${btn('Préparer le message', `lienok ${c.id}`, 'pri large')}`
   const { n, m } = S.libre
-  return `${retour}${carteMP(n, m || 'Paiement')}<div class="bande mt12">${c.resa ? '' : `<button class="puce" data-a="reserver ${c.id}">${ic('bed', 18)}Chambre et dates</button>`}${pucesMotif(m)}</div>${pave('montant', '000')}<button class="btn pri large mt12" data-a="lienok ${c.id}" ${n ? '' : 'disabled'}>${n ? `${ic('send', 20, 2.2)}Envoyer` : 'Tapez le montant'}</button>`
+  return `${retour}${carteMP(n, m || 'Paiement')}<div class="bande mt12">${c.resa ? '' : `<button class="puce" data-a="reserver ${c.id}">${ic('bed', 18)}Chambre et dates</button>`}${pucesMotif(m)}</div>${pave('montant', '000')}<button class="btn pri large mt12" data-a="lienok ${c.id}" ${n ? '' : 'disabled'}>${n ? 'Préparer le message' : 'Tapez le montant'}</button>`
 }
 
 /* Maquette : quelques secondes après l'envoi, le client paie. La carte passe de « En attente » à « Payé ». */
@@ -47,7 +47,7 @@ const paieBientot = (c, m, du, solde) => {
   const s = S
   setTimeout(() => {
     if (S !== s || m.vieux || !du()) return
-    repond(c, 'Listo, ya pagué ✅', 'C’est bon, j’ai payé.', 0, () => {
+    repond(c, enAnglais(c) ? 'Done, I just paid ✅' : 'Listo, ya pagué ✅', 'C’est bon, j’ai payé.', 0, () => {
       if (S !== s || m.vieux || !du()) return
       m.ok = 1; solde(); S.log.unshift(['9:42', `${esc(c.name)} a payé`, `${fmt(m.pay)} · Mercado Pago`, c.id])
       const f = document.activeElement, tape = f && f.matches('textarea,input') && f.value

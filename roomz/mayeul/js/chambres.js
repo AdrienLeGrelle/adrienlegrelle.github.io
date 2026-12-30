@@ -69,7 +69,8 @@ const ouvreTino = () => bouge('avant', () => {
 const obSuite = ACT.ob
 Object.assign(ACT, {
   rencontre: ouvreTino,
-  go: ((f) => (x) => { if (x === 'tino' && entree() && !tinoLa()) ouvreTino(); else f(x) })(ACT.go),
+  // tant que Tino n'est ni installé ni remis à plus tard, tout ce qui mène à lui mène à son installation
+  go: ((f) => (x) => { if (['ask', 'tino'].includes(x) && !tinoLa()) ouvreTino(); else f(x) })(ACT.go),
   reprendre: () => { S.ob.fini = false; ouvreTino() },
   revoir: ((f) => () => { S.g = gNeuf(); f() })(ACT.revoir),
   ob: (d) => {

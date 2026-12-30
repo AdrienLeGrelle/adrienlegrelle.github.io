@@ -1,0 +1,4 @@
+/* Le résumé de Tino, sous « Voyageur arrivé » */
+.bref{padding:14px 16px 16px}.bref h3{display:flex;align-items:center;gap:8px;margin-bottom:8px}.bref .prev{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--filet);color:var(--att);font-weight:600}.bref .prev .ic{margin-top:2px}
+/* Le message du lien, qu'on corrige avant de l'envoyer */
+.input.brou{height:auto;align-items:flex-start;padding:12px 16px;border-radius:var(--r-carte)}.input.brou textarea{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--t);font:inherit;font-size:max(16px,1em);resize:none;outline:0}.input.brou .ic{margin-top:2px}#broufr{margin-bottom:16px}#broufr:empty{margin:0 0 8px}

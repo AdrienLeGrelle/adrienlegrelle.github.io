@@ -1,0 +1,12 @@
+/* Discussions par importance (js/priorite.js) et une couleur de bulle par expéditeur */
+.nav [data-a="go discussions"] em{background:var(--notif);color:var(--notif-t)}
+.rai{display:block;font-size:15px;line-height:20px;letter-spacing:-.23px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rai .ambre{font-weight:600}
+.wa-c .l2>.txt{flex:1;min-width:0}.wa-c .rai+.ap{-webkit-line-clamp:1}
+.zero{--av:-.45s;animation:voile-s .2s both,zero-f .3s 1.9s both}@keyframes zero-f{to{opacity:0}}
+
+/* Qui a écrit, dans toutes les applis (Adrien et Mayeul, 29/12) : vert, l'hôtel ; orange, Tino ; neutre, le client */
+#app{--b-nous:#144d37;--b-tino:#51301a;--b-tino-n:#ffb98a;--b-texte:#fff}#app.clair{--b-nous:#d9fdd3;--b-tino:#ffe2cd;--b-tino-n:#9a4a12;--b-texte:#0a0a0a}
+#app :is(.wa,.ig) .bulle.moi{background:var(--b-nous);color:var(--b-texte)}
+#app :is(.wa,.ig) .bulle.de-tino{background:var(--b-tino);color:var(--b-texte)}#app .de-tino .par{color:var(--b-tino-n);opacity:1}
+/* ce qu'il propose est encore à lui : même couleur, en pointillés */
+#app :is(.wa,.ig) .idees .fantome{background:color-mix(in srgb,var(--b-tino) 45%,transparent);border-color:color-mix(in srgb,var(--b-tino-n) 60%,transparent)}

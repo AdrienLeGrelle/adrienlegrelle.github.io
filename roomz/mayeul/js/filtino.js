@@ -1,5 +1,5 @@
 /* Parler à Tino (Adrien, 27/12, repris de « Fil ») : il est épinglé en haut de Discussions, et on lui écrit comme à un contact WhatsApp.
-   C'est la même conversation partout : la barre de l'accueil, l'onglet Tino et Discussions ouvrent `ask`. */
+   C'est la même conversation partout : l'onglet Tino, la barre de l'accueil et Discussions ouvrent `ask`. */
 /* Les suggestions, dans l'ordre d'Adrien (29/12). La dernière pousse à en dire le plus possible à Tino. Avec une action, on y va tout droit ; sinon c'est une question. */
 const SUGG = [['Qui arrive aujourd’hui ?'], ['Teste mon style d’écriture', 'go style'], ['Fais-moi les comptes'], ['Continuer à te former', 'former']]
 const sugg = (k = '') => SUGG.map(([t, a]) => `<button class="${k}" data-a="${!a ? `ask ${esc(t)}` : S.ob.fini ? a : 'reprendre'}">${t}</button>`).join('')
@@ -50,39 +50,24 @@ function peintAsk() {
   const w = f.closest('.wa'); w.querySelector('.qui small').innerHTML = n.querySelector('.qui small').innerHTML
   const b = n.querySelector('.a-saisie .bande'); if (b && !w.querySelector('.a-saisie .bande')) w.querySelector('.a-saisie').prepend(b)
 }
-/** Lui écrire avant la fin de l'installation, c'est la remettre à plus tard : on a tout de suite ses deux côtés, jamais une conversation sans issue. */
+/** Lui parler avant la fin de l'installation, c'est la remettre à plus tard. */
 const sansIssue = () => { if (!tinoLa()) S.ob.tard = true }
 function demander(t) {
   sansIssue()
   S.ask.forEach((m) => { delete m.neuf }); S.ask.push({ me: 1, t, neuf: 1 }); S.pense = true
   const z = el.querySelector('#q'); if (z) { hauteur(z); plein(z) }
-  if (cur().s !== 'ask' && !el.querySelector('.a-fil')) bouge('avant', () => { S.sheet = null; S.pile.push({ s: 'ask' }) }); else { if (el.querySelector('.feuille')) { S.sheet = null; peindre() } else peintAsk(); versTino('ask') }
+  if (cur().s !== 'ask' && !el.querySelector('.a-fil')) bouge('avant', () => { S.sheet = null; S.pile.push({ s: 'ask' }) }); else { if (el.querySelector('.feuille')) { S.sheet = null; peindre() } else peintAsk() }
   const s = S; setTimeout(() => { if (S !== s) return; S.ask.forEach((m) => { delete m.neuf }); S.pense = false; S.ask.push({ ...repliquer(t), neuf: 1 }); peintAsk() }, 1100)
 }
 
-/* ── Son onglet et sa conversation : deux côtés, comme une fiche client. À gauche ses messages, à droite Tino.
-   Glisser jusqu'à lui, c'est comme toucher son onglet : la barre du bas arrive avec lui et on est vraiment dans l'onglet. ── */
+/* Son onglet ouvre cette conversation ; l'engrenage en haut à droite, ses réglages (écran `tino` : formation, besoins, capacités, règles), aussi dans Hôtel (Adrien et Mayeul, 29/12). */
 const tinoLa = () => S.ob.fini || S.ob.tard
-const duoTino = (page) => { const k = cur().s === 'tino'; return `<div class="duo-c duo-a"><section class="cote cote-w" ${k ? 'inert' : ''}>${filTino()}</section><section class="cote cote-t" ${k ? '' : 'inert'}>${page}</section></div>${reperes('Tino', 'go tino', 'go ask', +k)}` }
-function passeTino(k) {
-  const s = k ? 'tino' : 'ask'; if (cur().s === s) return
-  S.pile = k ? [{ s }] : [{ s: 'tino' }, { s }]; el.classList.toggle('sur-fil', !k); teinte(); jaugeMonte()
-  if (k && document.activeElement) document.activeElement.blur()
-}
-/** Déjà chez lui ? On glisse. */
-function versTino(s) { if (!['tino', 'ask'].includes(s) || !el.querySelector('.duo-a') || cur().s === s) return false; if (S.sheet) { S.sheet = null; peindre() } glisserVers(s === 'ask' ? 0 : 1); return true }
-function tinoApres(e) {
-  const t = el.querySelector('.duo-a'), n = el.querySelector(':scope>.nav'); if (n) { n.classList.toggle('suit', !!t); if (!t) { n.style.transform = ''; n.inert = false } }
-  if (!t) return
-  brancher(t, +(e.s === 'tino'), passeTino); if (e.s === 'ask') entrouvre(t, 'entrouvertT')
-}
 
 /* ── Sa ligne, toujours la première ── */
 const derAsk = () => { const m = S.ask[S.ask.length - 1]; return S.pense ? '<em class="tp">écrit…</em>' : (m.me ? vu2(1) + ' ' : '') + esc(m.t) }
-const ligneTino = (b) => {
-  if (!['act', 'agent', 'all'].includes(S.filtre)) return ''
-  const neuf = !S.ob.fini && !S.ob.tard, m = S.ask[S.ask.length - 1]
-  if (b !== 'whatsapp') return `<button class="ig-ligne" data-a="${neuf ? 'reprendre' : 'go ask'}"><span class="t-ava">${tino(56)}</span><span><b>Tino</b><small class="${neuf ? 'nv' : ''}">${neuf ? 'On fait connaissance ?' : S.pense ? 'écrit…' : (m.me ? 'Vous : ' : '') + esc(m.t)}</small><time>· 9:42</time></span>${neuf ? '<i></i>' : ic('pin', 17)}</button>`
+const ligneTino = () => {
+  if (!['act', 'agent', 'all'].includes(filtreVu())) return ''
+  const neuf = !S.ob.fini && !S.ob.tard
   return `<button class="wa-ligne" data-a="${neuf ? 'reprendre' : 'go ask'}"><span class="t-ava">${tino(56)}</span><span class="wa-c"><span class="l1"><b>Tino</b><time class="${neuf ? 'nv' : ''}">9:42</time></span><span class="l2"><span class="ap">${neuf ? 'Je commence aujourd’hui. On fait connaissance ?' : derAsk()}</span>${neuf ? '<i>1</i>' : ic('pin', 17)}</span></span></button>`
 }
 
@@ -95,8 +80,8 @@ const filTino = () => `<div class="wa"><div class="wa-fond"></div><div class="wa
   const a = S.ask[i - 1], b = S.ask[i + 1]
   return `<div class="bulle ${m.me ? 'moi' : 'eux'} ${!a || !a.me !== !m.me ? 'tete' : ''} ${!b || !b.me !== !m.me ? 'queue' : ''} ${m.neuf ? 'neuf' : ''}">${esc(m.t)}<span class="cale ${m.me ? 'l' : ''}"></span><time>9:42${m.me ? vu2(1) : ''}</time></div>${b ? '' : suiteAsk(m)}`
 }).join('')}${S.pense ? '<div class="bulle eux tete queue tape neuf"><i></i><i></i><i></i></div>' : ''}${S.ask.length < 2 ? `<div class="r-choix">${sugg()}</div>` : ''}</div>
-  <header class="wa-tete"><button class="verre retour" data-a="back" aria-label="Retour">${ico(P.chevL, 26, 2.3)}</button><button class="qui" data-a="go tino">${tino(38)}<span><b>Tino</b><small>${S.pense ? '<em>écrit…</em>' : 'en ligne'}</small></span></button></header>
+  <header class="wa-tete"><button class="verre retour" data-a="back" aria-label="Retour">${ico(P.chevL, 26, 2.3)}</button><button class="qui" data-a="go tino">${tino(38)}<span><b>Tino</b><small>${S.pense ? '<em>écrit…</em>' : 'en ligne'}</small></span></button><button class="verre retour" data-a="go tino" aria-label="Réglages de Tino">${ic('reglages', 22)}</button></header>
   <footer class="wa-saisie saisie a-saisie">${S.ask.length < 2 ? '' : `<div class="bande">${sugg('puce verre')}</div>`}<label class="verre champ"><textarea id="q" rows="1" enterkeyhint="send" autocomplete="off" placeholder="Écrivez à Tino" aria-label="Message à Tino"></textarea></label><button class="rd vert vide" data-a="sheet vocal" aria-label="Vocal">${pleinMic(20)}</button><button class="rd vert partir" data-a="dicter" aria-label="Envoyer">${pleinAvion(20)}</button></footer></div>`
-COMMUN.ask = () => tinoLa() ? APP.ecrans.tino() : filTino()
+COMMUN.ask = () => filTino()
 // déplier sur place : ni le reste du fil, ni le défilement ne bougent
 ACT.cpt = () => { S.cpt = !S.cpt; const n = el.querySelector('.cpt'); if (n) n.innerHTML = typo(comptes()) }

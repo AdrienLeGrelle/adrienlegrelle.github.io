@@ -2,15 +2,6 @@
    à gauche sa conversation, dans son application, à droite tout ce qu'on sait de lui et l'encaissement (sens voulu par Adrien : d'une conversation, on glisse vers la fiche). On passe de l'un à l'autre du doigt. */
 const COTES = ['chat', 'client']
 const MES = ['diciembre', 'enero', 'febrero', 'marzo', 'abril']
-/* Ce qu'il a dit dans ses messages et qui sert à l'accueil */
-const SAVOIR = {
-  torres: [['clock', 'Arrive vers 15 h', 'En voiture, depuis Salta'], ['users', 'Vient avec ses enfants', 'A demandé le parking']],
-  emily: [['clock', 'Arriverait tard, vers 22 h', 'A demandé le petit-déjeuner'], ['langue', 'Parle anglais', 'Tino lui répond en anglais']],
-  lucas: [['info', 'Voyage avec son chien', 'N’a pas encore donné ses dates']],
-  ramon: [['alert', 'Pas d’eau chaude', 'Signalé ce matin à 9:31']],
-  graciela: [['alert', 'Ne peut plus venir le 28', 'Demande si on rend l’acompte']],
-  agustin: [['card', 'A dit qu’il payait', 'Ce matin à 9:24']],
-}
 
 /* ── Qui est-ce ? ── */
 /** Une réservation sans fil dans Discussions a quand même sa conversation : celle où elle a été confirmée. */
@@ -37,7 +28,7 @@ const principale = (c) => { const l = resasDe(c), p = l.find((r) => r.id === c.r
 /** Le client de cet écran : sa réservation et sa conversation, quel que soit l'endroit d'où l'on vient. */
 const quiEst = (e) => { const r0 = resa(e.r) || (e.s === 'client' && resa(e.a)) || null, c = r0 ? convDe(r0) : conv(e.a); return { c, r: r0 || (c && principale(c)) || null } }
 const deuxCotes = (e) => { if (!COTES.includes(e.s) || entree()) return null; const q = quiEst(e); return q.c && (q.r || q.c.cat !== 'perso') ? q : null }
-const cleEcran = (e) => { if (e.s === 'ask' && tinoLa()) return 'tino'; const q = deuxCotes(e); return q ? 'duo' + q.c.id : e.s + (e.a || '') }
+const cleEcran = (e) => { const q = deuxCotes(e); return q ? 'duo' + q.c.id : e.s + (e.a || '') }
 
 /* ── La fiche ── */
 const ou = (r) => r.st === 'ann' ? '' : r.b < AUJ ? `Parti le ${dd(r.b)}` : r.b === AUJ ? 'Part aujourd’hui' : r.a < AUJ || r.in ? 'Sur place' : r.a === AUJ ? 'Arrive aujourd’hui' : r.a === AUJ + 1 ? 'Arrive demain' : `Arrive dans ${r.a - AUJ} jours`
@@ -46,14 +37,15 @@ const extrasDe = (c) => S.extras.filter((x) => x.st !== 'neuf' && x.conv === c.i
 const prenom = (c) => esc(/^(\+|Familia|Grupo|Club|Los|Escuela)/.test(c.name) ? c.name : c.name.split(' ')[0])
 const versFil = (c) => { const m = last(c); return carte(li({ av: `<span class="pic nu">${chan(c.chan, 40)}</span>`, t: c.cat === 'act' ? `<span class="ambre">${c.why}</span>` : CHAN[c.chan][0], s: `${m.me ? 'Vous : ' : ''}${esc(m.fr || m.t)}`, ds: c.h, a: `go chat:${c.id}` })) }
 function fiche({ r, c }) {
-  const l = SAVOIR[c.id] || [], x = extrasDe(c), autres = resasDe(c).filter((y) => y !== r), actif = r && r.st !== 'ann'
+  const x = extrasDe(c), autres = resasDe(c).filter((y) => y !== r), actif = r && r.st !== 'ann'
   const libre = btn('Encaisser un montant', `libre tap:${r ? r.id : c.id}`, '', 'card')
   return `${haut('', '<span class="i44"></span>')}<main class="ecran fiche-c" data-sc="p">
     <div class="centre">${ava(c, 88, false)}<h2 class="f2 mt12">${esc(c.name)}</h2><p class="doux">${esc(joindre(c))}</p><p class="mt8 etats">${r ? `${etat(r)}${ou(r) ? `<span class="doux">${ou(r)}</span>` : ''}` : `<span class="doux">${statut(c) || 'Pas de réservation'}</span>`}</p></div>
     ${actif ? ficheActions(r) + (reste(r) ? '' : `<div class="pile-b mt8">${libre}</div>`) : `<div class="pile-b mt16">${btn(`Réserver pour ${prenom(c)}`, `reserver ${c.id}`, 'pri', 'calendar')}${libre}</div>`}
+    ${carteBref({ r, c })}
     <div class="mt24 vers-l">${versFil(c)}</div>
     ${r ? `<div class="mt12">${ficheDetail(r)}</div>` : ''}
-    ${l.length || c.want && !r ? sec('À savoir', carte(c.want && !r ? li({ i: 'bed', t: 'Ce qu’il cherche', s: c.want }) : '', l.map(([i, t, s]) => li({ i, t, s })))) : ''}
+    ${c.want && !r ? sec('À savoir', carte(li({ i: 'bed', t: 'Ce qu’il cherche', s: c.want }))) : ''}
     ${r ? ficheCompte(r) : ''}${x.length ? sec('Hors réservation', carte(x.map(liExtra))) : ''}
     ${autres.length ? sec('Ses autres séjours', carte(autres.map((y) => li({ i: 'calendar', t: sejour(y), s: motEtat(y), a: `go client:${y.id}` })))) : ''}
     ${actif ? ficheReste(r) : ''}
@@ -117,7 +109,7 @@ function versClient(s, a) {
   if (S.sheet || autre) { S.sheet = null; peindre() }
   glisserVers(COTES.indexOf(s)); return true
 }
-/** La première fois, la page s'entrouvre : on voit qu'il y a quelque chose à droite, sa fiche ou l'écran de Tino. */
+/** La première fois, la page s'entrouvre : on voit qu'il y a quelque chose à droite : sa fiche. */
 function entrouvre(t, fait) {
   if (S[fait] || calme || Q.has('fixe')) return
   S[fait] = true; const l = [...t.children].map((n) => n.animate([{ transform: 'none' }, { transform: 'translateX(-56px)', offset: .4 }, { transform: 'translateX(-56px)', offset: .55 }, { transform: 'none' }], { duration: 1000, delay: 550, easing: 'cubic-bezier(.3,.8,.3,1)' })), stop = () => l.forEach((x) => x.cancel())
@@ -130,7 +122,7 @@ document.addEventListener('pointermove', (e) => { if (!tireR || tireR.fait || e.
 document.addEventListener('pointerup', () => { if (tireR && tireR.fait) avale = performance.now(); tireR = null })
 document.addEventListener('pointercancel', () => { tireR = null })
 function cliApres(e) {
-  const t = el.querySelector('.duo-c:not(.duo-a)'); if (!t) return
+  const t = el.querySelector('.duo-c'); if (!t) return
   brancher(t, COTES.indexOf(e.s), passeCote)
   if (e.s === 'chat') entrouvre(t, 'entrouvert')
 }

@@ -26,7 +26,7 @@ COMMUN.code = () => `${haut('')}${pageEntree(`<h1 class="f2">Votre code</h1><div
 const entree = () => !!S.entree && !S.ob.fini
 const rNeuf = () => ({ msgs: [], q: null, pas: 0, tape: false, fini: false, chambres: 8 })
 const derTino = () => { const m = [...S.r.msgs].reverse().find((x) => x.t); return m ? (m.me ? vu2(1) + ' ' : '') + esc(m.t) : 'Bonjour ! On fait connaissance ?' }
-const teteWA = (nom = 'Discussions') => `<div class="grand"><h1>${nom}</h1><span class="gd">${ib('camera', 'rien', 'Photo', 'plein')}<button class="i44 vert-p" data-a="sheet creer" aria-label="Nouvelle réservation">${ic('plus', 24, 2.4)}</button></span></div><button class="input large" data-a="go cherche" style="height:44px">${ic('search', 18)}<span>Rechercher</span></button>`
+const teteWA = () => `<div class="grand"><h1>Discussions</h1><span class="gd">${ib('camera', 'rien', 'Photo', 'plein')}<button class="i44 vert-p" data-a="sheet creer" aria-label="Nouvelle réservation">${ic('plus', 24, 2.4)}</button></span></div><button class="input large" data-a="go cherche" style="height:44px">${ic('search', 18)}<span>Rechercher</span></button>`
 const listeEntree = () => {
   const l = S.convs.filter((c) => c.chan === 'whatsapp' && (S.filtreWA !== 'nl' || c.nb)), nl = S.convs.filter((c) => c.chan === 'whatsapp' && c.nb).length + (S.r.msgs.length ? 0 : 1)
   return `<main class="ecran avecnav wa-l" data-sc="wa">${teteWA()}<div class="bande mt8"><button class="puce ${S.filtreWA === 'nl' ? '' : 'on'}" data-a="filtrewa">Toutes</button><button class="puce ${S.filtreWA === 'nl' ? 'on' : ''}" data-a="filtrewa nl">Non lues ${nl ? `<i>${nl}</i>` : ''}</button></div>
@@ -125,8 +125,6 @@ Object.assign(ACT, {
   filtrewa: (f) => { S.filtreWA = f; peindre() },
   rencontre: ouvreRencontre, rdit: (t) => rRepond(t === 'chambres' ? pluriel(S.r.chambres, 'chambre') : t), renvoie: () => rRepond(texteDe('#rep')),
   rch: (d) => { S.r.chambres = Math.max(1, Math.min(99, S.r.chambres + +d)); el.querySelector('.r-pas b').textContent = S.r.chambres },
-  // tant que Tino n'est pas installé ni remis à plus tard, son onglet mène à sa conversation
-  go: (x) => { if (x === 'ask') sansIssue(); if (x === 'tino' && entree() && !tinoLa()) ouvreRencontre(); else avant.go(x) },
   ob: (d) => { if (S.r.fini && S.ob.n === 1 && +d < 0) { S.r.fini = false; bouge('arriere', () => { S.pile = [{ s: 'discussions' }, { s: 'rencontre' }] }); return } avant.ob(d) },
   plustard: () => { if (!entree()) { avant.plustard(); return } S.ob.tard = true; bouge('fondu', () => { S.pile = [{ s: 'discussions' }] }) },
   reprendre: () => { if (entree()) ouvreRencontre(); else avant.reprendre() },

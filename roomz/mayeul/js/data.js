@@ -73,16 +73,19 @@ const RESAS = () => [
   ['p7', 'Inés y Tomás', 'sui', 7, 11, 2, 100, 'whatsapp', 'ok', 'women/3'], ['p8', 'Booking', 'dbl', 8, 12, 2, 0, 'booking', 'bloc', ''],
   ['p9', 'Escuela 24', 'dor', 10, 13, 6, 30, 'whatsapp', 'ok', ''], ['p10', 'Rocío Paz', 'dbl', 11, 14, 2, 100, 'messenger', 'ok', 'women/47'],
   ['p11', 'Familia Cruz', 'cab', 11, 14, 4, 100, 'whatsapp', 'ok', 'women/60'], ['p12', 'Leo Funes', 'sui', 12, 14, 2, 50, 'instagram', 'ok', 'men/5'],
+  // deux groupes qui remplissent l'hôtel, pour que « Complet » ait des jours à montrer : le réveillon et le carnaval
+  ['aguirre', 'Familia Aguirre', 'dor', 31, 33, 20, 100, 'whatsapp', 'ok', 'women/62'], ['duendes', 'Comparsa Los Duendes', 'dor', 68, 70, 22, 30, 'whatsapp', 'ok', ''],
 ].map(([id, name, type, a, b, pers, pct, ch, st, photo, conv]) => {
-  const total = T[type].prix * (b - a)
+  const plus = { aguirre: ['dor', 'dor', 'dbl', 'dbl', 'sui', 'cab'], duendes: ['dor', 'dbl', 'dbl', 'dbl', 'sui', 'cab', 'cab'] }[id]
+  const total = (plus || [type]).reduce((n, t) => n + T[t].prix, 0) * (b - a)
   // deux clients ont pris des options sur place, pas encore payées
   const sup = { torres: [['Dîner', 72000, 4]], paula: [['Départ tardif', 20000, 1]] }[id]
-  return { id, name, type, a, b, pers, total: total + (sup || []).reduce((n, x) => n + x[1], 0), paid: total * pct / 100, chan: ch, st, photo, conv, sup }
+  return { id, name, type, a, b, pers, total: total + (sup || []).reduce((n, x) => n + x[1], 0), paid: total * pct / 100, chan: ch, st, photo, conv, sup, ...(plus ? { ch: plus } : {}) }
 })
 
 /* ── Les conversations : espagnol pour le voyageur, français pour l'hôtelière ── */
 const CONVS = () => [
-  { id: 'martina', name: 'Martina López', photo: 'women/63', chan: 'whatsapp', h: '9:38', nb: 1, cat: 'act', why: 'Dernière double', whyLong: 'C’est la dernière double sur ces dates : Tino ne la promet jamais sans vous.',
+  { id: 'martina', name: 'Martina López', photo: 'women/63', chan: 'whatsapp', h: '9:38', nb: 1, cat: 'act', pour: 20, why: 'Dernière double', whyLong: 'C’est la dernière double sur ces dates : Tino ne la promet jamais sans vous.',
     msgs: [{ t: '¡Hola! ¿Tienen lugar el 20 y 21 de diciembre? Somos 2 😊', fr: 'Bonjour ! Vous avez de la place les 20 et 21 décembre ? On est 2.', h: '9:38' }],
     want: 'Double · 20 → 22 déc. · 2 pers.',
     drafts: [{ t: '¡Hola Martina! Sí, nos queda una habitación doble para el 20 y 21: $ 190.000 las dos noches, con desayuno. ¿Te la reservo?', fr: 'Bonjour Martina ! Oui, il nous reste une double pour le 20 et le 21 : 190 000 $ les deux nuits, petit-déjeuner compris. Je vous la réserve ?' },
@@ -100,16 +103,16 @@ const CONVS = () => [
   { id: 'ibarra', name: 'Familia Ibarra', photo: 'men/64', chan: 'whatsapp', h: '8:47', nb: 1, cat: 'act', why: 'Allergie grave', whyLong: 'Santé : Tino ne promet rien sans vous.', resa: 'ibarra',
     msgs: [{ t: 'Buen día, llegamos mañana. Mi hijo es alérgico a las nueces, ¿el desayuno es seguro?', fr: 'Bonjour, on arrive demain. Mon fils est allergique aux noix, le petit-déjeuner est sans danger ?', h: '8:47' }, { note: 'C’est une question de santé. Je ne réponds pas à votre place.' }],
     drafts: [{ t: '¡Buen día! Gracias por avisar. Le preparamos el desayuno aparte, sin nueces ni frutos secos.', fr: 'Bonjour ! Merci de prévenir. On lui prépare son petit-déjeuner à part, sans noix ni fruits secs.' }], rep: ['Qué tranquilidad, mil gracias', 'Quel soulagement, mille mercis.'] },
-  { id: 'beatriz', name: 'Beatriz Salas', photo: 'women/48', chan: 'whatsapp', h: '8:41', nb: 1, cat: 'act', why: 'Demande une remise', whyLong: 'Vos prix, c’est vous : Tino ne fait jamais de remise seul.',
+  { id: 'beatriz', name: 'Beatriz Salas', photo: 'women/48', chan: 'whatsapp', h: '8:41', nb: 1, cat: 'act', pour: 40, why: 'Demande une remise', whyLong: 'Vos prix, c’est vous : Tino ne fait jamais de remise seul.',
     msgs: [{ t: 'Hola! Si nos quedamos 5 noches en enero, ¿nos hacés precio?', fr: 'Bonjour ! Si on reste 5 nuits en janvier, vous nous faites un prix ?', h: '8:41' }, { note: 'Une remise, c’est vous qui décidez.' }],
     drafts: [{ t: '¡Hola Beatriz! Por 5 noches te hago un 10 % de descuento. ¿Qué fechas estás mirando?', fr: 'Bonjour Beatriz ! Pour 5 nuits, je vous fais 10 % de remise. Quelles dates regardez-vous ?' }, { t: '¡Hola Beatriz! El precio es el mismo, pero te regalo la salida tardía el último día 😊', fr: 'Bonjour Beatriz ! Le prix reste le même, mais je vous offre le départ tardif le dernier jour.' }], rep: ['¡Genial! Lo hablo con mi marido', 'Super ! J’en parle à mon mari.'] },
   { id: 'mateus', name: 'Mateus Rocha', photo: 'men/34', chan: 'instagram', h: '8:35', nb: 1, cat: 'act', why: 'Propose un partenariat', whyLong: 'Il veut une nuit offerte contre des photos : à vous de voir.',
     msgs: [{ t: 'Hola! Soy fotógrafo de viajes. ¿Les interesa una noche a cambio de fotos del hotel?', fr: 'Bonjour ! Je suis photographe de voyage. Une nuit contre des photos de l’hôtel, ça vous intéresse ?', h: '8:35' }],
     drafts: [{ t: '¡Hola Mateus! Me interesa. ¿Me mandás algunos trabajos tuyos?', fr: 'Bonjour Mateus ! Ça m’intéresse. Vous m’envoyez quelques-unes de vos photos ?' }], rep: ['¡Claro! Ahora te paso', 'Bien sûr ! Je vous envoie ça.'] },
-  { id: 'tomas', name: 'Tomás Aguirre', photo: 'men/45', chan: 'whatsapp', h: '8:30', nb: 2, cat: 'act', why: 'Groupe de 14', whyLong: 'Il faudrait presque tout l’hôtel : Tino vous laisse décider.',
+  { id: 'tomas', name: 'Tomás Aguirre', photo: 'men/45', chan: 'whatsapp', h: '8:30', nb: 2, cat: 'act', pour: 75, why: 'Groupe de 14', whyLong: 'Il faudrait presque tout l’hôtel : Tino vous laisse décider.',
     msgs: [{ t: 'Buenas! Somos 14, un grupo de ciclistas', fr: 'Bonjour ! On est 14, un groupe de cyclistes.', h: '8:29' }, { t: '¿Entramos todos una noche en febrero?', fr: 'On tient tous une nuit en février ?', h: '8:30' }, { note: 'Il faudrait deux dortoirs et une double. À vous de voir.' }],
     drafts: [{ t: '¡Hola Tomás! Sí, entran en dos dormitorios y una doble. Hay lugar para las bicis. ¿Qué fecha?', fr: 'Bonjour Tomás ! Oui, vous tenez dans deux dortoirs et une double. Il y a de la place pour les vélos. Quelle date ?' }], rep: ['¡Buenísimo! Te confirmo hoy', 'Génial ! Je vous confirme aujourd’hui.'] },
-  { id: 'lucia', name: 'Lucía Ferrer', photo: 'women/29', chan: 'whatsapp', h: '8:22', nb: 1, cat: 'act', why: 'Mariage en mars', whyLong: 'Elle veut réserver tout l’hôtel : c’est à vous d’en parler.',
+  { id: 'lucia', name: 'Lucía Ferrer', photo: 'women/29', chan: 'whatsapp', h: '8:22', nb: 1, cat: 'act', pour: 100, why: 'Mariage en mars', whyLong: 'Elle veut réserver tout l’hôtel : c’est à vous d’en parler.',
     msgs: [{ t: 'Hola! Nos casamos en marzo 💍 ¿Se puede reservar todo el hotel?', fr: 'Bonjour ! On se marie en mars. On peut réserver tout l’hôtel ?', h: '8:22' }],
     drafts: [{ t: '¡Felicitaciones, Lucía! Sí, se puede. ¿Te llamo hoy y lo vemos juntas?', fr: 'Félicitations, Lucía ! Oui, c’est possible. Je vous appelle aujourd’hui et on regarde ensemble ?' }], rep: ['¡Sí! Después de las 17 😍', 'Oui ! Après 17 h.'] },
   { id: 'chloe', name: 'Chloé Martin', photo: 'women/10', chan: 'instagram', h: '8:18', nb: 1, cat: 'act', why: 'Anniversaire surprise', whyLong: 'Une attention spéciale : à vous de dire ce que vous pouvez faire.',

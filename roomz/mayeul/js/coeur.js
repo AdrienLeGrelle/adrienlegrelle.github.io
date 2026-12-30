@@ -63,7 +63,7 @@ let S
 const neuf = () => ({
   pile: [{ s: APP.tabs[APP.debut || 0][0] }], sheet: null, toast: null, convs: enrichir(CONVS()), resas: RESAS(), equipe: EQUIPE(), modes: MODES(), options: OPTIONS(), regles: REGLES(), traits: TRAITS(), questions: QUESTIONS(), besoins: BESOINS(), bs: {}, photos: {}, jv: {}, fq: {}, te: teNeuf(),
   appli: null, toutes: false, series: {}, vues: [], entree: false, r: rNeuf(), g: gNeuf(), pays: null, filtreWA: '', bulleVue: false, extras: [], fils: {}, libre: { n: 0, m: '' }, cherchePaie: '',
-  filtre: APP.filtre || 'act', boite: 'whatsapp', logos: false, jour: AUJ, mois: true, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
+  filtre: APP.filtre || 'act', jour: AUJ, mois: true, niv: null, trad: { emily0: 1, emily1: 1 }, m: 0, choisi: {}, num: '', code: '', actif: true, fait: 0, clair: false, cherche: '', carte: 0, idee: 0,
   ob: { n: 0, p: 0, mode: 'prop', conn: ['whatsapp'], lus: CONVS().filter((c) => c.cat !== 'perso').map((c) => c.id), fini: false, fil: 0 }, cats: [],
   ask: [{ t: 'Bonjour Inés. Dites-moi ce que vous voulez faire.' }],
   log: [['9:41', 'A répondu à Emily', 'Petit-déjeuner et arrivée tardive', 'emily'], ['9:30', 'Lien envoyé à Sofía', `Acompte de ${fmt(57000)} · double retenue`, 'sofia'], ['9:21', 'Lien envoyé à Agustín', `Acompte de ${fmt(126000)} · cabane retenue`, 'agustin'], ['8:05', 'A répondu aux Torres', 'Heure d’arrivée et parking', 'torres'], ['7:47', 'A répondu à Lucas', 'Les chiens sont acceptés', 'lucas']],
@@ -86,8 +86,7 @@ function enrichir(l) {
 const cur = () => S.pile[S.pile.length - 1]
 const conv = (id) => S.convs.find((c) => c.id === id) || filDe(id)
 const resa = (id) => S.resas.find((r) => r.id === id)
-/* L'ordre dans lequel on répond : le même sur l'accueil et quand on passe d'une personne à la suivante */
-const ORDRE = ['martina', 'ramon', 'graciela', 'nora', 'ibarra', 'beatriz', 'mateus', 'tomas', 'lucia', 'chloe', 'gaston', 'sol', 'elena', 'bruno'], rang = (c) => (ORDRE.indexOf(c.id) + 1) || 99
+/* L'ordre dans lequel on répond, le même partout : l'importance, `rang` dans js/priorite.js */
 const act = () => S.convs.filter((c) => c.cat === 'act').sort((a, b) => rang(a) - rang(b))
 const last = (c) => [...c.msgs].reverse().find((m) => !m.sys && !m.note)
 /* Une réservation peut prendre plusieurs chambres (Adrien, 29/12) : r.ch les liste, sinon c'est r.type. Toujours passer par chs, nomCh et prixNuit. */
@@ -135,10 +134,10 @@ function peindre() {
   // un onglet, ou l'écran d'où l'on vient, se retrouve là où on l'avait laissé
   if (peindre.cle) DEFILS[peindre.cle] = pos
   const garde = meme ? pos : (estTab(c.s) || peindre.retour) && DEFILS[cle] || {}; peindre.retour = false
-  const t2 = c.s === 'ask' && tinoLa(), ong = t2 ? 'tino' : c.s // la conversation avec Tino est l'autre côté de son onglet (js/filtino.js)
-  el.className = `v${V} s-${ong}${t2 ? ' sur-fil' : ''}` + (APP.nuit(c) ? ' nuit' : S.clair ? ' clair' : '') + (entree() ? ' entree' : '') + (serieIci() ? ' en-serie' : '')
+  const ong = c.s
+  el.className = `v${V} s-${ong}` + (APP.nuit(c) ? ' nuit' : S.clair ? ' clair' : '') + (entree() ? ' entree' : '') + (serieIci() ? ' en-serie' : '')
   const f = (APP.ecrans[c.s] || COMMUN[c.s])
-  const barre = t2 || S.pile.length === 1 && avecNav(c.s), nav0 = barre && el.querySelector(':scope>.nav')
+  const barre = S.pile.length === 1 && avecNav(c.s), nav0 = barre && el.querySelector(':scope>.nav')
   const ecran = typo((CADRE ? barreEtat(c) : '') + f(c.a)), dessus = typo((S.sheet ? `<div class="voile ${PAIENT.includes(S.sheet.k) ? 'leger' : ''}" data-a="fermer"></div><section class="feuille" role="dialog" aria-modal="true"><i class="poignee"></i>${feuille(S.sheet)}</section>` : '')
     + (S.toast ? `<div class="toast" role="status">${S.toast}</div>` : '') + (CADRE ? '<i class="fin"></i>' : ''))
   // la barre du bas n'est jamais recréée d'un onglet à l'autre : sa pastille glisse, et le doigt la garde
@@ -161,9 +160,9 @@ function bouge(dir, f) {
   document.startViewTransition(() => { f(); peindre() }).finished.catch(() => {})
 }
 const estTab = (s) => APP.tabs.some((t) => t[0] === s)
-const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.includes(s) && versClient(s, a) || versTino(s)) return; const top = estTab(s) && !a; if (top && cur().s === s && S.pile.length === 1) { if (s === 'discussions' && !entree()) { ACT.logos(); return } const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
+const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.includes(s) && versClient(s, a) || cur().s === s && ['ask', 'tino'].includes(s) && !S.sheet) return; if (s === 'ask' && !S.sheet && (S.pile[S.pile.length - 2] || {}).s === s) { back(); return } const top = estTab(s) && !a && s !== 'ask'; if (top && cur().s === s && S.pile.length === 1) { const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
 /* Venu de l'autre côté d'une fiche client, on y revient d'abord */
-const back = () => cur().s === 'ask' && !S.sheet && S.pile.length > 1 && S.pile[S.pile.length - 2].s === 'tino' && versTino('tino') ? null : cur().de && cur().de !== cur().s && !S.sheet ? glisserVers(COTES.indexOf(cur().de)) : bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
+const back = () => cur().de && cur().de !== cur().s && !S.sheet ? glisserVers(COTES.indexOf(cur().de)) : bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
 const ouvrir = (k, a) => bouge('feuille', () => { if (k === 'modifier') S.edit = null; S.sheet = { k, a } })
 const fermer = (puis) => { bouge('feuille', () => { S.sheet = null; S.neuve = null }); if (puis) setTimeout(puis, 320) }
 /** On est déjà dans la conversation de quelqu'un d'autre : ce qui arrive à celui-ci ne doit pas y fermer le clavier. */
@@ -218,7 +217,7 @@ function envoyer(id, texte, i) {
   }
   setTimeout(apres, 4300)
   if (c.cat === 'act') c.cat = 'tino'
-  dire('Envoyé', true)
+  const file = aVous().length; dire(avant.cat !== 'act' || entree() || serieIci() ? 'Envoyé' : file ? `Envoyé. Plus que ${file}.` : 'Envoyé. Plus personne n’attend.', true)
   // parti de l'accueil, on répond à la chaîne, comme des stories (Adrien, 29/12) : le temps de voir partir sa réponse, et la personne suivante arrive
   if (avant.cat === 'act' && !entree() && S.pile.length === 2 && S.pile[0].s === 'accueil' && cur().s === 'chat') {
     const page = cur(), passe = () => {
@@ -231,13 +230,13 @@ function envoyer(id, texte, i) {
     setTimeout(passe, serieFinie() ? 1900 : 900) // la série est finie : on laisse voir le check
   }
 }
-/** À qui répondre ensuite : la même appli d'abord, dans l'ordre de l'accueil, puis les autres. */
-const suivant = (c) => { const l = act().filter((x) => x !== c), m = l.filter((x) => x.chan === c.chan), q = m.length ? m : l; return q.find((x) => rang(x) > rang(c)) || q[0] }
+/** À qui répondre ensuite : dans l'ordre de l'accueil, toutes applis ensemble. */
+const suivant = (c) => { const l = act().filter((x) => x !== c); return l.find((x) => rang(x) > rang(c)) || l[0] }
 
 const texteDe = (sel) => { const z = el.querySelector(sel); return z ? z.value.trim() : '' }
-function envoiLien(c, r, somme) { adopte(c); remplace(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', h: '9:42', pay: somme || acompte(r), pour: motifLien(r, somme || acompte(r)), neuf: 1 }); c.h = '9:42'; r.lien = '9:42'; r.opt = 0; return c.msgs[c.msgs.length - 1] }
+function envoiLien(c, r, somme, mot) { adopte(c); remplace(c); c.msgs.push({ me: 1, by: 'Inés', t: somme ? 'Te dejo el link de pago 🙌' : 'Te dejo el link de la seña. Apenas se acredita, queda confirmada 🙌', fr: somme ? 'Voici le lien de paiement.' : 'Voici le lien de l’acompte. Dès qu’il est reçu, c’est confirmé.', ...mot, h: '9:42', pay: somme || acompte(r), pour: motifLien(r, somme || acompte(r)), neuf: 1 }); c.h = '9:42'; r.lien = '9:42'; r.opt = 0; return c.msgs[c.msgs.length - 1] }
 /* Ce que paie un lien, écrit sur sa carte */
-const motifLien = (r, n) => n === reste(r) ? 'Reste à payer' : r.st === 'att' && n === acompte(r) ? 'Acompte' : `${nomCh(r)} · ${nuits(r.b - r.a)}`
+const motifLien = (r, n) => n === reste(r) ? 'Reste à payer' : n < reste(r) ? 'Acompte' : `${nomCh(r)} · ${nuits(r.b - r.a)}`
 const retenir = (t, v, ou = 'Vos consignes') => { let g = S.regles.find((x) => x[0] === ou); if (!g) S.regles.push(g = [ou, []]); g[1].push([t, v]) }
 /* La rencontre avec Tino ne se rejoue pas à chaque ouverture */
 const vu = (v) => { try { if (v === undefined) return localStorage.getItem('roomz-mayeul-vu3') === '1'; if (v) localStorage.setItem('roomz-mayeul-vu3', '1'); else localStorage.removeItem('roomz-mayeul-vu3') } catch (e) {} return false }
@@ -260,17 +259,19 @@ const ACT = {
   categorie: () => { const v = texteDe('#cat'); if (!v) return; S.cats.push(v); fermer(() => { S.filtre = 'c:' + v; dire(`Catégorie « ${esc(v)} » créée.`) }) },
   resolu: (id) => { const c = conv(id); c.cat = 'tino'; c.nb = 0; S.fait++; dire('Réglé.') },
   // calendrier : le reste est dans glisse.js
-  creer: (how) => {
+  creer: (how, mot) => {
     gardeNeuve()
     const { a, b } = S.neuve, opt = how === 'opt' ? finOpt(S.neuve) : 0, ch = chN(S.neuve), sup = supNeuve(S.neuve), tel = S.neuve.tel, nom = S.neuve.nom || tel, chez = S.neuve.fil; if (!tient(ch, a, b)) return
     if (!nom) { const z = el.querySelector('#quic, #nom'); if (z) z.focus(); dire('Il manque le client.'); return }
     const total = prixNeuve(S.neuve), c = S.neuve && S.neuve.conv && conv(S.neuve.conv), r = { id: 'n' + S.resas.length, name: nom, type: ch[0], ch, a, b, pers: persNeuve(S.neuve), total, sup, opt, paid: how === 'esp' ? total : 0, chan: c ? c.chan : 'whatsapp', st: how === 'esp' ? 'ok' : 'att', photo: c ? c.photo : '', conv: c ? c.id : undefined, tel }
     // un lien au montant changé : au-delà du prix, la différence est un supplément, comme dans Encaisser
     const ac = how === 'lien' && S.neuve && S.neuve.ac; if (ac) { r.ac = ac; if (ac > total) { r.total = ac; r.sup = [...sup, ['Ajustement', ac - total]] } }
+    // le lien passe d'abord par le brouillon (js/bref.js) ; la réservation n'est créée qu'à l'envoi
+    if (how === 'lien' && !mot) return brouillonLien({ r, c: c || { id: '', name: nom, chan: 'whatsapp' }, du: acompte(r), suite: (m) => ACT.creer('lien', m) })
     S.resas.push(r); S.jour = +a; S.m = moisDe(+a); S.neuve = null
     // une demande qui attend une réponse attend toujours, sauf si l'on réserve depuis sa conversation
     const range = (k) => { if (chez || c.cat !== 'act') { c.drafts = null; c.cat = k } }
-    if (c) { const v = resa(c.resa); if (v && !v.conv) v.conv = c.id; c.resa = r.id; if (how === 'lien') { envoiLien(c, r, acompte(r) < r.total ? 0 : r.total); range('pay') } else if (opt) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', ...motOption(r), h: '9:42', neuf: 1 }); c.h = '9:42'; range('tino') } } else if (how === 'lien') r.lien = '9:42'
+    if (c) { const v = resa(c.resa); if (v && !v.conv) v.conv = c.id; c.resa = r.id; if (how === 'lien') { envoiLien(c, r, acompte(r) < r.total ? 0 : r.total, mot); range('pay') } else if (opt) { adopte(c); c.msgs.push({ me: 1, by: 'Inés', ...motOption(r), h: '9:42', neuf: 1 }); c.h = '9:42'; range('tino') } } else if (how === 'lien') { r.lien = '9:42'; Object.assign(convDe(r).msgs.find((m) => m.pay), { by: 'Inés', fr: undefined, ...mot }) }
     fermer(() => dire(how === 'esp' ? `Réservé et payé. ${nomCh(r)} pour ${esc(nom)}.` : opt ? `Option posée, ${opt === AUJ ? 'jusqu’à ce soir' : `jusqu’au ${numero(opt)}`}.` : `Lien envoyé. ${ch.length > 1 ? 'Les chambres sont gardées' : 'La chambre est gardée'} 30 minutes.`))
   },
   confirme: (id) => { const r = resa(id); r.st = 'ok'; r.opt = 0; dire('Réservation confirmée.') },
@@ -283,8 +284,8 @@ const ACT = {
   // réservations
   checkin: (id) => { const r = resa(id); r.in = !r.in; dire(r.in ? 'Arrivée notée.' : 'Arrivée annulée.') },
   encaisse: (x) => {
-    const [id, how] = x.split(':'), r = resa(id), avant = { opt: r.opt, paid: r.paid, st: r.st, total: r.total, sup: r.sup }, du = aEncaisser(r)
-    if (how === 'esp') { payer(r); fermer(() => { S.defait = () => { Object.assign(r, avant); peindre() }; dire(`Encaissé ${fmt(du)}`, true) }) } else { const c = convDe(r); if (c) { const m = envoiLien(c, r, r.st === 'att' && du === acompte(r) && du < r.total ? 0 : du); m.suivi = 1; paieBientot(c, m, () => r.st !== 'ann' && reste(r), () => payer(r, m.pay)) } r.lien = '9:42'; S.mont = null; fermer(() => dire('Lien envoyé. On attend le paiement.')) }
+    const [id, how] = x.split(':'), r = resa(id), avant = { opt: r.opt, paid: r.paid, st: r.st, total: r.total, sup: r.sup, verses: r.verses }, du = aEncaisser(r)
+    if (how === 'esp') { payer(r, 0, 'Espèces'); fermer(() => { S.defait = () => { Object.assign(r, avant); peindre() }; dire(`Encaissé ${fmt(du)}`, true) }) } else brouillonLien({ r, c: convDe(r), du }) // rien ne part avant « Envoyer » (js/bref.js)
   },
   supplement: (x) => { const [id, i] = x.split(':'), r = resa(id), o = S.options[+i], n = !o[1] ? 1 : /personne/.test(o[2]) ? r.pers : /chambre/.test(o[2]) ? chs(r).length : 1; r.total += o[1] * n; r.sup = [...(r.sup || []), [o[0], o[1] * n, n]]; fermer(() => dire(`${o[0]} ajouté. Il reste ${fmt(reste(r))} à payer.`)) },
   // on essaie dans la feuille, rien ne change avant « Enregistrer »
@@ -301,7 +302,7 @@ const ACT = {
   lire: (id) => { const l = S.ob.lus, i = l.indexOf(id); if (i < 0) l.push(id); else l.splice(i, 1); peindre() },
   ob: (d) => { const o = S.ob; if (o.ana && +d < 0) { o.ana = null; peindre(); return } o.ana = null; if (o.n === 0 && !APP.obListe && +d > 0 && o.p < PHRASES.length) o.p++; else if (o.n === 0 && +d < 0 && o.p > 0) o.p--; else { if (o.n === 3 && +d > 0 && !o.modeOk) appliqueMode(); if (o.n === 1 && +d > 0) o.lus = obConvs().map((c) => c.id); o.n = Math.max(0, Math.min(5, o.n + +d)); if (o.n === 0) o.p = PHRASES.length } S.idee = 0; if (o.n === 5 && +d > 0) setTimeout(() => window.TINO && TINO.jouer('content', 2600), 60); peindre() },
   obva: (n) => { S.ob.n = +n; S.ob.p = 0; S.idee = 0; peindre() },
-  embaucher: () => { vu(1); S.entree = false; peindre.cle = ''; S.log = [['9:42', 'A commencé à travailler', 'Son premier jour', '']]; S.ob.fini = true; S.ob.n = 5; S.premier = true; S.convs.forEach((c) => c.msgs.forEach((m) => { if (m.by === 'Tino') m.by = 'Inés' })); bouge('fondu', () => { S.pile = [{ s: 'tino' }] }); setTimeout(() => dire('Tino est au travail.'), 350) },
+  embaucher: () => { vu(1); S.entree = false; peindre.cle = ''; S.log = [['9:42', 'A commencé à travailler', 'Son premier jour', '']]; S.ob.fini = true; S.ob.n = 5; S.premier = true; S.convs.forEach((c) => c.msgs.forEach((m) => { if (m.by === 'Tino') m.by = 'Inés' })); bouge('fondu', () => { S.pile = [{ s: 'accueil' }, { s: 'ask' }] }); setTimeout(() => dire('Tino est au travail.'), 350) },
   autreidee: () => { S.idee = (S.idee + 1) % 3; peindre() },
   revoir: () => { vu(0); S.ob = { ...S.ob, ana: null, n: 0, p: 0, fini: false, tard: false }; bouge('fondu', () => { S.pile = [{ s: 'tino' }] }) },
   // l'hôtel
@@ -347,10 +348,10 @@ function aller(x) {
   if (s === 'entree' || s === 'rencontre') { S.entree = true; S.pile = [{ s: 'discussions' }]; peindre(); if (s === 'rencontre') ouvreRencontre(); return }
   if (s === 'num' || s === 'code') { vu(0); S.pile = [{ s: 'num' }, ...(s === 'code' ? [{ s }] : [])]; peindre(); return }
   if (s === 'profil') S.premier = false
-  if (s === 'ob') { S.ob = { ...S.ob, fini: false, tard: false, n: +(a || 0), p: +(b || 0), conn: +(a || 0) > 1 ? [...CONNECT] : ['whatsapp'] }; S.pile = [{ s: 'tino' }] } else if (s === 'profil') { S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = APP.ecrans.profil ? [{ s: 'tino' }, { s: 'profil' }] : [{ s: 'tino' }] }
+  if (s === 'ob') { S.ob = { ...S.ob, fini: false, tard: false, n: +(a || 0), p: +(b || 0), conn: +(a || 0) > 1 ? [...CONNECT] : ['whatsapp'] }; S.pile = [{ s: 'tino' }] } else if (s === 'profil') { S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = APP.ecrans.profil ? [{ s: 'tino' }, { s: 'profil' }] : [{ s: 'accueil' }, { s: 'ask' }, { s: 'tino' }] }
   else if (s === 'pret') { vu(1); S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = [{ s: APP.tabs[APP.debut || 0][0] }] } // l'accueil, Tino déjà installé
   else if (s === 'debut') S.pile = [{ s: APP.tabs[APP.debut || 0][0] }]
-  else if (s === 'f') { S.pile = [{ s: 'accueil' }]; S.sheet = { k: a, a: b } } else S.pile = estTab(s) && !a ? [{ s }] : [{ s: APP.tabs[APP.debut || 0][0] }, { s, a }]
+  else if (s === 'f') { S.pile = [{ s: 'accueil' }]; S.sheet = { k: a, a: b } } else S.pile = estTab(s) && !a && s !== 'ask' ? [{ s }] : [{ s: APP.tabs[APP.debut || 0][0] }, { s, a }]
   peindre()
 }
 addEventListener('tino-pret', () => { if (S) TINO.placer(el) })
