@@ -30,7 +30,7 @@ const quiEst = (e) => { const r0 = resa(e.r) || (e.s === 'client' && resa(e.a)) 
 const deuxCotes = (e) => { if (!COTES.includes(e.s) || entree()) return null; const q = quiEst(e); return q.c && (q.r || q.c.cat !== 'perso') ? q : null }
 const cleEcran = (e) => { if (e.s === 'ask' || e.s === 'tino' && tinoLa()) return 'tino'; const q = deuxCotes(e); return q ? 'duo' + q.c.id : e.s + (e.a || '') }
 
-/* ── La fiche ── */
+/* ── La fiche. Comme dans la maquette 1, la somme avant le nom (Adrien et Mayeul, 29/12 : « il faut baser sur le prix »). ── */
 const ou = (r) => r.st === 'ann' ? '' : r.b < AUJ ? `Parti le ${dd(r.b)}` : r.b === AUJ ? 'Part aujourd’hui' : r.a < AUJ || r.in ? 'Sur place' : r.a === AUJ ? 'Arrive aujourd’hui' : r.a === AUJ + 1 ? 'Arrive demain' : `Arrive dans ${r.a - AUJ} jours`
 const joindre = (c) => c.tel ? c.tel : c.name[0] === '+' ? 'WhatsApp' : c.chan === 'whatsapp' ? `+54 9 388 555-0${100 + [...c.name].reduce((n, l) => (n * 7 + l.charCodeAt(0)) % 97, 3)}` : c.chan === 'instagram' ? '@' + (c.pseudo || sansAccent(c.name).replace(/[^a-z]+/g, '.')) : 'Messenger'
 const extrasDe = (c) => S.extras.filter((x) => x.st !== 'neuf' && x.conv === c.id)
@@ -40,11 +40,12 @@ function fiche({ r, c }) {
   const x = extrasDe(c), autres = resasDe(c).filter((y) => y !== r), actif = r && r.st !== 'ann'
   const libre = btn('Encaisser un montant', `libre tap:${r ? r.id : c.id}`, '', 'card')
   return `${haut('', '<span class="i44"></span>')}<main class="ecran fiche-c" data-sc="p">
-    <div class="centre">${ava(c, 88, false)}<h2 class="f2 mt12">${esc(c.name)}</h2><p class="doux">${esc(joindre(c))}</p><p class="mt8 etats">${r ? `${etat(r)}${ou(r) ? `<span class="doux">${ou(r)}</span>` : ''}` : `<span class="doux">${statut(c) || 'Pas de réservation'}</span>`}</p></div>
+    <div class="centre">${ava(c, 72, false)}${actif ? `<h2 class="f3 mt12">${esc(c.name)}</h2><p class="f1">${fmt(reste(r) || r.total)}</p><p class="doux">${reste(r) ? 'reste à payer' : 'tout est payé'}</p>` : `<h2 class="f2 mt12">${esc(c.name)}</h2><p class="doux">${esc(joindre(c))}</p>`}<p class="mt8 etats">${r ? `${etat(r)}${ou(r) ? `<span class="doux">${ou(r)}</span>` : ''}` : `<span class="doux">${statut(c) || 'Pas de réservation'}</span>`}</p></div>
     ${actif ? ficheActions(r) + (reste(r) ? '' : `<div class="pile-b mt8">${libre}</div>`) : `<div class="pile-b mt16">${btn(`Réserver pour ${prenom(c)}`, `reserver ${c.id}`, 'pri', 'calendar')}${libre}</div>`}
     ${carteBref({ r, c })}
     <div class="mt24 vers-l">${versFil(c)}</div>
     ${r ? `<div class="mt12">${ficheDetail(r)}</div>` : ''}
+    ${actif ? `<div class="mt12">${carte(li({ i: 'phone', t: 'Contact', ds: esc(joindre(c)) }))}</div>` : ''}
     ${c.want && !r ? sec('À savoir', carte(li({ i: 'bed', t: 'Ce qu’il cherche', s: c.want }))) : ''}
     ${r ? ficheCompte(r) : ''}${x.length ? sec('Hors réservation', carte(x.map(liExtra))) : ''}
     ${autres.length ? sec('Ses autres séjours', carte(autres.map((y) => li({ i: 'calendar', t: sejour(y), s: motEtat(y), a: `go client:${y.id}` })))) : ''}

@@ -14,7 +14,7 @@ iframe{flex:1;width:100%;min-height:0;border:0;background:#000}iframe.attend{opa
 </style></head><body>
 <header><a id="r" aria-label="Retour aux tests"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a><h1 id="h"></h1><nav id="n" aria-label="Écrans à comparer"></nav></header>
 <iframe id="f" title="L’écran à essayer"></iframe>
-<script src="fil.js?v=77eacb9ef0"></script>
+<script src="fil.js?v=7e08aec512"></script>
 <script>
 // voir.html?t=<id du test>&n=<lettre> : l'écran en vrai ; les lettres passent de l'un à l'autre, sur la même page
 const q = new URLSearchParams(location.search), t = TESTS.find((x) => x.id === q.get('t'))
@@ -43,5 +43,5 @@ else {
   n.onclick = (e) => { const b = e.target.closest('button'); if (!b || +b.dataset.k === i) return; i = +b.dataset.k; history.replaceState(null, '', `?t=${t.id}&n=${LETTRE(i)}`); peindre() }
   peindre()
 }
-</script><script src="../maj.js?v=77eacb9ef0" data-v="77eacb9ef0" data-base="../"></script>
+</script><script src="../maj.js?v=7e08aec512" data-v="7e08aec512" data-base="../"></script>
 </body></html>

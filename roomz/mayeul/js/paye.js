@@ -2,7 +2,7 @@
 const ondes = (s = 24) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9.500a5 5 0 0 1 0 5M10 7a10 10 0 0 1 0 10M14 4.500a15 15 0 0 1 0 15M18 2.500a20 20 0 0 1 0 19"/></svg>`
 /* Deux choix côte à côte (Adrien, 29/12, à la place du lien « Modifier », pas ergonomique) : le montant dû, déjà choisi, ou un champ qui invite à taper le sien (« Pas ce montant ? », curseur qui clignote). Moins que prévu, le reste demeure à payer ; plus, la différence devient un supplément. */
 /* Les feuilles qui laissent voir la fiche derrière elles */
-const PAIENT = ['encaisser', 'especes', 'confesp', 'brouillon', 'montant', 'libre', 'qr', 'lienpay', 'formation', 'besoins', 'capa']
+const PAIENT = ['encaisser', 'especes', 'confesp', 'conftap', 'brouillon', 'montant', 'libre', 'qr', 'lienpay', 'formation', 'besoins', 'capa']
 const aEncaisser = (r) => S.mont && S.mont.id === r.id ? S.mont.n : reste(r)
 const payer = (r, m, how = 'Sans contact') => { const n = m || aEncaisser(r), plus = n - reste(r); r.verses = [...(r.verses || []), [plus < 0 ? 'Acompte' : 'Paiement', n, how]]; if (plus > 0) { r.total += plus; r.sup = [...(r.sup || []), ['Ajustement', plus]] } r.paid += n; r.st = 'ok'; r.opt = 0; if (!m) S.mont = null; S.fait++ }
 const feuilleMontant = (r) => { const { n } = S.mont, d = reste(r) - n; return `<h2>Encaisser combien ?</h2><p class="f1 centre montant ${n ? '' : 'nul'}" role="status">${fmt(n)}</p><p class="centre doux">${!d ? 'Le compte juste' : d > 0 && n ? `Acompte, il restera ${fmt(d)} à payer` : `${fmt(-d)} en plus, notés en supplément`}</p>${pave('ajuste', '000')}<button class="btn pri large mt12" data-a="ajusteok" ${n ? '' : 'disabled'}>${n ? `Valider ${fmt(n)}` : 'Tapez le montant'}</button>` }
@@ -33,7 +33,7 @@ document.addEventListener('focusin', majQui); document.addEventListener('input',
 const caseN = (k, i, t, s, x, rouge) => `<div class="case-n ${rouge ? 'non' : ''}"><button data-a="choisir ${k}:${i}" aria-label="Changer : ${t}"><b>${t}</b><small>${s}</small></button>${x ? `<button class="ret" data-a="retire ${k}:${i}" aria-label="Retirer : ${t}">${ic('x', 16, 2.4)}</button>` : ''}</div>`
 const plusN = (k, i, l) => `<button class="plus-n" data-a="choisir ${k}:${i}" aria-label="${l}">${ic('plus', 20, 2.4)}</button>`
 const casesCh = (n) => { const c = chN(n); return c.map((t, i) => { const non = encoreLibre(n, t, i) < 1; return caseN('ch', i, T[t].nom, non ? 'Complet' : n.ferme ? 'À fermer' : fmt(T[t].prix), c.length > 1, non) }).join('') }
-const plusCh = (n) => TYPES.some((t) => encoreLibre(n, t.id) > 0) ? plusN('ch', chN(n).length, 'Ajouter une chambre') : ''
+const plusCh = (n) => plusN('ch', chN(n).length, 'Ajouter une chambre') // toujours là, même complet : la liste dit alors de changer les dates
 const colonnes = (n) => {
   const o = optN(n)
   return `<div class="cols-n mt12"><div><div class="tete-n"><small>${chN(n).length > 1 ? 'Chambres' : 'Chambre'}</small>${plusCh(n)}</div>${casesCh(n)}</div>
@@ -84,7 +84,7 @@ const addition = (r) => {
   return `<dl class="add-p">${l.map(([t, s, v]) => `<div><dt>${t}${s ? ` <small>${s}</small>` : ''}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="combien" role="group" aria-label="Montant à encaisser"><button class="${ecart ? '' : 'on'}" data-a="letout ${r.id}" aria-pressed="${!ecart}"><small>Le tout</small><b>${fmt(reste(r))}</b></button><button class="${ecart ? 'on' : 'vide'}" data-a="ajuster ${r.id}" aria-pressed="${!!ecart}"><small>${ecart < 0 ? 'Acompte' : ecart ? 'Votre montant' : 'Pas ce montant ?'}</small><b>${ecart ? fmt(du) : '<i class="car" aria-hidden="true"></i>Tapez-le ici'}</b></button></div>`
 }
 /* Le client est nommé sur sa fiche, juste derrière : ici, l'addition et trois boutons, pour que la fiche reste visible */
-const choixPaye = (r) => `${addition(r)}<div class="moyens"><button data-a="tap ${r.id}"><span class="tu-i bleu-i">${ondes(26)}</span>Sans contact</button><button data-a="sheet especes:${r.id}"><span class="tu-i vert-i">${ic('billet', 26)}</span>Espèces</button><button data-a="encaisse ${r.id}:lien">${chan('mercadopago', 44)}Mercado Pago</button></div>`
+const choixPaye = (r) => `${addition(r)}<div class="moyens"><button data-a="sheet conftap:${r.id}"><span class="tu-i bleu-i">${ondes(26)}</span>Sans contact</button><button data-a="sheet especes:${r.id}"><span class="tu-i vert-i">${ic('billet', 26)}</span>Espèces</button><button data-a="encaisse ${r.id}:lien">${chan('mercadopago', 44)}Mercado Pago</button></div>`
 /** Derrière une feuille d'encaissement, il y a toujours la fiche de celui qui paie, même en venant d'une liste (Adrien, 27/12). */
 const ficheDerriere = (id) => {
   const ici = deuxCotes(cur()), la = deuxCotes({ s: 'client', a: id }); if (!la) return

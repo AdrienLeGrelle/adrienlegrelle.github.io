@@ -268,6 +268,7 @@ const ACT = {
     const ac = how === 'lien' && S.neuve && S.neuve.ac; if (ac) { r.ac = ac; if (ac > total) { r.total = ac; r.sup = [...sup, ['Ajustement', ac - total]] } }
     // le lien passe d'abord par le brouillon (js/bref.js) ; la réservation n'est créée qu'à l'envoi
     if (how === 'lien' && !mot) return brouillonLien({ r, c: c || { id: '', name: nom, chan: 'whatsapp' }, du: acompte(r), suite: (m) => ACT.creer('lien', m) })
+    if (how === 'esp' && !mot) return ouvrir('confplace')
     S.resas.push(r); S.jour = +a; S.m = moisDe(+a); S.neuve = null
     // une demande qui attend une réponse attend toujours, sauf si l'on réserve depuis sa conversation
     const range = (k) => { if (chez || c.cat !== 'act') { c.drafts = null; c.cat = k } }

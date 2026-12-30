@@ -3,8 +3,8 @@
 <script>
 // Le vrai Roomz (retenu/app.html, lu tel qu'il est aujourd'hui, jamais recopié), avec la journée de Tino par-dessus. ?n=a, b ou c
 fetch('../../retenu/app.html', { cache: 'no-cache' }).then((r) => r.text()).then((t) => {
-  t = t.replace('<head>', '<head><base href="../../retenu/">').replace('</head>', '<link rel="stylesheet" href="../tests/journee/journee.css?v=77eacb9ef0"></head>')
-    .replace('</body>', () => '<script src="../tests/journee/journee.js?v=77eacb9ef0"></' + 'script></body>')
+  t = t.replace('<head>', '<head><base href="../../retenu/">').replace('</head>', '<link rel="stylesheet" href="../tests/journee/journee.css?v=7e08aec512"></head>')
+    .replace('</body>', () => '<script src="../tests/journee/journee.js?v=7e08aec512"></' + 'script></body>')
   document.open(); document.write(t); document.close()
 })
 </script>

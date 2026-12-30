@@ -18,16 +18,17 @@ const teinte = () => { if (innerWidth < 600) { const f = getComputedStyle(el).ge
 const APP = {
   nom: 'Roomz', tabs: [['accueil', 'Accueil', 'maison'], ['calendrier', 'Calendrier', 'calendar'], ['ask', 'Tino', 'tino'], ['discussions', 'Discussions', 'chat'], ['hotel', 'Hôtel', 'building']], debut: 0, obPlein: true, filtre: 'act', nav: navR,
   ecrans: {
-    /* L'accueil suit « Solde » (1), vu avec Mayeul le 29/12 : le grand chiffre, les quatre boutons ronds, qui attend, qui arrive */
+    /* L'accueil est celui de « Solde » (1), vu avec Mayeul le 29/12 : le grand chiffre, les quatre boutons ronds, qui attend, qui arrive, ce que Tino a fait */
     accueil: () => {
-      const v = [['Ce soir', `${occ(AUJ).length}<small>/${TOT}</small>`, phraseLibre(AUJ), 'go calendrier'], ['Encaissé en décembre', fmt(encaisse()), `${directs()} réservations en direct, 0 commission`, 'go chiffres'], ['Tino, ce matin', `${S.log.length}`, S.ob.fini ? 'réponses sans vous' : 'Il s’installe', S.ob.fini ? 'go journal' : 'go ask']]
-      const tete = (t, d) => `<div class="tete-c"><h2>${t}</h2>${d}</div>`
+      const n = TOT - occ(AUJ).length, sem = S.resas.filter((r) => r.st === 'ok' && r.a <= AUJ + 7 && r.b > AUJ && reste(r))
+      const v = [['Ce soir', n ? `${n}<small> libre${n > 1 ? 's' : ''}</small>` : 'Complet', `${occ(AUJ).length} chambres prises sur ${TOT}. ${n ? phraseLibre(AUJ) : ''}`, 'go calendrier'], ['Encaissé en décembre', fmt(encaisse()), `${directs()} réservations en direct, 0 commission`, 'go chiffres'], ['À encaisser cette semaine', fmt(somme(sem, reste)), pluriel(sem.length, 'client'), 'go encaisser']]
       return `<header class="tete1 bleu"><button data-a="go membre:ines" aria-label="Votre profil" class="i44">${ava(S.equipe[0], 40, false)}</button><button class="input" data-a="go cherche">${ic('search', 20)}<span>Chercher</span></button>${ib('trendUp', 'go chiffres', 'Chiffres du mois', 'plein')}</header>
-      <main class="ecran avecnav" data-sc="a"><div class="bleu"><div class="soldes" data-sc="s" data-garde>${v.map((x) => `<button data-a="${x[3]}"><span class="fort">${x[0]}</span><b class="f0">${x[1]}</b><span class="fort">${x[2]}</span></button>`).join('')}</div><div class="pts">${v.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+      <main class="ecran avecnav" data-sc="a"><div class="bleu"><div class="soldes" data-sc="s" data-garde>${v.map((x) => `<button data-a="${x[3]}"><span class="doux">${x[0]}</span><b class="f0">${x[1]}</b><span class="f5 doux">${x[2]}</span></button>`).join('')}</div><div class="pts">${v.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
       <div class="gestes">${[[ic('plus', 24), 'Réserver', 'sheet creer'], [ic('card', 24), 'Encaisser', 'go encaisser'], [ic('calendar', 24), 'Calendrier', 'go calendrier'], [tino(36), 'Tino', 'go ask']].map((g) => `<button data-a="${g[2]}"><span>${g[0]}</span>${g[1]}</button>`).join('')}</div></div>
-      ${pausee()}<div class="mt24">${carteUrgences()}</div>
+      ${pausee()}${sec('À vous de répondre', carteUrgences())}
       ${ligneTinoAccueil()}
-      <div class="mt12">${carte(tete('Arrivées du jour', '<button data-a="go calendrier">Calendrier</button>'), ...arr(AUJ).map(liResa))}</div></main>`
+      ${arr(AUJ).length ? sec('Arrivées du jour', carte(arr(AUJ).map(liResa))) : ''}
+      ${S.ob.fini ? sec('Tino, ce matin', carte(S.log.slice(0, 3).map((l) => li({ t: l[1], s: l[2], ds: l[0], a: l[3] ? `go chat:${l[3]}` : '' }))), ['Tout voir', 'go journal']) : ''}</main>`
     },
     encaisser: () => pageEncaisser(), // js/paye.js
     calendrier: () => calendrierR(), // js/glisse.js

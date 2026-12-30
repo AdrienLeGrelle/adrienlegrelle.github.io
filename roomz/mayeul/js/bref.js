@@ -40,6 +40,12 @@ const feuilleConfEsp = (r) => {
   return `<h2>Encaisser ${fmt(du)} ?</h2><p>${esc(r.name)}</p><dl class="add-p">${l.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="pile-b">${btn('Oui, encaisser', `encaisse ${r.id}:esp`, 'pri')}${btn('Revenir', `sheet especes:${r.id}`)}</div>`
 }
 
+/* La carte sur place : pareil, on relit avant d'ouvrir le terminal (Mayeul, 29/12) */
+const feuilleConfTap = (r) => { const du = aEncaisser(r), d = reste(r) - du; return `<h2>Encaisser ${fmt(du)} ?</h2><p>${esc(r.name)}</p><dl class="add-p">${[['Par carte, sans contact', fmt(du)], d > 0 && ['Acompte, il restera à payer', fmt(d)], d < 0 && ['Noté en supplément', fmt(-d)]].filter(Boolean).map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="pile-b">${btn('Oui, ouvrir le terminal', `tap ${r.id}`, 'pri')}${btn('Revenir', `sheet encaisser:${r.id}`)}</div>` }
+/* Une nouvelle réservation payée sur place : rien n'est noté payé avant ce oui */
+const feuilleConfPlace = () => { const n = S.neuve; return `<h2>Déjà payé ${fmt(prixNeuve(n))} ?</h2><p>${esc(n.nom || n.tel)}</p><dl class="add-p"><div><dt>${nomTypes(chN(n))} · ${nuits(n.b - n.a)}</dt><dd>${dd(n.a)} → ${dd(n.b)}</dd></div></dl><div class="pile-b">${btn('Oui, réserver', 'placeok', 'pri')}${btn('Revenir', 'sheet creer')}</div>` }
+ACT.placeok = () => ACT.creer('esp', 1)
+
 /* ── Le lien Mercado Pago : un brouillon qu'on relit et qu'on corrige. Rien ne part avant « Envoyer ».
    S.brou : { r ou x (hors réservation), c, du, t, fr, retour } ; ouvert par brouillonLien, d'où que vienne le lien. ── */
 const enAnglais = (c) => c.id === 'emily'

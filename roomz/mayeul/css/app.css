@@ -33,10 +33,8 @@
 #app .story .btn.tin{background:var(--pri);color:var(--pri-t)}
 .bleu{color:#fff}.tete1.bleu{flex:none;padding:0 var(--m)}.tete1.bleu .input,.clair .tete1.bleu .input,.tete1.bleu .plein,.clair .tete1.bleu .plein{background:#ffffff2e;color:#fff;font-weight:600}.tete1.bleu .input{padding:0 8px;gap:8px}
 .bleu .soldes small{color:#ffffffa8;font-size:.6em;line-height:1;letter-spacing:-1px}.bleu .soldes button{padding-top:20px}.bleu .soldes button:nth-child(2) .f0{font-size:48px;letter-spacing:-1.8px}.bleu .pts i{background:#fff}.bleu .gestes span,.clair .bleu .gestes span{background:#fff;color:#1d43a8}
-.tete-c{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:8px 16px 0}.tete-c button{color:var(--acc);font:var(--f5);font-family:var(--police);font-weight:600;padding:12px 0 12px 12px}.nb{min-width:28px;height:28px;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font:var(--f5);font-family:var(--police);font-weight:700}.voir{display:block;background:var(--acc);color:#fff;border-radius:var(--r-puce);padding:8px 14px;font:var(--f5);font-family:var(--police);font-weight:600}.tete-c+.li::before{display:none}
 .tete-b+.ecran>.sec:first-child{margin-top:0}
 .mini{color:var(--t)}.mini .doux{color:var(--t2)}.puce.on{background:var(--pri);color:var(--pri-t)}#app.s-cherche .ecran{margin-top:12px}
-.voir,.nb{background:var(--tino)}
 /* L'analyse des conversations */
 .mt4{margin-top:4px}.etape .scene+h1{font:var(--f1);font-family:var(--police);letter-spacing:var(--ls1)}
 .compte{text-align:center;padding:4px 0 16px}.compte small,.pct small{color:var(--t2);font-size:.5em;letter-spacing:-1px}
@@ -129,7 +127,7 @@
 #app:not(.nuit){--haut-fond:var(--fond);background:var(--fond)}#app.s-chat:not(.nuit),#app:is(.s-rencontre,.s-style){--haut-fond:#0a0a0a}#app.clair:is(.s-chat,.s-rencontre,.s-style){--haut-fond:#f5f1eb}
 #app:not(.nuit,.s-chat)>:is(.haut,.tete-b),#app:not(.nuit,.s-chat)>.haut .i44{color:var(--t)}#app:not(.nuit)>.tete-b .i44{color:var(--t);background:var(--carte2)}
 #app.s-accueil .bleu{color:var(--t)}#app.s-accueil .bleu .doux,#app.s-accueil .bleu .soldes small{color:var(--t2)}#app.s-accueil .tete1.bleu :is(.input,.plein){background:var(--carte2);color:var(--t)}#app.s-accueil .tete1.bleu .input{color:var(--t2);font-weight:400}#app.s-accueil .bleu .gestes span{background:var(--carte2);color:var(--acc)}#app.s-accueil .bleu .gestes button:first-child span{background:var(--pri);color:var(--pri-t)}#app.s-accueil .bleu .pts i{background:var(--t)}
-#app:not(.nuit) :is(.voir,.nb){background:var(--pri);color:var(--pri-t)}#app:not(.nuit) .bleu-i{background:var(--tino-f);color:var(--acc)}
+#app:not(.nuit) .bleu-i{background:var(--tino-f);color:var(--acc)}
 .vert-p{background:var(--pri);color:var(--pri-t)}#app:not(.nuit) .puce.on{background:var(--tino-f);color:#d9fdd3}#app.clair:not(.nuit) .puce.on{color:#15603e}
 .gd{display:flex;gap:8px}.pleine{margin:4px calc(var(--m)*-1) 0}
 .mois3{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px}/* les mois côte à côte : le défilement du téléphone, un mois à la fois */
