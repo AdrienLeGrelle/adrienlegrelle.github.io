@@ -75,7 +75,7 @@ function brancher(t, k0, passe) {
   const lieux = (p) => [r && [r, `translate3d(${p * r.offsetWidth}px,0,0)`], n && [n, `translate3d(${(1 - p) * w()}px,0,0)`]].filter(Boolean)
   const suit = () => { if (!LIE) lieux(t.scrollLeft / w()).forEach(([x, v]) => { x.style.transform = v }) }
   const inertes = (k) => { [...t.children].forEach((c, i) => { c.inert = i !== k }); if (n) n.inert = !k }
-  const pose = () => { clearTimeout(tm); poseDuo = null; if (!t.isConnected) return; l.splice(0).forEach((a) => a.cancel()); t.style.scrollSnapType = ''; const k = cote(); marqueReperes(kv = k); passe(k); inertes(k); el.classList.remove('glisse') }
+  const pose = () => { clearTimeout(tm); poseDuo = null; if (!t.isConnected) return; l.splice(0).forEach((a) => a.cancel()); t.style.scrollSnapType = ''; const k = cote(); marqueReperes(kv = k); inertes(k); passe(k); el.classList.remove('glisse') }
   const attend = () => { clearTimeout(tm); tm = setTimeout(() => { const f = t.scrollLeft / w(); if (t.isConnected && !l.length && Math.abs(f - Math.round(f)) > .02) attend(); else if (!l.length) pose() }, 120) }
   const part = () => { if (!poseDuo) { poseDuo = pose; el.classList.add('glisse') } }
   t.style.scrollSnapType = 'none'; t.scrollLeft = k0 * w(); t.style.scrollSnapType = ''; suit(); inertes(k0)

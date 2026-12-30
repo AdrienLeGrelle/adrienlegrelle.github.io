@@ -1,5 +1,5 @@
-/* Parler à Tino (Adrien, 27/12, repris de « Fil ») : il est épinglé en haut de Discussions, et on lui écrit comme à un contact WhatsApp.
-   C'est la même conversation partout : l'onglet Tino, la barre de l'accueil et Discussions ouvrent `ask`. */
+/* Parler à Tino : le chat de la maquette 1 (« Solde »), choisi avec Mayeul le 29/12, à la place de la conversation façon WhatsApp.
+   C'est la même conversation partout : l'onglet Tino, l'accueil et les réglages ouvrent `ask`. Tino n'est plus épinglé dans Discussions (Adrien, 30/12). */
 /* Les suggestions, dans l'ordre d'Adrien (29/12). La dernière pousse à en dire le plus possible à Tino. Avec une action, on y va tout droit ; sinon c'est une question. */
 const SUGG = [['Qui arrive aujourd’hui ?'], ['Teste mon style d’écriture', 'go style'], ['Fais-moi les comptes'], ['Continuer à te former', 'former']]
 const sugg = (k = '') => SUGG.map(([t, a]) => `<button class="${k}" data-a="${!a ? `ask ${esc(t)}` : S.ob.fini ? a : 'reprendre'}">${t}</button>`).join('')
@@ -40,15 +40,16 @@ function repliquer(l) {
   return { t: 'Cette maquette ne sait pas encore répondre à ça. Essayez une question juste en dessous, ou le nom d’un client.' }
 }
 /** On ne change que le fil : ni le champ où l'on écrit, ni le clavier, ni un glissement en cours ne bougent. */
-const w0 = (f) => f.closest('.wa').querySelector('.wa-tete').getBoundingClientRect().height + 12
 function peintAsk() {
   const f = el.querySelector('.a-fil'); if (!f) { doux(); return }
   const n = document.createElement('div'); n.innerHTML = typo(filTino())
   f.innerHTML = n.querySelector('.a-fil').innerHTML; f.scrollTop = 1e6
   // une longue réponse se lit du début : la question reste en haut
-  const q = [...f.querySelectorAll('.bulle.moi')].pop(), d = S.ask[S.ask.length - 1]; if (d.card === 'comptes' && q) f.scrollTop = Math.min(f.scrollTop, q.offsetTop - w0(f))
-  const w = f.closest('.wa'); w.querySelector('.qui small').innerHTML = n.querySelector('.qui small').innerHTML
-  const b = n.querySelector('.a-saisie .bande'); if (b && !w.querySelector('.a-saisie .bande')) w.querySelector('.a-saisie').prepend(b)
+  const q = [...f.querySelectorAll('.dit.moi')].pop(), d = S.ask[S.ask.length - 1]; if (d.card === 'comptes' && q) f.scrollTop = Math.min(f.scrollTop, q.offsetTop - f.offsetTop - 12)
+  // il se fait plus petit dès qu'on parle, le gros micro s'en va
+  const w = f.closest('.cote'), s = w.querySelector('.a-scene'), v = n.querySelector('.a-scene'); if (s.className !== v.className) { s.className = v.className; if (window.TINO) TINO.mesurer() }
+  const m = w.querySelector('.a-mic'); if (m) m.remove()
+  const b = n.querySelector('.bas-t .bande'); if (b && !w.querySelector('.bas-t .bande')) w.querySelector('.bas-t').prepend(b)
 }
 /** Lui parler avant la fin de l'installation, c'est la remettre à plus tard. */
 const sansIssue = () => { if (!tinoLa()) S.ob.tard = true }
@@ -61,12 +62,12 @@ function demander(t) {
 }
 
 /* ── Son onglet ouvre cette conversation. Elle a deux côtés, comme une fiche client (Adrien, 30/12) : à gauche ses messages, à droite son tableau de bord
-   (écran `tino` : formation, besoins, capacités, règles), aussi dans Hôtel. Le repère en haut à droite porte l'engrenage : un seul accès, on glisse ou on le touche. ── */
+   (écran `tino`, celui de la maquette 1 : questions en un clic, ce qu'il fait seul, règles), aussi dans Hôtel. Le repère en haut à droite porte l'engrenage : un seul accès, on glisse ou on le touche. ── */
 const tinoLa = () => S.ob.fini || S.ob.tard, COTES_T = ['ask', 'tino']
 const duoTino = (page) => { const k = COTES_T.indexOf(cur().s); return `<div class="duo-c duo-a"><section class="cote" ${k ? 'inert' : ''}>${filTino()}</section><section class="cote" ${k ? '' : 'inert'}>${page}</section></div>${reperes(`${ic('reglages', 20, 2.1)}<span class="hors">Tableau de bord de Tino</span>`, 'go tino', 'go ask', k)}` }
 function passeTino(k) {
   const e = cur(), s = COTES_T[k]; if (e.s === s) return
-  e.de = e.de || e.s; e.s = s; el.classList.remove('s-ask', 's-tino'); el.classList.add('s-' + s); teinte(); jaugeMonte()
+  e.de = e.de || e.s; e.s = s; el.classList.remove('s-ask', 's-tino'); el.classList.add('s-' + s); teinte(); if (window.TINO) TINO.placer(el)
   if (k && document.activeElement) document.activeElement.blur()
 }
 /** Déjà chez lui ? On glisse. Juste en dessous ? On y revient, du bon côté. Jamais une seconde page de lui par-dessus. */
@@ -81,25 +82,15 @@ function tinoApres(e) {
   brancher(t, COTES_T.indexOf(e.s), passeTino); if (e.s === 'ask') entrouvre(t, 'entrouvertT')
 }
 
-/* ── Sa ligne, toujours la première ── */
-const derAsk = () => { const m = S.ask[S.ask.length - 1]; return S.pense ? '<em class="tp">écrit…</em>' : (m.me ? vu2(1) + ' ' : '') + esc(m.t) }
-const ligneTino = () => {
-  if (!['act', 'agent', 'all'].includes(filtreVu())) return ''
-  const neuf = !S.ob.fini && !S.ob.tard
-  return `<button class="wa-ligne" data-a="${neuf ? 'reprendre' : 'go ask'}"><span class="t-ava">${tino(56)}</span><span class="wa-c"><span class="l1"><b>Tino</b><time class="${neuf ? 'nv' : ''}">9:42</time></span><span class="l2"><span class="ap">${neuf ? 'Je commence aujourd’hui. On fait connaissance ?' : derAsk()}</span>${neuf ? '<i>1</i>' : ic('pin', 17)}</span></span></button>`
-}
-
-/* ── La conversation ── */
-const suiteAsk = (m) => (m.lien ? `<div class="r-choix"><button data-a="${m.lien[1]}">${ic(m.lien[2], 19, 2.1)}${esc(m.lien[0])}</button></div>` : '')
-  + (!m.card ? '' : m.card === 'carla' ? `<div class="r-choix deux"><button data-a="carla">${ic('check', 19, 2.4)}Oui, fais-le</button><button data-a="ask Non, laisse comme ça">${ic('x', 19, 2.1)}Non</button></div>`
-    : m.card === 'comptes' ? `<div class="wa-carte cpt">${comptes()}</div>`
-    : `<div class="wa-carte">${carte({ arr: () => arr(m.j).map(liResa), dep: () => dep(m.j).map(liResa), du: () => dus().map(liResa), act: () => act().map(liConv) }[m.card]())}</div>`)
-const filTino = () => `<div class="wa"><div class="wa-fond"></div><div class="wa-fil a-fil" data-sc="ask" data-bas><div class="r-carte">${tino(96)}<b>Tino</b><small>${S.actif ? 'Votre employé, jour et nuit' : 'En pause. Il vous répond quand même.'}</small></div><span class="wa-jour">Aujourd’hui</span>${S.ask.map((m, i) => {
-  const a = S.ask[i - 1], b = S.ask[i + 1]
-  return `<div class="bulle ${m.me ? 'moi' : 'eux'} ${!a || !a.me !== !m.me ? 'tete' : ''} ${!b || !b.me !== !m.me ? 'queue' : ''} ${m.neuf ? 'neuf' : ''}">${esc(m.t)}<span class="cale ${m.me ? 'l' : ''}"></span><time>9:42${m.me ? vu2(1) : ''}</time></div>${b ? '' : suiteAsk(m)}`
-}).join('')}${S.pense ? '<div class="bulle eux tete queue tape neuf"><i></i><i></i><i></i></div>' : ''}${S.ask.length < 2 ? `<div class="r-choix">${sugg()}</div>` : ''}</div>
-  <header class="wa-tete"><button class="verre retour" data-a="back" aria-label="Retour">${ico(P.chevL, 26, 2.3)}</button><button class="qui" data-a="go tino">${tino(38)}<span><b>Tino</b><small>${S.pense ? '<em>écrit…</em>' : 'en ligne'}</small></span></button></header>
-  <footer class="wa-saisie saisie a-saisie">${S.ask.length < 2 ? '' : `<div class="bande">${sugg('puce verre')}</div>`}<label class="verre champ"><textarea id="q" rows="1" enterkeyhint="send" autocomplete="off" placeholder="Écrivez à Tino" aria-label="Message à Tino"></textarea></label><button class="rd vert vide" data-a="sheet vocal" aria-label="Vocal">${pleinMic(20)}</button><button class="rd vert partir" data-a="dicter" aria-label="Envoyer">${pleinAvion(20)}</button></footer></div>`
+/* ── La conversation : lui en 3D qui écoute, les réponses mises en page, et un gros micro tant qu'on n'a rien dit (idée d'Adrien, 29/12), qui s'efface dès qu'on touche la barre pour écrire ── */
+const suiteAsk = (m) => (m.lien ? btn(m.lien[0], m.lien[1], '', m.lien[2]) : '')
+  + (!m.card ? '' : m.card === 'carla' ? `<div class="duo-b">${btn('Oui, fais-le', 'carla', 'pri')}${btn('Non', 'ask Non, laisse comme ça')}</div>`
+    : m.card === 'comptes' ? `<div class="cpt">${comptes()}</div>`
+    : carte({ arr: () => arr(m.j).map(liResa), dep: () => dep(m.j).map(liResa), du: () => dus().map(liResa), act: () => act().map(liConv) }[m.card]()))
+const filTino = () => { const seul = S.ask.length < 2, dort = S.ob.fini && !S.actif; return `${haut('', '<span class="i44"></span>')}<div class="scene a-scene ${seul ? '' : S.ask.length > 2 ? 'petit' : 'moyen'}" data-tino="ecoute" ${dort ? 'data-eteint' : ''} data-cadre="buste" data-cle="ask"></div>
+  ${seul ? `<button class="a-mic" data-a="sheet vocal" aria-label="Parler à Tino">${ic('mic', 34, 2)}</button>` : ''}
+  <main class="ecran a-fil" data-sc="ask" data-bas><div class="fil-t ${seul ? 'debut' : ''}">${S.ask.map((m, i) => `<div class="dit ${m.me ? 'moi' : ''} ${m.neuf ? 'neuf' : ''}">${esc(m.t)}</div>${S.ask[i + 1] ? '' : suiteAsk(m)}`).join('')}${S.pense ? '<div class="dit neuf"><span class="points"><i></i><i></i><i></i></span></div>' : ''}${seul ? carte(SUGG.map(([t, a]) => li({ t, a: !a ? `ask ${esc(t)}` : S.ob.fini ? a : 'reprendre' }))) : ''}</div></main>
+  <footer class="bas-t saisie">${seul ? '' : `<div class="bande">${sugg('puce')}</div>`}<div class="a-barre"><label class="input"><input id="q" placeholder="Demandez à Tino" aria-label="Message à Tino" autocomplete="off" enterkeyhint="send"></label><button class="btn pri vide" data-a="sheet vocal" aria-label="Parler">${ic('mic', 22)}</button><button class="btn pri partir" data-a="dicter" aria-label="Envoyer">${pleinAvion(20)}</button></div></footer>` }
 COMMUN.ask = () => { sansIssue(); return APP.ecrans.tino() }
 // déplier sur place : ni le reste du fil, ni le défilement ne bougent
 ACT.cpt = () => { S.cpt = !S.cpt; const n = el.querySelector('.cpt'); if (n) n.innerHTML = typo(comptes()) }

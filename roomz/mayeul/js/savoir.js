@@ -21,7 +21,7 @@ const filB = (q) => resa(q[0]) ? convDe(resa(q[0])) : conv(q[0])
 
 /* ── Ce qu'il sait, secteur par secteur (Adrien, 29/12 : les vrais sujets, durs et généraux ; le petit-déjeuner en dernier).
    `sait` : ce que l'app connaît déjà, sans rien demander. Le grand cercle est la moyenne des secteurs. ── */
-const JOUR = ['Arrivée et départ', 'Vie sur place'], nbRegles = (f) => somme(S.regles.filter((g) => f(JOUR.includes(g[0]))), (g) => g[1].length)
+const JOUR = ['Arrivée et départ', 'Vie sur place'] /* ce qui décrit l'hôtel ; les autres groupes sont des consignes */, nbRegles = (f) => somme(S.regles.filter((g) => f(JOUR.includes(g[0]))), (g) => g[1].length)
 const SECTEURS = [
   { id: 'regles', i: 'rules', t: 'Vos règles', s: 'Annulation, casse, bruit', sait: () => nbRegles((j) => !j) },
   { id: 'prix', i: 'billet', t: 'Vos prix', s: 'Remises, dernière minute', sait: () => TYPES.length + S.options.length },
@@ -46,11 +46,10 @@ const vuJ = (id) => S.jv[id] || 0
 const jaugeP = (id, dedans) => cercle(dedans, `<circle cx="42" cy="42" r="38"/><circle class="${vuJ(id) ? 'on' : ''}" data-arc="${id}" cx="42" cy="42" r="38" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${100 - vuJ(id)}"/>`)
 const pctJ = (id) => `<span data-pct="${id}">${vuJ(id)}</span>`, jaugeF = (id = 'tout') => jaugeP(id, `<b>${pctJ(id)}<small>%</small></b>`)
 const jaugeC = () => { const l = S.besoins, n = besoins().length, p = 100 / l.length; return cercle(`<b>${n || ic('check', 28, 3)}</b>`, l.map((_, k) => `<circle class="${vecu() && k < l.length - n ? 'on' : ''}" cx="42" cy="42" r="38" pathLength="100" stroke-dasharray="${p - 11} ${111 - p}" stroke-dashoffset="${-(k * p + 5.5)}"/>`).join('')) }
-const jauges = () => { const n = aFormer().length, c = besoins().length; return `<div class="jauges"><button data-a="${S.ob.fini ? 'former' : 'reprendre'}" aria-label="Formation de Tino, ${savoir()} %">${jaugeF()}<b>Formation</b><small>${!S.ob.fini ? 'À finir' : n ? pluriel(n, 'sujet') : 'Complète'}</small></button><button data-a="besoins" aria-label="Besoins de Tino, ${c} à voir">${jaugeC()}<b>Besoins</b><small>${c ? 'À voir' : 'À jour'}</small></button></div>` }
 let jaugeR = 0
 /** Chaque cercle à l'écran monte jusqu'à ce que Tino sait, sans redessiner. */
 function jaugeMonte() {
-  if (!['tino', 'regles'].includes(cur().s) && !(S.sheet && S.sheet.k === 'formation')) return
+  if (!(S.sheet && S.sheet.k === 'formation')) return
   const l = [...new Set([...el.querySelectorAll('[data-arc]')].map((n) => n.dataset.arc))].map((id) => [id, vuJ(id), savoir(id)]).filter((x) => x[1] !== x[2]); if (!l.length) return
   const pose = (id, v) => { S.jv[id] = Math.round(v); el.querySelectorAll(`[data-arc="${id}"]`).forEach((n) => { n.setAttribute('stroke-dashoffset', 100 - v); n.classList.toggle('on', v > 0) }); el.querySelectorAll(`[data-pct="${id}"]`).forEach((n) => { n.textContent = Math.round(v) }) }
   cancelAnimationFrame(jaugeR); if (calme || Q.has('fixe')) { l.forEach(([id, , a]) => pose(id, a)); return }
@@ -99,9 +98,9 @@ document.addEventListener('change', (e) => { if (e.target.id !== 'b-photos' || !
 function noter(q, r) {
   if (S.fq.dit) return
   q.ok = r; if (q.g) retenir(q.k, r, q.g); if (q.m && q.r.includes(r)) S.modes[q.m][2] = r === q.r[q.r.length - 1] ? 0 : 1
-  const e = S.fq = { ...S.fq, q, dit: r, neuf: 0 }
+  S.autreq = 0; const e = S.fq = { ...S.fq, q, dit: r, neuf: 0 }
   if (window.TINO) TINO.jouer('content', 1500); if (navigator.vibrate) navigator.vibrate(30); peindre()
-  setTimeout(() => { if (S.fq !== e) return; S.fq = { v: e.v, neuf: 1 }; const la = S.sheet && S.sheet.k === 'formation'; if (la && e.seul) fermer(); else if (la) { peindre(); S.fq.neuf = 0 } }, 1000)
+  setTimeout(() => { if (S.fq !== e) return; S.fq = { v: e.v, neuf: 1 }; const la = S.sheet && S.sheet.k === 'formation'; if (la && e.seul) fermer(); else if (la || cur().s === 'tino' && !S.sheet) { peindre(); S.fq.neuf = 0 } }, 1000)
 }
 let dicteT
 Object.assign(ACT, {
@@ -123,22 +122,48 @@ Object.assign(ACT, {
   passerq: () => { if (S.fq.dit) return; const l = manque(S.fq.v); S.fq = { v: S.fq.v, q: l[(l.indexOf(S.fq.q) + 1) % l.length], neuf: 1 }; peindre(); S.fq.neuf = 0 },
 })
 
-/* ── « Votre hôtel » (Adrien, 29/12) : le document en bas de l'onglet Tino, tout ce qu'on sait de l'hôtel, factuel, par sujets.
+/* ── Ce que Tino suit (« Ses règles ») et ce qu'est l'hôtel (« Infos pratiques », dans Hôtel) sont séparés, demandé par Mayeul le 29/12.
    Rien n'y est écrit en double : les prix viennent de TYPES, les suppléments de S.options, le reste de S.regles et HOTEL. Une question sans réponse y est « À compléter ». ── */
 const regle = (k) => { for (const g of S.regles) for (const r of g[1]) if (r[0] === k) return r[1]; return '' }
 const maj1 = (t) => t && t[0].toUpperCase() + t.slice(1)
 const ligneD = (k, v, a, vide) => `<${a ? 'button' : 'div'} class="ld ${vide ? 'vide' : ''} ${v ? '' : 'seule'}" ${a ? `data-a="${a}"` : ''}><span>${k}</span>${v ? `<b>${v}</b>` : ''}</${a ? 'button' : 'div'}>`
 const lignesPrixH = () => TYPES.map((t) => ligneD(`${t.nom}<small>${pluriel(t.n, 'chambre')} · ${pers(t.pers)}</small>`, `${fmt(t.prix)}<small>la nuit</small>`, 'go chambres'))
 const partieD = (t, l) => `<section><h2>${t}</h2>${l.join('')}</section>`
-const docHotel = () => { const n = manque().length; return `${haut('Votre hôtel')}<main class="ecran doc" data-sc="p">
-  <div class="doc-t"><div><h1 class="f2">${esc(HOTEL.nom)}</h1><p class="doux">${HOTEL.lieu}</p></div>${S.ob.fini ? `<button data-a="former" aria-label="Formation de Tino, ${savoir()} %">${jaugeF()}</button>` : ''}</div>
+const docHotel = () => page('Infos pratiques', `<div class="doc"><div class="doc-t"><div><h1 class="f2">${esc(HOTEL.nom)}</h1><p class="doux">${HOTEL.lieu}</p></div></div>
   ${partieD('Chambres et prix', lignesPrixH())}
   ${TYPES.map((x) => S.photos[x.id] ? partieD(`Photos de la ${x.nom.toLowerCase()}`, [`<div class="vign">${S.photos[x.id].map((u) => `<img src="${u}" alt="">`).join('')}</div>`]) : '').join('')}
-  ${S.regles.map(([g, l]) => partieD(g, [...l.map((r) => ligneD(esc(r[0]), esc(maj1(r[1])))), ...(g === 'Réservation et paiement' ? [ligneD('Paiement en ligne', 'Mercado Pago'), ligneD('Monnaie', HOTEL.monnaie)] : []), ...S.questions.map((q, i) => q.g === g && !q.ok ? ligneD(q.k, 'À compléter', `former ${i}`, 1) : '')])).join('')}
-  ${SECTEURS.map((x) => { const l = S.questions.filter((q) => q.s === x.id && !q.g), n = l.filter((q) => !q.ok).length; return l.length ? partieD(x.t, [...l.filter((q) => q.ok).map((q) => ligneD(q.k, esc(maj1(q.ok)))), n ? ligneD(`${n > 1 ? `${n} réponses` : '1 réponse'} à donner`, 'À compléter', `former ${x.id}`, 1) : '']) : '' }).join('')}
+  ${S.regles.filter((g) => JOUR.includes(g[0])).map(([g, l]) => partieD(g, [...l.map((r) => ligneD(esc(r[0]), esc(maj1(r[1])))), ...S.questions.map((q, i) => q.g === g && !q.ok ? ligneD(q.k, 'À compléter', `former ${i}`, 1) : '')])).join('')}
   ${partieD('Suppléments', S.options.map((o) => ligneD(o[1] ? `${o[0]}<small>${o[2]}</small>` : o[0], o[1] ? fmt(o[1]) : 'Offert')))}
-  ${partieD('Contact', [ligneD('WhatsApp', HOTEL.tel), ligneD('Instagram', HOTEL.insta), ligneD('Page', HOTEL.page)])}
-  <div class="pile-b mt24">${n ? btn('Compléter', 'former', 'pri') : ''}${btn('Ajouter une règle', 'sheet regle', n ? '' : 'pri')}</div></main>` }
-/** Le document vu de l'onglet (Adrien, 29/12) : une petite fiche avec son image, sans rien du contenu ; il faut l'ouvrir. */
-const imgDoc = `<svg class="doc-i" viewBox="0 0 44 56" aria-hidden="true"><path class="p" d="M6 0h24l14 14v36a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z"/><path class="pli" d="M30 0l14 14H34a4 4 0 0 1-4-4z"/><path class="co" d="M8 24l2.500 2.500L15 22M8 34l2.500 2.500L15 32M8 44l2.500 2.500L15 42"/><path class="li-d" d="M20 24.500h16M20 34.500h16M20 44.500h10"/></svg>`
-const carteDoc = () => `<button class="doc-c mt16" data-a="go regles">${imgDoc}<span class="c"><b class="f3">Votre hôtel</b><small>Tout ce que Tino sait</small></span>${ic('chevR', 18)}</button>`
+  ${partieD('Contact', [ligneD('WhatsApp', HOTEL.tel), ligneD('Instagram', HOTEL.insta), ligneD('Page', HOTEL.page)])}</div>`)
+
+/* ── Ses règles. Tino n'en change jamais une seul : il en propose, l'hôtelier valide (Mayeul, 29/12). ── */
+const PROPOSE = { t: 'Pour un groupe, je vous préviens avant de donner un prix.', k: 'Groupes', v: 'vous prévenir avant de donner un prix', de: 'Remarqué avec Escuela 24 et Comparsa Los Duendes.' }
+const carteProp = () => vecu() && !S.prop ? sec('Tino propose une règle', `<div class="carte pad"><b class="fort">${PROPOSE.t}</b><p class="doux f5 mt4">${PROPOSE.de}</p><div class="duo-b mt12">${btn('Valider', 'propok', 'pri')}${btn('Modifier', 'propmod')}</div>${btn('Non merci', 'propnon', 'nu large')}</div>`) : ''
+const consignes = () => S.regles.filter((g) => !JOUR.includes(g[0]) && g[1].length)
+const reponses = () => S.questions.filter((q) => q.ok && !q.g)
+const nbConsignes = () => somme(consignes(), (g) => g[1].length) + reponses().length
+const ecranRegles = () => page('Ses règles', `<p class="doux">Il les suit à la lettre. Il n’en change aucune sans vous.</p>${carteProp()}
+  ${consignes().map(([g, l]) => sec(g, carte(l.map((r) => r[1] ? li({ t: esc(r[0]), ds: esc(r[1]) }) : `<p class="li mot-r">${esc(r[0])}</p>`)))).join('')}
+  ${SECTEURS.map((x) => { const l = reponses().filter((q) => q.s === x.id); return l.length ? sec(x.t, carte(l.map((q) => li({ t: q.k, s: esc(maj1(q.ok)) })))) : '' }).join('')}
+  <div class="mt24">${btn('Lui apprendre une règle', 'sheet regle', 'pri large')}</div>`)
+
+/* ── L'écran de Tino, celui de la maquette 1 : ce qui lui manque, une question à la fois, un clic pour répondre ou « Autre » pour le dire à sa façon ; puis son travail.
+   Les deux cercles « Formation » et « Besoins » et la fiche « Votre hôtel » restent dans retenu/. ── */
+const carteQ = () => {
+  const l = manque(), e = S.fq, q = e.q && e.dit ? e.q : S.qi && !S.qi.ok ? S.qi : l[0]; if (!q) return ''
+  S.qi = q; const i = S.questions.indexOf(q), libre = e.dit && !q.r.includes(e.dit)
+  return sec(`Il lui manque ${pluriel(l.length + (e.dit ? 1 : 0), 'réponse')}`, `<div class="carte pad q-j q-t ${e.neuf ? 'neuf' : ''}"><b class="fort">${q.q}</b><p class="doux f5">${q.de}</p><div class="pile-b mt12">${q.r.map((r, j) => btn(r, e.dit ? '' : `repq ${i}:${j}`, e.dit === r ? 'pri' : e.dit ? 'pale' : '', e.dit === r ? 'check' : '')).join('')}${libre ? `<p class="mot-j">${ic('check', 18, 3)}${esc(e.dit)}</p>` : S.autreq ? champMots(0, 'Avec vos mots') : btn('Autre', e.dit ? '' : 'autreq', e.dit ? 'pale' : '')}</div></div>`, l.length > 1 && !e.dit ? ['Passer', 'passeq'] : 0)
+}
+const profilCorps = () => { const n = besoins().length; return `${S.ob.fini ? carteQ() : `<div class="mt16">${carte(li({ i: 'livre', t: 'Finir de lui apprendre la maison', s: '2 minutes', a: 'reprendre' }))}</div>`}
+  ${sec('Son travail', carte(li({ i: 'cible', t: 'Ce qu’il fait seul', s: `${S.modes.filter((m) => m[2] === 1).length} sujets sur ${S.modes.filter((m) => m[2] >= 0).length}`, a: 'go autonomie' }), li({ i: 'edit', t: 'Sa façon d’écrire', s: 'La vôtre. À tester', a: 'go style' }), li({ i: 'rules', t: 'Ses règles', s: vecu() && !S.prop ? `${pluriel(nbConsignes(), 'règle')}, 1 proposée` : pluriel(nbConsignes(), 'règle'), a: 'go regles' }), n ? li({ i: 'alert', t: 'Ce que les clients demandent', s: pluriel(n, 'réponse qui manque', 'réponses qui manquent'), a: 'besoins' }) : '', S.ob.fini ? li({ i: 'clock', t: 'Ce qu’il a fait aujourd’hui', s: pluriel(S.log.length, 'action'), a: 'go journal' }) : ''))}
+  ${S.ob.fini ? `<div class="mt12">${carte(li({ i: 'play', t: 'Revoir sa présentation', a: 'onboarding' }))}</div>` : ''}` }
+const ecranTino = () => `${haut('', '<span class="i44"></span>')}<main class="ecran" data-sc="t"><h1 class="hors">Réglages de Tino, ${dureeTino()}</h1><div class="scene ombre-t" style="height:250px" data-tino="${S.ob.fini && !S.actif ? 'dort' : 'repos'}" ${auTravail() ? '' : 'data-eteint'} ${S.ob.fini ? 'data-tape="journal"' : ''} data-cadre="corps" data-cle="p1"></div><p class="centre doux">${maj1(dureeTino())}</p>
+  <div class="gestes trois">${[['chat', 'Écrire', 'go ask'], ['cible', 'Ce qu’il fait', 'go autonomie'], [S.actif ? 'pause' : 'play', S.actif ? 'Pause' : 'Reprendre', 'actif']].map((g) => `<button data-a="${g[2]}"><span>${ic(g[0], 24)}</span>${g[1]}</button>`).join('')}</div>${profilCorps()}</main>`
+Object.assign(ACT, {
+  repq: (a) => { const [i, j] = a.split(':'), q = S.questions[+i]; S.autreq = 0; S.fq = {}; noter(q, q.r[+j]) },
+  autreq: () => { S.autreq = 1; S.fq = { q: S.qi }; peindre(); const z = el.querySelector('.q-t #autre'); if (z) z.focus() },
+  passeq: () => { const l = manque(); S.autreq = 0; S.qi = l[(l.indexOf(S.qi) + 1) % l.length]; S.fq = { neuf: 1 }; peindre(); S.fq.neuf = 0 },
+  propok: () => { S.prop = 1; retenir(PROPOSE.k, PROPOSE.v, 'Vos consignes'); peindre(); dire('Règle ajoutée. Tino l’applique.') },
+  propnon: () => { S.prop = 1; peindre(); dire('D’accord, je n’y touche pas.') },
+  propmod: () => { S.redit = PROPOSE.t; ouvrir('regle') },
+})

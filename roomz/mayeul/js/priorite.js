@@ -19,7 +19,7 @@ const raison = (c) => {
 }
 const ecranDiscussions = () => {
   const f = filtreVu(), l = parImportance(filtrer(f))
-  return `<main class="ecran avecnav wa-l" data-sc="d">${teteWA()}<div class="mt8">${puces3()}</div>${f === 'perso' ? '<p class="doux mt12">Tino ne répond pas à ces personnes.</p>' : ''}<div class="pleine">${ligneTino()}${l.length ? listeWA(l) : vide('Rien ici', 'Changez de filtre pour voir le reste.')}</div></main>`
+  return `<main class="ecran avecnav wa-l" data-sc="d">${teteWA()}<div class="mt8">${puces3()}</div>${f === 'perso' ? '<p class="doux mt12">Tino ne répond pas à ces personnes.</p>' : ''}<div class="pleine">${l.length ? listeWA(l) : vide('Rien ici', 'Changez de filtre pour voir le reste.')}</div></main>`
 }
 
 /* ── Le compteur : à chaque réponse, on voit le chiffre baisser ── */

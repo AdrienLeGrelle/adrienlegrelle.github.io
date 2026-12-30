@@ -164,7 +164,7 @@ const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.inc
 /* Venu de l'autre côté d'une fiche client, on y revient d'abord */
 const back = () => cur().de && cur().de !== cur().s && !S.sheet ? glisserVers((COTES.includes(cur().s) ? COTES : COTES_T).indexOf(cur().de)) : bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
 const ouvrir = (k, a) => bouge('feuille', () => { if (k === 'modifier') S.edit = null; S.sheet = { k, a } })
-const fermer = (puis) => { bouge('feuille', () => { S.sheet = null; S.neuve = null }); if (puis) setTimeout(puis, 320) }
+const fermer = (puis) => { bouge('feuille', () => { S.sheet = null; S.neuve = null; S.redit = '' }); if (puis) setTimeout(puis, 320) }
 /** On est déjà dans la conversation de quelqu'un d'autre : ce qui arrive à celui-ci ne doit pas y fermer le clavier. */
 const ailleurs = (c) => cur().s === 'chat' && cur().a !== c.id
 /** Repeindre sans gêner quelqu'un qui écrit. */
@@ -311,7 +311,7 @@ const ACT = {
   inviter: () => { const v = texteDe('#inv'); if (!v) return; S.equipe.push({ id: 'e' + S.equipe.length, name: v, role: 'Réception', photo: '', acc: [...ROLES['Réception']], actif: 0 }); fermer(() => dire('Invitation envoyée sur WhatsApp.')) },
   prix: (x) => { const [id, v] = x.split(':'); T[id].prix = Math.max(5000, T[id].prix + +v); peindre() },
   regle: () => { const v = texteDe('#regle'); if (!v) return; S.compris = v; peindre() },
-  regleok: () => { retenir(S.compris, ''); S.compris = null; fermer(() => dire('Règle notée. Tino l’applique.')) },
+  regleok: () => { retenir(S.compris, ''); if (S.redit) { S.prop = 1; S.redit = '' } S.compris = null; fermer(() => dire('Règle notée. Tino l’applique.')) },
   copier: () => dire('Lien copié.'), clair: () => { S.clair = !S.clair; peindre() },
   chercher: () => {},
   voix: (id) => { const c = conv(id); adopte(c); fermer(() => { c.msgs.push({ me: 1, by: 'Inés', voc: '0:06', t: 'Dale, ahora te confirmo.', fr: 'D’accord, je vous confirme tout de suite.', h: '9:42', neuf: 1 }); if (!c.main && c.cat !== 'perso' && !entree()) { c.main = true; c.msgs.push({ sys: 'Vous avez la main. Tino ne répond plus ici.', rendre: 1, neuf: 1 }) } c.drafts = null; if (c.cat === 'act') c.cat = 'tino'; dire('Vocal envoyé') }) }, rien: () => dire('Pas dessiné dans cette maquette.'),
@@ -331,7 +331,7 @@ const plein = (z) => { const s = z.closest('.saisie'); if (s) s.classList.toggle
 const hauteur = (z) => { if (!z.value) { z.style.height = ''; return } z.style.height = 'auto'; z.style.height = Math.min(z.scrollHeight, 150) + 'px' }
 document.addEventListener('input', (e) => {
   const z = e.target
-  if (z.matches('textarea')) { hauteur(z); plein(z) }
+  if (z.matches('textarea')) { hauteur(z); plein(z) } else if (z.id === 'q') plein(z)
   if (z.id === 'cherche') { S.cherche = z.value; const l = el.querySelector('#resultats'); if (l) l.innerHTML = resultats(z.value) }
   if (z.id === 'qui') { S.cherchePaie = z.value; majPaie() }
   if (z.id === 'cmd' && APP.commandes) { const l = el.querySelector('#commandes'); if (l) l.innerHTML = APP.commandes(z.value) }

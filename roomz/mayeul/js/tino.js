@@ -102,20 +102,33 @@ function image(now) {
   stage.renderer.render(stage.scene, stage.camera)
   boucle = requestAnimationFrame(image)
 }
+/** Une photo de lui, posée dans une place où il n'est pas. */
+function figer(n) { stage.renderer.render(stage.scene, stage.camera); const f = document.createElement('canvas'); f.width = c.width; f.height = c.height; f.className = 'c3d fige'; f.getContext('2d').drawImage(c, 0, 0); n.querySelectorAll('.fige').forEach((x) => x.remove()); n.appendChild(f) }
+/** L'autre côté n'a encore jamais été ouvert : on l'y photographie, une fois l'écran calme. */
+function preparer() {
+  const n = c && c.isConnected && document.querySelector('.duo-a>.cote[inert] [data-tino]'); if (!n || n.firstElementChild || document.querySelector('#app.glisse')) return
+  const de = place, cd = cadre, v = vue, q = p, e = eteint; place = n; cadre = CADRES[n.dataset.cadre || 'corps']; eteint = n.dataset.eteint === undefined ? 0 : 1
+  mesurer(); vue = null; viser(1); boule.material.emissive.lerpColors(VERTE, GRISE, eteint); bot.apply(cible(n.dataset.tino || 'repos')); figer(n)
+  place = de; cadre = cd; eteint = e; p = q; mesurer(); vue = null; viser(1); if (v) vue = v; bot.apply(p); stage.renderer.render(stage.scene, stage.camera)
+}
 /** Après chaque dessin d'écran : s'il y a une place pour Tino, il s'y met. */
 function placer(racine) {
-  const n = racine.querySelector('[data-tino]')
+  const n = racine.querySelector('.duo-a>.cote:not([inert]) [data-tino]') || racine.querySelector('[data-tino]')
   if (!n) { if (c && c.parentNode) c.remove(); return }
   if (!c) { try { init() } catch (e) { c = null; n.innerHTML = '<img src="../img/tino.png" alt="Tino">'; return } }
+  // d'un côté à l'autre de Tino : celui qu'on quitte garde sa dernière image, pour qu'il ne manque jamais pendant qu'on glisse
+  if (place && place !== n && place.isConnected && place.contains(c)) figer(place)
+  n.querySelectorAll('.fige').forEach((x) => x.remove())
   const neuf = c.dataset.cle !== n.dataset.cle; c.dataset.cle = n.dataset.cle || ''
   c.style.animation = neuf ? '' : 'none' // déjà là : l'écran se redessine, lui ne réapparaît pas
   vise = n.dataset.eteint === undefined ? 0 : 1; if (neuf) eteint = vise
   cadre = CADRES[n.dataset.cadre || 'corps']; n.appendChild(c); place = n; mesurer(); if (n.dataset.net !== undefined || calme) vue = null
   if (neuf || geste !== n.dataset.tino) { if (!retour || neuf) jouer(n.dataset.tino || 'repos') }
   if (neuf && n.dataset.tour !== undefined) tour()
+  setTimeout(preparer, 700)
   posee = false; if (!boucle) { avant = performance.now(); boucle = requestAnimationFrame(image) }
 }
 /** Tino se prépare dès que l'app est calme : son onglet s'ouvre sans à-coup, même en glissant. */
 if (!FIXE) setTimeout(() => { if (c) return; try { init(); mesurer(); bot.apply(p); stage.renderer.render(stage.scene, stage.camera) } catch (e) { c = null } }, 900)
-window.TINO = { placer, jouer, tour, get etat() { return { geste, lacet, image: !!boucle } } }
+window.TINO = { placer, mesurer, jouer, tour, get etat() { return { geste, lacet, image: !!boucle } } }
 dispatchEvent(new Event('tino-pret'))
