@@ -20,7 +20,7 @@ const raison = (c) => {
 /* La liste de la maquette 1 (Mayeul, 29/12 : « pas une copie conforme de WhatsApp ») : les mêmes lignes que sur l'accueil, dans une carte */
 const ecranDiscussions = () => {
   const f = filtreVu(), l = parImportance(filtrer(f))
-  return `<main class="ecran avecnav" data-sc="d"><div class="grand"><h1>Discussions</h1><span class="gd">${ib('search', 'go cherche', 'Chercher', 'plein')}${ib('plus', 'sheet creer', 'Nouvelle réservation', 'plein')}</span></div>${puces3()}${f === 'perso' ? '<p class="doux mt12">Tino ne répond pas à ces personnes.</p>' : ''}<div class="mt12">${l.length ? carte(l.map(liConv)) : vide('Rien ici', 'Changez de filtre pour voir le reste.')}</div></main>`
+  return `<main class="ecran avecnav" data-sc="d"><div class="grand"><h1>Discussions</h1><span class="gd">${ib('plus', 'sheet creer', 'Nouvelle réservation', 'plein')}</span></div><button class="input large" data-a="go cherche" style="height:44px">${ic('search', 18)}<span>Rechercher</span></button><div class="mt12">${puces3()}</div>${f === 'perso' ? '<p class="doux mt12">Tino ne répond pas à ces personnes.</p>' : ''}<div class="mt12">${l.length ? carte(l.map(liConv)) : vide('Rien ici', 'Changez de filtre pour voir le reste.')}</div></main>`
 }
 
 /* ── Le compteur : à chaque réponse, on voit le chiffre baisser ── */
