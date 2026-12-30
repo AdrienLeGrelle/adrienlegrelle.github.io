@@ -26,7 +26,7 @@ const APP = {
       <main class="ecran avecnav" data-sc="a"><div class="bleu"><div class="soldes" data-sc="s" data-garde>${v.map((x) => `<button data-a="${x[3]}"><span class="fort">${x[0]}</span><b class="f0">${x[1]}</b><span class="fort">${x[2]}</span></button>`).join('')}</div><div class="pts">${v.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
       <div class="gestes">${[[ic('plus', 24), 'Réserver', 'sheet creer'], [ic('card', 24), 'Encaisser', 'go encaisser'], [ic('calendar', 24), 'Calendrier', 'go calendrier'], [tino(36), 'Tino', 'go ask']].map((g) => `<button data-a="${g[2]}"><span>${g[0]}</span>${g[1]}</button>`).join('')}</div></div>
       ${pausee()}<div class="mt24">${carteUrgences()}</div>
-      ${S.ob.fini ? '' : `<div class="mt12">${carte(li({ av: tino(44), t: 'Tino arrive aujourd’hui', s: 'Faites connaissance, 2 minutes', a: 'reprendre' }))}</div>`}
+      ${ligneTinoAccueil()}
       <div class="mt12">${carte(tete('Arrivées du jour', '<button data-a="go calendrier">Calendrier</button>'), ...arr(AUJ).map(liResa))}</div></main>`
     },
     encaisser: () => pageEncaisser(), // js/paye.js

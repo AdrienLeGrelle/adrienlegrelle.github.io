@@ -7,6 +7,11 @@ const carteUrgences = () => {
   const f = l.map((c) => li({ av: avaF(c, 48), t: esc(c.name), s: `<span class="ambre">${c.cat === 'act' ? c.why : 'Vous avez la main'}</span>`, d: '<span class="voir">Répondre</span>', a: `go chat:${c.id}` }))
   return `<div class="carte avous"><div class="tete-c"><h2>À vous de répondre</h2><span class="nb">${l.length}</span></div><div class="file ${plie ? 'plie' : ''}"><div>${f.slice(0, PLI).join('')}</div>${long ? `<div class="file-s" ${plie ? 'inert' : ''}>${f.slice(PLI).join('')}</div><button class="file-b" data-a="derouler" aria-expanded="${!plie}">${plie ? 'Voir tout' : 'Réduire'}</button>` : ''}</div></div>`
 }
+/* Dessous, comme dans la 1, la ligne de Tino (Adrien, 30/12) : l'installation à finir, puis sa formation. Elle sert au début : tout appris, elle disparaît. */
+const ligneTinoAccueil = () => {
+  const n = manque().length; if (S.ob.fini && !n) return ''
+  return `<div class="mt12">${carte(li({ av: tino(44), ...(S.ob.fini ? { t: 'Continuer à former Tino', s: `Encore ${pluriel(n, 'question')}`, ds: `<span class="vert">${savoir()} %</span>`, a: 'former' } : { t: 'Tino arrive aujourd’hui', s: 'Faites connaissance, 2 minutes', a: 'reprendre' }) }))}</div>`
+}
 /* On ne repeint pas l'écran : seule la liste bouge. */
 ACT.derouler = () => {
   const z = el.querySelector('.file'), b = z.querySelector('.file-b'), h0 = z.offsetHeight, e = z.closest('.ecran')
