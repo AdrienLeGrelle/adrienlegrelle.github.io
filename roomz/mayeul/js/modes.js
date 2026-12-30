@@ -2,7 +2,7 @@
 const DEFAUTS = MODES().map((m) => m[2])
 const autoOn = () => S.ob.mode === 'auto'
 const obModesConv = () => `<div class="choix-m"><button class="${autoOn() ? '' : 'on'}" data-a="modeconv prop">Proposition</button><button class="inter-g ${autoOn() ? 'on' : ''}" role="switch" aria-checked="${autoOn()}" aria-label="Mode automatique" data-a="modeconv"></button><button class="${autoOn() ? 'on' : ''}" data-a="modeconv auto">Automatique</button></div>
-  <div class="wa demo" aria-hidden="true"><div class="wa-fond"></div><div class="d-fil"></div><div class="d-bar"><span class="d-champ"><span class="d-txt"></span><i class="d-car"></i></span><span class="rd vert d-env">${pleinAvion(20)}</span></div><i class="doigt"></i></div>
+  <div class="wa demo" aria-hidden="true"><div class="d-fil"></div><div class="d-bar"><span class="d-champ"><span class="d-txt"></span><i class="d-car"></i></span><span class="rd vert d-env">${pleinAvion(20)}</span></div><i class="doigt"></i></div>
   <div class="d-leg" role="status"></div>`
 const appliqueMode = () => { S.ob.modeOk = true; S.modes.forEach((x, i) => { if (x[2] >= 0) x[2] = autoOn() ? DEFAUTS[i] : 0 }) }
 ACT.modeconv = (m) => { S.ob.mode = m || (autoOn() ? 'prop' : 'auto'); appliqueMode(); peindre() }
@@ -72,7 +72,7 @@ async function jouerModes() {
 /* Dans les vraies conversations, le même geste : glisser la proposition dans la barre */
 document.addEventListener('pointerdown', (e) => {
   const f = e.target.closest('button.fantome'); if (!f) return
-  const x = e.clientX, y = e.clientY, r = f.getBoundingClientRect(), s = el.querySelector('.saisie'), z = el.querySelector('.wa,.ig'), o = z.getBoundingClientRect(); let g
+  const x = e.clientX, y = e.clientY, r = f.getBoundingClientRect(), s = el.querySelector('.saisie'), z = el.querySelector('.wa'), o = z.getBoundingClientRect(); let g
   const bouge2 = (v) => {
     if (!g) { if (Math.hypot(v.clientX - x, v.clientY - y) < 8) return; g = f.cloneNode(true); g.classList.add('d-vol'); g.removeAttribute('data-a'); Object.assign(g.style, { left: r.left - o.left + 'px', top: r.top - o.top + 'px', width: r.width + 'px' }); z.appendChild(g); f.style.opacity = .25 }
     g.style.transform = `translate(${v.clientX - x}px,${v.clientY - y}px) scale(1.03)`; s.classList.toggle('cible', v.clientY > s.getBoundingClientRect().top - 24)

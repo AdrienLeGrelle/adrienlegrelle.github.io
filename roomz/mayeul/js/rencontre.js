@@ -55,7 +55,7 @@ const choixR = () => {
   if (S.r.q === 'chambres') return `<div class="r-choix neuf"><div class="r-pas"><button data-a="rch -1" aria-label="Une de moins">${ic('minus', 22, 2.4)}</button><b>${S.r.chambres}</b><button data-a="rch 1" aria-label="Une de plus">${ic('plus', 22, 2.4)}</button></div><button data-a="rdit chambres">${ic('check', 19, 2.4)}Valider</button></div>`
   return `<div class="r-choix ${q.deux ? 'deux' : ''} neuf">${q.c().map(([t, i]) => `<button data-a="rdit ${esc(t)}">${ic(i, 19, 2.1)}${esc(t)}</button>`).join('')}</div>`
 }
-COMMUN.rencontre = () => `<div class="wa"><div class="wa-fond"></div><div class="wa-fil r-fil" data-sc="fil" data-bas><div class="r-carte"><div class="scene" data-tino="${S.r.pose || 'salut'}" data-cadre="buste" data-cle="renc"></div><b>Tino</b><small>Votre nouvel employé</small></div>${S.r.msgs.map((m, i) => {
+COMMUN.rencontre = () => `<div class="wa"><div class="wa-fil r-fil" data-sc="fil" data-bas><div class="r-carte"><div class="scene" data-tino="${S.r.pose || 'salut'}" data-cadre="buste" data-cle="renc"></div><b>Tino</b><small>Votre nouvel employé</small></div>${S.r.msgs.map((m, i) => {
   const a = S.r.msgs[i - 1], b = S.r.msgs[i + 1], tete = !a || !!a.me !== !!m.me, fin = !b || !!b.me !== !!m.me
   return `<div class="bulle ${m.me ? 'moi' : 'eux'} ${tete ? 'tete' : ''} ${fin && !(b === undefined && !m.me && S.r.tape) ? 'queue' : ''} ${m.neuf ? 'neuf' : ''} ${m.site ? 'large-b' : ''}">${m.site ? carteSite(m) : `${esc(m.t)}<span class="cale ${m.me ? 'l' : ''}"></span><time>9:42${m.me ? vu2(1) : ''}</time>`}</div>`
 }).join('')}${S.r.tape ? '<div class="bulle eux tete queue tape neuf"><i></i><i></i><i></i></div>' : ''}${choixR()}</div>
