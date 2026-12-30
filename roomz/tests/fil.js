@@ -2,7 +2,7 @@
    Rien ici n'est dans l'app : seul ce qu'Adrien choisit entre dans retenu/. Mode d'emploi : CLAUDE.md, « Le fil des tests ».
    page : ce qui s'ouvre, depuis tests/ ; css : ce qui change par-dessus, sans toucher à l'app ; img : la vignette, 468 × 1013 ; choix : null, ou la lettre retenue. */
 const TESTS = [
-  { id: 'tino-a-la-main', date: '2026-12-29', demande: 'Quand Tino a la main, ça doit se voir, comme Claude quand il prend l’écran. Et ses messages en orangé.', choix: null, ecrans: [
+  { id: 'tino-a-la-main', date: '2026-12-29', demande: 'Quand Tino a la main, ça doit se voir, comme Claude quand il prend l’écran. Et ses messages en orangé.', choix: 'A', ecrans: [
     { nom: 'Le contour vert', page: 'tino-a-la-main/app.html?n=a', img: 'tino-a-la-main/a.jpg' },
     { nom: 'La teinte verte', page: 'tino-a-la-main/app.html?n=b', img: 'tino-a-la-main/b.jpg' },
     { nom: 'La barre du bas', page: 'tino-a-la-main/app.html?n=c', img: 'tino-a-la-main/c.jpg' },

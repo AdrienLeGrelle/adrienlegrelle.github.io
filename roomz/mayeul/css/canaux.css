@@ -80,3 +80,8 @@
 .tete-t:not(.oui) em{width:20px;height:20px;right:-4px;bottom:-4px}.tete-t.att .tino{box-shadow:0 0 0 2px var(--att)}.tete-t.att em{background:var(--att)}
 .tete-t.non .tino{box-shadow:0 0 0 2px var(--t3)}.tete-t.non .tino img{filter:grayscale(1);opacity:.7}.tete-t.non .tino{background:var(--carte2)}.tete-t.non em{background:var(--t);color:var(--fond)}
 #app.glisse .tete-t::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--wf,var(--if)) 85%,transparent)}
+/* Le contour vert quand Tino répond (contourApres, js/canaux.js). Il commence sous la barre d'état, qu'iOS floute ; seule l'opacité bouge. */
+.contour{position:absolute;z-index:4;inset:max(0px,calc(var(--haut) - 8px)) 0 0;pointer-events:none;opacity:0;transition:opacity .6s}.contour.allume{opacity:1}
+.contour i{position:absolute;inset:0;border-radius:26px 26px 44px 44px;box-shadow:inset 0 0 0 2px var(--ok),inset 0 0 14px color-mix(in srgb,var(--ok) 60%,transparent),inset 0 0 44px color-mix(in srgb,var(--ok) 34%,transparent);animation:respire 2.8s ease-in-out infinite alternate}@keyframes respire{to{opacity:.5}}
+#app:has(.serie) .contour{top:calc(var(--haut) - 3px)} /* sous les traits de la série */
+.contour:not(.allume) i,.fixe .contour i{animation:none}@media(prefers-reduced-motion:reduce){.contour i{animation:none}}

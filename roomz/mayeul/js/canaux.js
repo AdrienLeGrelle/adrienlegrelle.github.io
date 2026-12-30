@@ -29,6 +29,15 @@ const teteTino = (c, r) => {
   const [k, i, mot, a] = c.cat === 'perso' ? ['non', 'lock', 'Tino ne lit pas cette conversation', `sheet ranger:${c.id}`] : !S.actif ? ['non', 'pause', 'Tino est en pause', 'go tino'] : c.main ? ['non', 'hand', 'Tino se tait. Lui rendre la conversation', `main ${c.id}`] : c.cat === 'act' ? ['att', 'hand', 'Tino vous attend. Prendre la main', `main ${c.id}`] : ['oui', '', 'Tino répond ici. Prendre la main', `main ${c.id}`]
   return `<button class="tete-t ${k} ${r ? 'bas-e' : ''}" data-a="${a}" aria-label="${mot}">${tino(40)}<em>${i ? ic(i, 12, 2.6) : ''}</em></button>`
 }
+/* Le contour vert (Adrien, 30/12, test « tino-a-la-main », A) : allumé quand Tino répond, donc quand sa petite tête est verte ; éteint quand il attend, se tait ou est en pause.
+   Posé après chaque dessin, dans la page de la conversation : il glisse avec elle. `contourVu` retient l'état d'avant, pour s'allumer et s'éteindre en douceur ; le retard négatif garde le rythme quand l'écran est redessiné. */
+let contourVu = {}
+function contourApres(e) {
+  const q = COTES.includes(e.s) && quiEst(e).c, f = q && el.querySelector(':is(.wa,.ig):has(>.saisie)'); if (!f) { contourVu = {}; return }
+  const on = !!f.querySelector('.tete-t.oui'), avant = contourVu.id === q.id ? contourVu.on : on; contourVu = { id: q.id, on }
+  f.insertAdjacentHTML('beforeend', `<div class="contour ${avant ? 'allume' : ''}" aria-hidden="true"><i style="animation-delay:${-(performance.now() % 5600)}ms"></i></div>`)
+  if (avant !== on) { const n = f.lastElementChild; n.offsetWidth; n.classList.toggle('allume', on) }
+}
 const sousTete = (c) => entree() || !S.ob.fini ? '' : '<div class="sous-tete"></div>'
 /* Où en est un lien envoyé : suivi, c'est sa propre note ; sinon, on lit la réservation */
 const lienEtat = (m, c) => m.vieux ? ['x', 'Remplacé'] : lienPaye(m, c) ? ['check', 'Payé', 'ok'] : ['clock', 'En attente']

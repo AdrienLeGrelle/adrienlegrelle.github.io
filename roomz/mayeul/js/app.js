@@ -55,7 +55,7 @@ const APP = {
     // le code reçu se remplit tout seul, comme sur iPhone
     clearTimeout(APP.tc); if (c.s === 'code' && S.code.length < 6 && !Q.has('fixe')) APP.tc = setTimeout(() => { if (cur().s === 'code') ACT.touche('482913'[S.code.length]) }, S.code ? 130 : 1500)
     if (c.s === 'ask') S.ask.forEach((m) => { delete m.neuf })
-    teinte(); compteApres(c); cliApres(c); tinoApres(c); jaugeMonte()
+    contourApres(c); teinte(); compteApres(c); cliApres(c); tinoApres(c); jaugeMonte()
 const s = el.querySelector('.soldes'); if (s) { const f = () => { const i = Math.round(s.scrollLeft / s.clientWidth); el.querySelectorAll('.pts i').forEach((n, k) => n.classList.toggle('on', k === i)) }; s.onscroll = f; f() } },
 }
 /* Les stories avancent seules ; le doigt posé les arrête */
