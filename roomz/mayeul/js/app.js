@@ -33,7 +33,7 @@ const APP = {
     calendrier: () => calendrierR(), // js/glisse.js
     discussions: () => entree() ? listeEntree() : ecranDiscussions(), // js/priorite.js
     tino: () => {
-      if (tinoLa()) return `${haut('Réglages de Tino')}<main class="ecran" data-sc="t"><div class="tino-s">${jauges()}<div class="scene ombre-t" style="height:280px" data-tino="${S.ob.fini && !S.actif ? 'dort' : 'repos'}" ${auTravail() ? '' : 'data-eteint'} ${S.ob.fini ? 'data-tape="journal"' : ''} data-cadre="corps" data-cle="p1"></div></div><p class="hors">Tino, ${dureeTino()}</p><div class="trio mt8">${[['cible', 'Capacités', 'go autonomie'], ['clock', 'Sa journée', 'go journal'], [S.actif ? 'pause' : 'play', S.actif ? 'Pause' : 'Reprendre', 'actif']].map((g) => `<button data-a="${g[2]}">${ic(g[0], 22)}${g[1]}</button>`).join('')}</div>${profilCorps()}</main>` // repris de « Fil » (3), le 27/12
+      if (tinoLa()) return duoTino(`${haut('', '<span class="i44"></span>')}<main class="ecran" data-sc="t"><div class="tino-s">${jauges()}<div class="scene ombre-t" style="height:280px" data-tino="${S.ob.fini && !S.actif ? 'dort' : 'repos'}" ${auTravail() ? '' : 'data-eteint'} ${S.ob.fini ? 'data-tape="journal"' : ''} data-cadre="corps" data-cle="p1"></div></div><h1 class="hors">Tableau de bord de Tino, ${dureeTino()}</h1><div class="trio mt8">${[['cible', 'Capacités', 'go autonomie'], ['clock', 'Sa journée', 'go journal'], [S.actif ? 'pause' : 'play', S.actif ? 'Pause' : 'Reprendre', 'actif']].map((g) => `<button data-a="${g[2]}">${ic(g[0], 22)}${g[1]}</button>`).join('')}</div>${profilCorps()}</main>`) // repris de « Fil » (3), le 27/12
       const { n, p } = S.ob
       if (n === 0 && p >= PHRASES.length) return ecranFlux()
       if (n === 0) { const q = Math.min(p, PHRASES.length), der = q === PHRASES.length, x = q ? PHRASES[q - 1] : ['Bonjour, moi c’est Tino.', 'Votre nouvel employé.', 'salut']; return `<div class="story s${q}">${obBarres(PHRASES.length + 8, q, !der)}<div class="story-h"><span></span>${btn('Plus tard', 'plustard', 'nu mini')}</div><div class="story-t" key="${q}"><h1 class="f1">${x[0]}</h1><p class="f3 doux mt12">${x[1]}</p></div><div class="duo-t ${q ? '' : 'seul'}">${q ? `<div class="place-m">${chaine(x[3])}</div>` : ''}<div class="scene ombre-t" data-tino="${x[2]}" data-cadre="corps" data-cle="s${q}" ${q === 0 ? 'data-tour' : ''}></div></div><button class="zone g" data-a="ob -1" aria-label="Précédent"></button><button class="zone d" data-a="ob 1" aria-label="Suivant"></button><div class="story-b">${btn(der ? 'On commence' : 'Suivant', 'ob 1', 'tin large')}</div></div>` }
@@ -54,7 +54,7 @@ const APP = {
     // le code reçu se remplit tout seul, comme sur iPhone
     clearTimeout(APP.tc); if (c.s === 'code' && S.code.length < 6 && !Q.has('fixe')) APP.tc = setTimeout(() => { if (cur().s === 'code') ACT.touche('482913'[S.code.length]) }, S.code ? 130 : 1500)
     if (c.s === 'ask') S.ask.forEach((m) => { delete m.neuf })
-    teinte(); compteApres(c); cliApres(c); jaugeMonte()
+    teinte(); compteApres(c); cliApres(c); tinoApres(c); jaugeMonte()
 const s = el.querySelector('.soldes'); if (s) { const f = () => { const i = Math.round(s.scrollLeft / s.clientWidth); el.querySelectorAll('.pts i').forEach((n, k) => n.classList.toggle('on', k === i)) }; s.onscroll = f; f() } },
 }
 /* Les stories avancent seules ; le doigt posé les arrête */

@@ -3,8 +3,8 @@
 <script>
 // Le vrai Roomz (retenu/app.html, lu tel qu'il est aujourd'hui, jamais recopié), avec les signes « Tino a la main » par-dessus. ?n=a, b, c ou d
 fetch('../../retenu/app.html', { cache: 'no-cache' }).then((r) => r.text()).then((t) => {
-  t = t.replace('<head>', '<head><base href="../../retenu/">').replace('</head>', '<link rel="stylesheet" href="../tests/tino-a-la-main/main.css?v=f00d6e6237"></head>')
-    .replace('</body>', () => '<script src="../tests/tino-a-la-main/main.js?v=f00d6e6237"></' + 'script></body>')
+  t = t.replace('<head>', '<head><base href="../../retenu/">').replace('</head>', '<link rel="stylesheet" href="../tests/tino-a-la-main/main.css?v=7c93a6fcbf"></head>')
+    .replace('</body>', () => '<script src="../tests/tino-a-la-main/main.js?v=7c93a6fcbf"></' + 'script></body>')
   document.open(); document.write(t); document.close()
 })
 </script>

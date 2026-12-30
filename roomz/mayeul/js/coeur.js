@@ -160,9 +160,9 @@ function bouge(dir, f) {
   document.startViewTransition(() => { f(); peindre() }).finished.catch(() => {})
 }
 const estTab = (s) => APP.tabs.some((t) => t[0] === s)
-const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.includes(s) && versClient(s, a) || cur().s === s && ['ask', 'tino'].includes(s) && !S.sheet) return; if (s === 'ask' && !S.sheet && (S.pile[S.pile.length - 2] || {}).s === s) { back(); return } const top = estTab(s) && !a && s !== 'ask'; if (top && cur().s === s && S.pile.length === 1) { const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
+const go = (s, a) => { S.idee = 0; if (s === 'resa') s = 'client'; if (COTES.includes(s) && versClient(s, a) || versTino(s)) return; const top = estTab(s) && !a && s !== 'ask'; if (top && cur().s === s && S.pile.length === 1) { const n = el.querySelector('[data-sc]'); if (n) n.scrollTo({ top: 0, behavior: 'smooth' }); return } if (top && !S.sheet && S.pile.length === 1 && avecNav(cur().s) && avecNav(s)) { passerOnglet(s); return } bouge(top ? 'fondu' : 'avant', () => { S.sheet = null; if (top) S.pile = [{ s }]; else S.pile.push({ s, a }) }) }
 /* Venu de l'autre côté d'une fiche client, on y revient d'abord */
-const back = () => cur().de && cur().de !== cur().s && !S.sheet ? glisserVers(COTES.indexOf(cur().de)) : bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
+const back = () => cur().de && cur().de !== cur().s && !S.sheet ? glisserVers((COTES.includes(cur().s) ? COTES : COTES_T).indexOf(cur().de)) : bouge('arriere', () => { S.sheet = null; peindre.retour = true; if (S.pile.length > 1) S.pile.pop(); else S.pile = [{ s: APP.tabs[0][0] }] })
 const ouvrir = (k, a) => bouge('feuille', () => { if (k === 'modifier') S.edit = null; S.sheet = { k, a } })
 const fermer = (puis) => { bouge('feuille', () => { S.sheet = null; S.neuve = null }); if (puis) setTimeout(puis, 320) }
 /** On est déjà dans la conversation de quelqu'un d'autre : ce qui arrive à celui-ci ne doit pas y fermer le clavier. */
@@ -348,7 +348,7 @@ function aller(x) {
   if (s === 'entree' || s === 'rencontre') { S.entree = true; S.pile = [{ s: 'discussions' }]; peindre(); if (s === 'rencontre') ouvreRencontre(); return }
   if (s === 'num' || s === 'code') { vu(0); S.pile = [{ s: 'num' }, ...(s === 'code' ? [{ s }] : [])]; peindre(); return }
   if (s === 'profil') S.premier = false
-  if (s === 'ob') { S.ob = { ...S.ob, fini: false, tard: false, n: +(a || 0), p: +(b || 0), conn: +(a || 0) > 1 ? [...CONNECT] : ['whatsapp'] }; S.pile = [{ s: 'tino' }] } else if (s === 'profil') { S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = APP.ecrans.profil ? [{ s: 'tino' }, { s: 'profil' }] : [{ s: 'accueil' }, { s: 'ask' }, { s: 'tino' }] }
+  if (s === 'ob') { S.ob = { ...S.ob, fini: false, tard: false, n: +(a || 0), p: +(b || 0), conn: +(a || 0) > 1 ? [...CONNECT] : ['whatsapp'] }; S.pile = [{ s: 'tino' }] } else if (s === 'profil') { S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = APP.ecrans.profil ? [{ s: 'tino' }, { s: 'profil' }] : [{ s: 'accueil' }, { s: 'tino', de: 'ask' }] }
   else if (s === 'pret') { vu(1); S.ob = { ...S.ob, fini: true, n: 5, conn: [...CONNECT] }; S.pile = [{ s: APP.tabs[APP.debut || 0][0] }] } // l'accueil, Tino déjà installé
   else if (s === 'debut') S.pile = [{ s: APP.tabs[APP.debut || 0][0] }]
   else if (s === 'f') { S.pile = [{ s: 'accueil' }]; S.sheet = { k: a, a: b } } else S.pile = estTab(s) && !a && s !== 'ask' ? [{ s }] : [{ s: APP.tabs[APP.debut || 0][0] }, { s, a }]

@@ -28,7 +28,7 @@ const principale = (c) => { const l = resasDe(c), p = l.find((r) => r.id === c.r
 /** Le client de cet écran : sa réservation et sa conversation, quel que soit l'endroit d'où l'on vient. */
 const quiEst = (e) => { const r0 = resa(e.r) || (e.s === 'client' && resa(e.a)) || null, c = r0 ? convDe(r0) : conv(e.a); return { c, r: r0 || (c && principale(c)) || null } }
 const deuxCotes = (e) => { if (!COTES.includes(e.s) || entree()) return null; const q = quiEst(e); return q.c && (q.r || q.c.cat !== 'perso') ? q : null }
-const cleEcran = (e) => { const q = deuxCotes(e); return q ? 'duo' + q.c.id : e.s + (e.a || '') }
+const cleEcran = (e) => { if (e.s === 'ask' || e.s === 'tino' && tinoLa()) return 'tino'; const q = deuxCotes(e); return q ? 'duo' + q.c.id : e.s + (e.a || '') }
 
 /* ── La fiche ── */
 const ou = (r) => r.st === 'ann' ? '' : r.b < AUJ ? `Parti le ${dd(r.b)}` : r.b === AUJ ? 'Part aujourd’hui' : r.a < AUJ || r.in ? 'Sur place' : r.a === AUJ ? 'Arrive aujourd’hui' : r.a === AUJ + 1 ? 'Arrive demain' : `Arrive dans ${r.a - AUJ} jours`
@@ -109,7 +109,7 @@ function versClient(s, a) {
   if (S.sheet || autre) { S.sheet = null; peindre() }
   glisserVers(COTES.indexOf(s)); return true
 }
-/** La première fois, la page s'entrouvre : on voit qu'il y a quelque chose à droite : sa fiche. */
+/** La première fois, la page s'entrouvre : on voit qu'il y a quelque chose à droite, sa fiche ou le tableau de bord de Tino. */
 function entrouvre(t, fait) {
   if (S[fait] || calme || Q.has('fixe')) return
   S[fait] = true; const l = [...t.children].map((n) => n.animate([{ transform: 'none' }, { transform: 'translateX(-56px)', offset: .4 }, { transform: 'translateX(-56px)', offset: .55 }, { transform: 'none' }], { duration: 1000, delay: 550, easing: 'cubic-bezier(.3,.8,.3,1)' })), stop = () => l.forEach((x) => x.cancel())
@@ -122,7 +122,7 @@ document.addEventListener('pointermove', (e) => { if (!tireR || tireR.fait || e.
 document.addEventListener('pointerup', () => { if (tireR && tireR.fait) avale = performance.now(); tireR = null })
 document.addEventListener('pointercancel', () => { tireR = null })
 function cliApres(e) {
-  const t = el.querySelector('.duo-c'); if (!t) return
+  const t = el.querySelector('.duo-c:not(.duo-a)'); if (!t) return
   brancher(t, COTES.indexOf(e.s), passeCote)
   if (e.s === 'chat') entrouvre(t, 'entrouvert')
 }
